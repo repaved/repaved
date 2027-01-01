@@ -1,0 +1,112 @@
+{
+  "naples": {
+    "name": "Naples, Florida",
+    "lat": 26.14,
+    "lon": -81.79
+  },
+  "gainesville": {
+    "name": "Gainesville, Florida",
+    "lat": 29.652,
+    "lon": -82.325
+  },
+  "tallahassee": {
+    "name": "Tallahassee, Florida",
+    "lat": 30.438,
+    "lon": -84.281
+  },
+  "miami": {
+    "name": "Miami, Florida",
+    "lat": 25.774,
+    "lon": -80.194
+  },
+  "fort-lauderdale": {
+    "name": "Fort Lauderdale, Florida",
+    "lat": 26.122,
+    "lon": -80.143
+  },
+  "tampa": {
+    "name": "Tampa, Florida",
+    "lat": 27.95,
+    "lon": -82.458
+  },
+  "jacksonville": {
+    "name": "Jacksonville, Florida",
+    "lat": 30.326,
+    "lon": -81.658
+  },
+  "ocala": {
+    "name": "Ocala, Florida",
+    "lat": 29.187,
+    "lon": -82.14
+  },
+  "lake-city": {
+    "name": "Lake City, Florida",
+    "lat": 30.19,
+    "lon": -82.639
+  },
+  "valdosta": {
+    "name": "Valdosta, Georgia",
+    "lat": 30.833,
+    "lon": -83.278
+  },
+  "atlanta": {
+    "name": "Atlanta, Georgia",
+    "lat": 33.754,
+    "lon": -84.39
+  },
+  "florence-sc": {
+    "name": "Florence, South Carolina",
+    "lat": 34.198,
+    "lon": -79.767
+  },
+  "indianapolis": {
+    "name": "Indianapolis, Indiana",
+    "lat": 39.768,
+    "lon": -86.158
+  },
+  "new-york": {
+    "name": "New York, New York",
+    "lat": 40.713,
+    "lon": -74.006
+  },
+  "brooklyn": {
+    "name": "Brooklyn, New York",
+    "lat": 40.65,
+    "lon": -73.95
+  },
+  "universal-studios": {
+    "name": "Universal Studios Florida",
+    "lat": 28.477,
+    "lon": -81.47
+  },
+  "kaseya-center": {
+    "name": "Kaseya Center, Miami",
+    "lat": 25.781,
+    "lon": -80.188
+  },
+  "berlin": {
+    "name": "Berlin, Germany",
+    "lat": 52.52,
+    "lon": 13.405
+  },
+  "london": {
+    "name": "London, England",
+    "lat": 51.507,
+    "lon": -0.128
+  },
+  "sydney": {
+    "name": "Sydney, Australia",
+    "lat": -33.869,
+    "lon": 151.209
+  },
+  "tokyo": {
+    "name": "Tokyo, Japan",
+    "lat": 35.681,
+    "lon": 139.767
+  },
+  "basel": {
+    "name": "Basel, Switzerland",
+    "lat": 47.56,
+    "lon": 7.59
+  }
+}

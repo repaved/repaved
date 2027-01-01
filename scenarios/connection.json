@@ -1,0 +1,62 @@
+[
+  {
+    "id": "no-internet-at-start",
+    "milestone": "0.2",
+    "when": "There is no internet for the first 60 seconds",
+    "then": "The map, the last weather and the favorites still show"
+  },
+  {
+    "id": "signal-lost-mid-trip",
+    "milestone": "0.6",
+    "when": "The signal drops in the middle of a trip",
+    "then": "The current route keeps going"
+  },
+  {
+    "id": "missed-turn-no-signal",
+    "milestone": "0.7",
+    "when": "You miss a turn with no signal and no pack for the region",
+    "then": "The screen says to turn around, and it keeps trying by itself"
+  },
+  {
+    "id": "car-off-5-minutes",
+    "milestone": "0.3",
+    "when": "The car is off for 5 minutes, so the unit only sleeps",
+    "then": "Everything is where it was, and the map finds the car again"
+  },
+  {
+    "id": "station-sends-no-temperature",
+    "milestone": "0.4",
+    "when": "The weather station sends a blank temperature",
+    "then": "Open-Meteo's number shows instead, never a wrong one"
+  },
+  {
+    "id": "weather-after-wifi-returns",
+    "milestone": "0.4",
+    "when": "Wi-Fi drops and comes back",
+    "then": "The weather card refreshes by itself"
+  },
+  {
+    "id": "car-off-20-minutes",
+    "milestone": "after 1.0",
+    "when": "The car is off for 20 minutes in the middle of a route, so the unit starts cold",
+    "then": "The route comes back before the internet does"
+  },
+  {
+    "id": "car-off-overnight",
+    "milestone": "after 1.0",
+    "when": "The car is off overnight in the middle of a trip",
+    "then": "It asks whether to resume, with the remaining stops intact"
+  },
+  {
+    "id": "car-off-at-destination",
+    "milestone": "after 1.0",
+    "when": "The car is turned off at the destination",
+    "then": "It does not offer to resume"
+  },
+  {
+    "id": "resume-while-offline",
+    "milestone": "after 1.0",
+    "when": "It tries to resume and the route request fails",
+    "then": "The saved trip is still there"
+  }
+]

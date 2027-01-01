@@ -1,0 +1,134 @@
+# Roadmap
+
+Nothing below has been built. Reasons for each choice are in
+[DECISIONS.md](DECISIONS.md). The rules that every version must meet
+are in [AGENTS.md](AGENTS.md#rules-for-every-version).
+
+## How versions work
+
+- **0.1 to 0.9** are the milestones that make a launcher worth driving
+  with every day.
+- **0.9.x** is for testing and last adjustments. It ends when Niko has
+  gone two weeks without opening his old launcher.
+- **1.0 and up** is not planned yet. Ideas are logged, not scheduled.
+
+Each milestone ends with a test in the car. Only Niko can run it.
+
+The website does not hold up 0.1. Both can be built at the same time.
+
+## Milestones
+
+### 0.1 Map
+
+A plain app with our tilted map in day and night colors, following the
+car. A built-in log for speed, memory and crashes. Test builds wear the
+orange diamond icon and the ID `app.repaved.launcher.debug`.
+
+**Done when** it drags as well as Vela did on the head unit, nothing is
+blurry, and it looks like the map lab. Berlin, London, Sydney and Tokyo
+draw right too, with road numbers in their own style.
+
+### 0.2 Saved map
+
+It keeps what it has shown, and starts from the saved map before Wi-Fi
+and GPS are ready. A loading icon the size of one app icon shows only
+when loading takes a moment.
+
+**Done when** a cold start with no internet shows the map right away. If
+loading online felt slow in 0.1, region packs move here from 0.7.
+
+### 0.3 Home
+
+It runs as the home screen, with the left bar, favorites and the app
+grid. Hold an app to pin, rename, hide or uninstall it. Icons get true
+shapes, and ours wears the country's sign from `signs/*.json`. The bar
+and cards sit on the driver's side. Try an early start that takes the
+place of "Phone is starting..."
+
+**Done when** a week of car starts never falls back to another home
+screen by accident. Installing and uninstalling updates the grid by
+itself, and a removed app leaves no broken icon anywhere.
+
+### 0.4 Cards
+
+The music card and our own weather card.
+
+**Done when** the music card switches to whatever app is playing, and
+weather recovers by itself after Wi-Fi drops.
+
+### 0.5 Search
+
+Place search, saved places, and the online lookup for nicknames.
+
+**Done when** it passes at least as many cases in `scenarios/` as the
+prototype did.
+
+### 0.6 Directions
+
+Route preview, on-screen turns and arrival time. The active route is
+saved from day one. Turn signs, speed limits and distances match the
+country.
+
+**Done when** ten real drives have no wrong turn caused by the app.
+
+### 0.7 Rerouting
+
+Missed turns, dead zones and trips over 1,500 kilometers (932 miles).
+Region packs for anywhere in the world, built as Roadbase.
+
+**Done when** the route cases pass and a missed turn recovers on a real
+drive. With the internet off, a downloaded region still draws, searches
+and reroutes. A pack from outside the United States passes the same test
+on the emulator.
+
+### 0.8 Settings
+
+Map look, text and button size, what shows and what hides, backup to a
+file, the first-start screen and a sign picker. Other settings ship
+with the feature they control, not here.
+
+**Done when** a new user can start without instructions, and a backup
+restores everything after a reinstall.
+
+### 0.9 Ready to test
+
+Everything above, in our own F-Droid repo at `fdroid.repaved.app`. The
+website's install steps go live.
+
+**Done when** it installs and updates from the F-Droid app on the head
+unit.
+
+## Known gaps
+
+These are known and accepted for now.
+
+- The active route does not come back after the car turns off.
+- No spoken directions.
+- No crash alerts.
+- No way to name the road you want, such as "take I-75 to I-4."
+- No region packs until 0.7, unless 0.2 needs them.
+- English only, and map names show only in the local language.
+- Weather warnings cover only the United States.
+- No folders, custom icons, icon packs or dragging in the app grid.
+- Night mode does not follow the headlights.
+- Seven cases in `scenarios/` still pick the wrong place first.
+
+## Ideas, not scheduled
+
+- Car data from KSW head units without an OBD adapter: temperature,
+  fuel, ignition
+- OBD adapters
+- A form to fix the map
+- An AI assistant with your own key
+- Opening a shared Google Maps link
+- Drawing your own route while parked
+- A SiriusXM card that works more like a radio
+- Voice commands without Google
+- Road signs for more countries
+- A picture of the last map the moment the car starts
+- A welcome sign at a state or country line, off by default
+- Signs you have earned, kept on the unit
+- Real route shields from OpenStreetMap Americana's public-domain
+  drawings
+- License plate reader cameras, and routes that avoid them
+- The main F-Droid listing, no sooner than July 1, 2027

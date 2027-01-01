@@ -1,0 +1,152 @@
+[
+  {
+    "id": "naples-to-universal",
+    "from": "naples",
+    "to": "universal-studios",
+    "want": "Offers both the US 17 route and I-75 to I-4. Google shows 3 hr 10 min and 3 hr 16 min.",
+    "seen": {
+      "valhalla": "3 hr 18 min and 3 hr 44 min",
+      "osrm": "3 hr 53 min"
+    },
+    "note": "Valhalla undersells the interstate. Avoiding tolls barely changes the route."
+  },
+  {
+    "id": "naples-to-kaseya-center",
+    "from": "naples",
+    "to": "kaseya-center",
+    "want": "A direct route of about 130 miles",
+    "seen": {
+      "valhalla": "2 hr 10 min",
+      "osrm": "2 hr 31 min"
+    }
+  },
+  {
+    "id": "new-york-to-naples",
+    "from": "new-york",
+    "to": "naples",
+    "want": "Splits, because it is over 1,500 km, and suggests an overnight stop near halfway",
+    "seen": {
+      "valhalla": "19 hr 56 min",
+      "osrm": "24 hr 24 min"
+    },
+    "note": "Halfway is near Florence, South Carolina."
+  },
+  {
+    "id": "miami-to-new-york",
+    "from": "miami",
+    "to": "new-york",
+    "want": "Splits, because it is over 1,500 km, and suggests an overnight stop near halfway",
+    "seen": {
+      "valhalla": "19 hr 44 min",
+      "osrm": "24 hr 7 min"
+    },
+    "note": "Halfway is near Florence, South Carolina."
+  },
+  {
+    "id": "gainesville-and-miami",
+    "from": "gainesville",
+    "to": "miami",
+    "bothWays": true,
+    "want": "A sensible route each way",
+    "seen": {
+      "valhalla": "5 hr 11 min",
+      "osrm": "6 hr 13 min"
+    }
+  },
+  {
+    "id": "gainesville-and-tampa",
+    "from": "gainesville",
+    "to": "tampa",
+    "bothWays": true,
+    "want": "A sensible route each way",
+    "seen": {
+      "valhalla": "2 hr 2 min",
+      "osrm": "2 hr 28 min"
+    }
+  },
+  {
+    "id": "gainesville-and-atlanta",
+    "from": "gainesville",
+    "to": "atlanta",
+    "bothWays": true,
+    "want": "A sensible route each way",
+    "seen": {
+      "valhalla": "4 hr 59 min",
+      "osrm": "6 hr 7 min"
+    }
+  },
+  {
+    "id": "gainesville-and-jacksonville",
+    "from": "gainesville",
+    "to": "jacksonville",
+    "bothWays": true,
+    "want": "A sensible route each way",
+    "seen": {
+      "valhalla": "1 hr 16 min",
+      "osrm": "1 hr 32 min"
+    }
+  },
+  {
+    "id": "gainesville-and-indianapolis",
+    "from": "gainesville",
+    "to": "indianapolis",
+    "bothWays": true,
+    "want": "A sensible route each way",
+    "seen": {
+      "valhalla": "13 hr 8 min",
+      "osrm": "15 hr 54 min"
+    }
+  },
+  {
+    "id": "gainesville-and-tallahassee",
+    "from": "gainesville",
+    "to": "tallahassee",
+    "bothWays": true,
+    "want": "A sensible route each way",
+    "seen": {
+      "valhalla": "2 hr 23 min",
+      "osrm": "2 hr 56 min"
+    }
+  },
+  {
+    "id": "gainesville-and-naples",
+    "from": "gainesville",
+    "to": "naples",
+    "bothWays": true,
+    "want": "A sensible route each way",
+    "seen": {
+      "valhalla": "4 hr 22 min",
+      "osrm": "5 hr 11 min"
+    }
+  },
+  {
+    "id": "tallahassee-and-naples",
+    "from": "tallahassee",
+    "to": "naples",
+    "bothWays": true,
+    "want": "A sensible route each way",
+    "seen": {
+      "valhalla": "6 hr 30 min",
+      "osrm": "7 hr 48 min"
+    }
+  },
+  {
+    "id": "crash-on-i95",
+    "from": "fort-lauderdale",
+    "to": "miami",
+    "blocked": [
+      25.93,
+      -80.2053
+    ],
+    "want": "Offers a way around a crash on I-95. 35 minutes becomes 39 by the Turnpike.",
+    "milestone": "after 1.0"
+  },
+  {
+    "id": "take-i75-to-i4",
+    "from": "naples",
+    "to": "universal-studios",
+    "through": "I-75, then I-4",
+    "want": "Follows the named roads. One pass-through point near Tampa was enough in the prototype.",
+    "milestone": "after 1.0"
+  }
+]

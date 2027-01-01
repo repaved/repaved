@@ -1,0 +1,612 @@
+[
+  {
+    "id": "nyc-from-naples",
+    "group": "far-town",
+    "query": "NYC",
+    "from": "naples",
+    "want": "New York, New York",
+    "near": "new-york",
+    "withinKm": 30,
+    "prototype": "pass"
+  },
+  {
+    "id": "new-york-city-from-naples",
+    "group": "far-town",
+    "query": "New York City",
+    "from": "naples",
+    "want": "New York, New York",
+    "near": "new-york",
+    "withinKm": 30,
+    "prototype": "pass"
+  },
+  {
+    "id": "naples-from-new-york",
+    "group": "far-town",
+    "query": "Naples",
+    "from": "new-york",
+    "want": "Naples, Florida",
+    "near": "naples",
+    "withinKm": 15,
+    "prototype": "pass"
+  },
+  {
+    "id": "naples-from-gainesville",
+    "group": "far-town",
+    "query": "Naples",
+    "from": "gainesville",
+    "want": "Naples, Florida, not Italy or a street",
+    "near": "naples",
+    "withinKm": 15,
+    "prototype": "pass"
+  },
+  {
+    "id": "naples-fl-from-gainesville",
+    "group": "far-town",
+    "query": "Naples FL",
+    "from": "gainesville",
+    "want": "Naples, Florida, not Italy or a street",
+    "near": "naples",
+    "withinKm": 15,
+    "prototype": "pass"
+  },
+  {
+    "id": "miami-from-new-york",
+    "group": "far-town",
+    "query": "Miami",
+    "from": "new-york",
+    "want": "Miami, Florida",
+    "near": "miami",
+    "withinKm": 20,
+    "prototype": "pass"
+  },
+  {
+    "id": "miami-from-gainesville",
+    "group": "far-town",
+    "query": "Miami",
+    "from": "gainesville",
+    "want": "Miami, Florida",
+    "near": "miami",
+    "withinKm": 20,
+    "prototype": "pass"
+  },
+  {
+    "id": "gainesville-from-naples",
+    "group": "far-town",
+    "query": "Gainesville",
+    "from": "naples",
+    "want": "Gainesville, Florida",
+    "near": "gainesville",
+    "withinKm": 15,
+    "prototype": "pass"
+  },
+  {
+    "id": "gainesville-fl-from-naples",
+    "group": "far-town",
+    "query": "Gainesville FL",
+    "from": "naples",
+    "want": "Gainesville, Florida",
+    "near": "gainesville",
+    "withinKm": 15,
+    "prototype": "pass"
+  },
+  {
+    "id": "tampa-from-gainesville",
+    "group": "far-town",
+    "query": "Tampa",
+    "from": "gainesville",
+    "want": "Tampa, Florida",
+    "near": "tampa",
+    "withinKm": 20,
+    "prototype": "pass"
+  },
+  {
+    "id": "jacksonville-from-gainesville",
+    "group": "far-town",
+    "query": "Jacksonville",
+    "from": "gainesville",
+    "want": "Jacksonville, Florida",
+    "near": "jacksonville",
+    "withinKm": 25,
+    "prototype": "pass"
+  },
+  {
+    "id": "tallahassee-from-gainesville",
+    "group": "far-town",
+    "query": "Tallahassee",
+    "from": "gainesville",
+    "want": "Tallahassee, Florida",
+    "near": "tallahassee",
+    "withinKm": 20,
+    "prototype": "pass"
+  },
+  {
+    "id": "atlanta-ga-from-gainesville",
+    "group": "far-town",
+    "query": "Atlanta GA",
+    "from": "gainesville",
+    "want": "Atlanta, Georgia",
+    "near": "atlanta",
+    "withinKm": 20,
+    "prototype": "pass"
+  },
+  {
+    "id": "indianapolis-in-from-gainesville",
+    "group": "far-town",
+    "query": "Indianapolis IN",
+    "from": "gainesville",
+    "want": "Indianapolis, Indiana",
+    "near": "indianapolis",
+    "withinKm": 20,
+    "prototype": "pass"
+  },
+  {
+    "id": "universal-studios-from-naples",
+    "group": "far-town",
+    "query": "Universal Studios Orlando",
+    "from": "naples",
+    "want": "The theme park itself",
+    "near": "universal-studios",
+    "withinKm": 2,
+    "prototype": "pass"
+  },
+  {
+    "id": "kaseya-center-from-naples",
+    "group": "far-town",
+    "query": "Kaseya Center",
+    "from": "naples",
+    "want": "The arena itself",
+    "near": "kaseya-center",
+    "withinKm": 1,
+    "prototype": "pass"
+  },
+  {
+    "id": "publix-in-miami",
+    "group": "something-in-a-city",
+    "query": "publix in miami",
+    "from": "naples",
+    "want": "A Publix in Miami, never the one down the street",
+    "near": "miami",
+    "withinKm": 20,
+    "kind": "supermarket",
+    "prototype": "pass"
+  },
+  {
+    "id": "whole-foods-in-atlanta",
+    "group": "something-in-a-city",
+    "query": "whole foods in atlanta",
+    "from": "gainesville",
+    "want": "A Whole Foods in Atlanta",
+    "near": "atlanta",
+    "withinKm": 20,
+    "kind": "supermarket",
+    "prototype": "pass"
+  },
+  {
+    "id": "cracker-barrel-in-valdosta",
+    "group": "something-in-a-city",
+    "query": "cracker barrel in valdosta",
+    "from": "gainesville",
+    "want": "The Valdosta store",
+    "near": "valdosta",
+    "withinKm": 15,
+    "kind": "restaurant",
+    "prototype": "pass"
+  },
+  {
+    "id": "walmart-in-gainesville-fl",
+    "group": "something-in-a-city",
+    "query": "walmart in gainesville fl",
+    "from": "naples",
+    "want": "A Gainesville Walmart",
+    "near": "gainesville",
+    "withinKm": 15,
+    "kind": "supermarket",
+    "prototype": "pass"
+  },
+  {
+    "id": "gas-in-ocala",
+    "group": "something-in-a-city",
+    "query": "gas in ocala",
+    "from": "naples",
+    "want": "A gas station, not a gas company",
+    "near": "ocala",
+    "withinKm": 15,
+    "kind": "fuel",
+    "prototype": "pass"
+  },
+  {
+    "id": "hotel-in-florence-sc",
+    "group": "something-in-a-city",
+    "query": "hotel in florence sc",
+    "from": "new-york",
+    "want": "A hotel in South Carolina, not Italy",
+    "near": "florence-sc",
+    "withinKm": 15,
+    "kind": "hotel",
+    "prototype": "pass"
+  },
+  {
+    "id": "parking-near-kaseya-center",
+    "group": "something-in-a-city",
+    "query": "parking near kaseya center",
+    "from": "naples",
+    "want": "Parking within a short walk",
+    "near": "kaseya-center",
+    "withinKm": 1,
+    "kind": "parking",
+    "prototype": "pass"
+  },
+  {
+    "id": "hotels-near-universal",
+    "group": "something-in-a-city",
+    "query": "hotels near universal studios orlando",
+    "from": "naples",
+    "want": "Nearby hotels",
+    "near": "universal-studios",
+    "withinKm": 5,
+    "kind": "hotel",
+    "prototype": "pass"
+  },
+  {
+    "id": "publix-near-heat-arena",
+    "group": "something-in-a-city",
+    "query": "publix near miami heat arena",
+    "from": "naples",
+    "want": "A Publix near Kaseya Center",
+    "near": "kaseya-center",
+    "withinKm": 5,
+    "kind": "supermarket",
+    "prototype": "pass"
+  },
+  {
+    "id": "costco-in-tampa",
+    "group": "something-in-a-city",
+    "query": "costco in tampa",
+    "from": "gainesville",
+    "want": "The store before its gas pumps",
+    "near": "tampa",
+    "withinKm": 30,
+    "kind": "wholesale store",
+    "prototype": "fail",
+    "ruleNeeded": "A store ranks above the pumps that share its name."
+  },
+  {
+    "id": "pizza-in-brooklyn",
+    "group": "something-in-a-city",
+    "query": "pizza in brooklyn",
+    "from": "naples",
+    "want": "Brooklyn, New York, not Ohio",
+    "near": "brooklyn",
+    "withinKm": 12,
+    "kind": "restaurant",
+    "prototype": "fail",
+    "ruleNeeded": "New York boroughs rank like cities."
+  },
+  {
+    "id": "er-in-lake-city-fl",
+    "group": "something-in-a-city",
+    "query": "er in lake city fl",
+    "from": "gainesville",
+    "want": "An emergency room open to the public, not the VA hospital",
+    "near": "lake-city",
+    "withinKm": 15,
+    "kind": "hospital",
+    "prototype": "fail",
+    "ruleNeeded": "\"ER\" means a public emergency room."
+  },
+  {
+    "id": "miami-heat-arena",
+    "group": "nickname",
+    "query": "Miami Heat arena",
+    "from": "naples",
+    "want": "Kaseya Center",
+    "prototype": "pass"
+  },
+  {
+    "id": "heat-arena",
+    "group": "nickname",
+    "query": "Heat arena",
+    "from": "naples",
+    "want": "Kaseya Center",
+    "prototype": "pass"
+  },
+  {
+    "id": "miami-heat-game",
+    "group": "nickname",
+    "query": "Miami Heat game",
+    "from": "naples",
+    "want": "Kaseya Center",
+    "prototype": "pass"
+  },
+  {
+    "id": "american-airlines-arena-miami",
+    "group": "nickname",
+    "query": "American Airlines Arena Miami",
+    "from": "naples",
+    "want": "Kaseya Center",
+    "prototype": "pass"
+  },
+  {
+    "id": "joe-robbie-stadium",
+    "group": "nickname",
+    "query": "Joe Robbie Stadium",
+    "from": "naples",
+    "want": "Hard Rock Stadium",
+    "prototype": "pass"
+  },
+  {
+    "id": "dolphins-stadium",
+    "group": "nickname",
+    "query": "Dolphins stadium",
+    "from": "naples",
+    "want": "Hard Rock Stadium",
+    "prototype": "pass"
+  },
+  {
+    "id": "where-the-dolphins-play",
+    "group": "nickname",
+    "query": "where the Dolphins play",
+    "from": "naples",
+    "want": "Hard Rock Stadium",
+    "prototype": "pass"
+  },
+  {
+    "id": "panthers-arena",
+    "group": "nickname",
+    "query": "Panthers arena",
+    "from": "naples",
+    "want": "Amerant Bank Arena",
+    "prototype": "pass"
+  },
+  {
+    "id": "tampa-bay-lightning-arena",
+    "group": "nickname",
+    "query": "Tampa Bay Lightning arena",
+    "from": "naples",
+    "want": "Benchmark International Arena",
+    "prototype": "pass"
+  },
+  {
+    "id": "gators-stadium",
+    "group": "nickname",
+    "query": "Gators stadium",
+    "from": "naples",
+    "want": "Ben Hill Griffin Stadium",
+    "prototype": "pass"
+  },
+  {
+    "id": "yankees-stadium",
+    "group": "nickname",
+    "query": "Yankees stadium",
+    "from": "naples",
+    "want": "Yankee Stadium",
+    "prototype": "pass"
+  },
+  {
+    "id": "sears-tower",
+    "group": "nickname",
+    "query": "Sears Tower",
+    "from": "naples",
+    "want": "Willis Tower",
+    "prototype": "pass"
+  },
+  {
+    "id": "hogwarts-orlando",
+    "group": "nickname",
+    "query": "Hogwarts Orlando",
+    "from": "naples",
+    "want": "The Wizarding World of Harry Potter",
+    "prototype": "pass"
+  },
+  {
+    "id": "miami-airport",
+    "group": "nickname",
+    "query": "Miami airport",
+    "from": "naples",
+    "want": "Miami International Airport",
+    "prototype": "pass"
+  },
+  {
+    "id": "cruise-port-fort-lauderdale",
+    "group": "nickname",
+    "query": "cruise port Fort Lauderdale",
+    "from": "naples",
+    "want": "Port Everglades",
+    "prototype": "pass"
+  },
+  {
+    "id": "the-swamp-gainesville",
+    "group": "nickname",
+    "query": "the Swamp Gainesville",
+    "from": "naples",
+    "want": "Ben Hill Griffin Stadium",
+    "prototype": "fail",
+    "ruleNeeded": "Favor the city that was typed."
+  },
+  {
+    "id": "rays-stadium",
+    "group": "nickname",
+    "query": "Rays stadium",
+    "from": "naples",
+    "want": "Tropicana Field",
+    "prototype": "fail",
+    "ruleNeeded": "Drop places that are not built yet."
+  },
+  {
+    "id": "inter-miami-stadium",
+    "group": "nickname",
+    "query": "Inter Miami stadium",
+    "from": "naples",
+    "want": "Nu Stadium",
+    "prototype": "fail",
+    "ruleNeeded": "Use the team's current home."
+  },
+  {
+    "id": "nearest-publix",
+    "group": "close-by",
+    "query": "Publix",
+    "from": "naples",
+    "want": "The nearest Publix, never one farther away",
+    "near": "naples",
+    "withinKm": 50,
+    "prototype": "pass"
+  },
+  {
+    "id": "nearest-gas",
+    "group": "close-by",
+    "query": "gas station",
+    "from": "naples",
+    "want": "The nearest gas station, never a match on the name",
+    "near": "naples",
+    "withinKm": 50,
+    "kind": "fuel",
+    "prototype": "pass"
+  },
+  {
+    "id": "nearest-coffee",
+    "group": "close-by",
+    "query": "coffee",
+    "from": "naples",
+    "want": "The nearest coffee shop",
+    "near": "naples",
+    "withinKm": 50,
+    "kind": "cafe",
+    "prototype": "pass"
+  },
+  {
+    "id": "misspelled-capital-grille",
+    "group": "close-by",
+    "query": "capitol grill",
+    "from": "naples",
+    "want": "The Capital Grille in Naples, never one in Colorado",
+    "near": "naples",
+    "withinKm": 50,
+    "kind": "restaurant",
+    "prototype": "pass"
+  },
+  {
+    "id": "misspelled-starbucks",
+    "group": "close-by",
+    "query": "starbuks",
+    "from": "naples",
+    "want": "The nearest Starbucks",
+    "near": "naples",
+    "withinKm": 50,
+    "kind": "cafe",
+    "prototype": "pass"
+  },
+  {
+    "id": "rsw-airport",
+    "group": "close-by",
+    "query": "rsw airport",
+    "from": "naples",
+    "want": "Southwest Florida International Airport",
+    "near": "naples",
+    "withinKm": 60,
+    "prototype": "pass"
+  },
+  {
+    "id": "naples-airport-terminal",
+    "group": "close-by",
+    "query": "Naples Airport",
+    "from": "naples",
+    "want": "The passenger terminal",
+    "near": "naples",
+    "withinKm": 15,
+    "prototype": "fail",
+    "ruleNeeded": "An airport means its passenger terminal."
+  },
+  {
+    "id": "nothing-close-ikea",
+    "group": "close-by",
+    "query": "ikea",
+    "from": "naples",
+    "want": "The single nearest store, shown as far away",
+    "prototype": "pass"
+  },
+  {
+    "id": "berlin-house-number-last",
+    "group": "outside-the-us",
+    "query": "Torstraße 1",
+    "from": "berlin",
+    "want": "Number 1 on Torstraße in Berlin",
+    "near": "berlin",
+    "withinKm": 15,
+    "prototype": "not run"
+  },
+  {
+    "id": "berlin-nearest-fuel",
+    "group": "outside-the-us",
+    "query": "Tankstelle",
+    "from": "berlin",
+    "want": "The nearest gas station",
+    "near": "berlin",
+    "withinKm": 50,
+    "kind": "fuel",
+    "prototype": "not run"
+  },
+  {
+    "id": "london-nearest-fuel",
+    "group": "outside-the-us",
+    "query": "petrol",
+    "from": "london",
+    "want": "The nearest gas station",
+    "near": "london",
+    "withinKm": 50,
+    "kind": "fuel",
+    "prototype": "not run"
+  },
+  {
+    "id": "london-number-first",
+    "group": "outside-the-us",
+    "query": "10 Downing Street",
+    "from": "london",
+    "want": "The address itself",
+    "near": "london",
+    "withinKm": 5,
+    "prototype": "not run"
+  },
+  {
+    "id": "sydney-nearest-fuel",
+    "group": "outside-the-us",
+    "query": "servo",
+    "from": "sydney",
+    "want": "The nearest gas station",
+    "near": "sydney",
+    "withinKm": 50,
+    "kind": "fuel",
+    "prototype": "not run"
+  },
+  {
+    "id": "tokyo-station-in-japanese",
+    "group": "outside-the-us",
+    "query": "東京駅",
+    "from": "tokyo",
+    "want": "Tokyo Station",
+    "near": "tokyo",
+    "withinKm": 2,
+    "prototype": "not run"
+  },
+  {
+    "id": "tokyo-nearest-convenience",
+    "group": "outside-the-us",
+    "query": "コンビニ",
+    "from": "tokyo",
+    "want": "The nearest convenience store",
+    "near": "tokyo",
+    "withinKm": 50,
+    "kind": "convenience store",
+    "prototype": "not run"
+  },
+  {
+    "id": "basel-across-the-border",
+    "group": "outside-the-us",
+    "query": "Aldi",
+    "from": "basel",
+    "want": "The nearest one, even if it is in Germany or France",
+    "near": "basel",
+    "withinKm": 50,
+    "kind": "supermarket",
+    "prototype": "not run"
+  }
+]

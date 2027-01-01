@@ -1,0 +1,42 @@
+{
+  "id": "au",
+  "name": "Australia",
+  "shape": "teardrop",
+  "country": true,
+  "speedLimit": "ring",
+  "distance": "km",
+  "timeZones": [
+    "Australia/Lord_Howe",
+    "Antarctica/Macquarie",
+    "Australia/Hobart",
+    "Australia/Melbourne",
+    "Australia/Sydney",
+    "Australia/Broken_Hill",
+    "Australia/Brisbane",
+    "Australia/Lindeman",
+    "Australia/Adelaide",
+    "Australia/Darwin",
+    "Australia/Perth",
+    "Australia/Eucla"
+  ],
+  "colors": {
+    "sign": "#005C42",
+    "sign-ink": "#FFCB2E",
+    "tile": "#00915F",
+    "tile-shade": "#007A4F",
+    "plate": "#00402E",
+    "plate-ink": "#FFCB2E",
+    "link": "#005C42",
+    "tint": "#F2F7E6",
+    "paint": "#FFFFFF"
+  },
+  "art": {
+    "plate": "M256 78H256A178 178 0 0 1 434 256V390A44 44 0 0 1 390 434H256A178 178 0 0 1 78 256V256A178 178 0 0 1 256 78Z",
+    "edge": "M256 99H256A157 157 0 0 1 413 256V383A30 30 0 0 1 383 413H256A157 157 0 0 1 99 256V256A157 157 0 0 1 256 99Z",
+    "shadow": "M381.9 130.1l760 760L890.1 1141.9L130.1 381.9Z",
+    "road": "M207.4 327.4V184.6H263.6A42.6 42.6 0 0 1 263.6 269.7H207.4M254.5 269.7L304.6 327.4",
+    "roadWidth": 63.8,
+    "paint": "M207.4 327.4L207.4 309.2M207.4 288.9L207.4 270.6M207.4 250.3L207.4 232M207.4 211.7L207.4 193.5M218.8 184.6L237 184.6M257.4 184.6L263.6 184.6L266.3 184.6L268.9 184.9L271.5 185.3L274.1 185.9L275.4 186.3M292.9 196.3L294.5 197.9L296.3 199.9L297.9 202L299.4 204.1L300.8 206.4L302 208.8L303.1 211.2L303.1 211.3M305.9 231.2L305.9 232.1L305.5 234.8L304.9 237.4L304.2 239.9L303.3 242.4L302.3 244.9L301.1 247.3L300.4 248.4M286.5 263L284.6 264.2L282.2 265.4L279.8 266.5L277.3 267.4L274.7 268.2L272.1 268.8L269.5 269.3M278 297L304.6 327.4",
+    "paintWidth": 9.1
+  }
+}
