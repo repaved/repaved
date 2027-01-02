@@ -4,4 +4,22 @@
 
     <!-- The credit that the map's data sources ask for. -->
     <string name="map_credit">© OpenStreetMap contributors, OpenMapTiles, OpenFreeMap</string>
+
+    <!-- The two zoom buttons and Recenter, which show after a drag. -->
+    <string name="map_zoom_in">Zoom in</string>
+    <string name="map_zoom_out">Zoom out</string>
+    <string name="map_recenter">Recenter</string>
+
+    <!-- What a screen reader calls the map. -->
+    <string name="map_name">Map</string>
+
+    <!-- How to move the map with keys. One line, shown only with keys. -->
+    <string name="map_keys_start">Press Enter to move the map</string>
+    <string name="map_keys_moving">Arrows move the map. Press Enter when done.</string>
+
+    <!-- The location question, asked once at the first start. -->
+    <string name="location_title">Location</string>
+    <string name="location_reason">So the map can follow the car</string>
+    <string name="location_allow">Allow</string>
+    <string name="location_skip">Not now</string>
 </resources>
