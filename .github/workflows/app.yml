@@ -1,0 +1,59 @@
+# Checks the Android app on each pull request, and on main after a
+# merge. It runs the same commands that app/AGENTS.md lists.
+
+name: App
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+# The check only reads the repo.
+permissions:
+  contents: read
+
+# A new push makes the run for the old one pointless.
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Format, test and build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      # actions/checkout v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      # actions/setup-java v6.3.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      # The wrapper is a program that is kept in the repo, so make sure
+      # nobody swapped it. This is the checksum that gradle.org
+      # publishes for Gradle 9.9.4. Change it when the wrapper changes.
+      - name: Check the Gradle wrapper
+        run: |
+          sum=621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8
+          echo "$sum  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check
+
+      - name: Check formatting
+        run: ./gradlew spotlessCheck
+
+      - name: Run the unit tests
+        run: ./gradlew :app:testDebugUnitTest
+
+      - name: Build all three builds
+        run: >
+          ./gradlew
+          :app:assembleDebug
+          :app:assembleCar
+          :app:assembleRelease
