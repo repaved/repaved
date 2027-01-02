@@ -121,6 +121,12 @@ These are known and accepted for now.
   head unit's kind alone would be near a third of that.
 - No speed-up profile ships yet. `app/AGENTS.md` asks for one.
 - The GitHub check does not run Android lint.
+- The crash record cannot see a crash inside the map engine. The log
+  only says that a run ended without a record.
+- A saved report goes to a USB stick or a folder. Nothing sends it
+  over Wi-Fi, as the drawing of Diagnostics says.
+- Diagnostics opens from a button on the map until the bar and About
+  exist.
 
 ## Ideas, not scheduled
 
