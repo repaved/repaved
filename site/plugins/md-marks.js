@@ -15,6 +15,9 @@
 
 // ---- Constants --------------------------------------------------------
 
+// The kinds of token that hold a heading's own words.
+const TEXT_KINDS = ["text", "code_inline"];
+
 const STATUS_LEAD = /^Status:/;
 
 const COPY_LANGUAGES = ["bash", "sh", "shell"];
@@ -41,7 +44,7 @@ function eachList(tokens, visit) {
 
 function plainText(inline) {
   return inline.children
-    .filter((child) => child.type === "text" || child.type === "code_inline")
+    .filter((child) => TEXT_KINDS.includes(child.type))
     .map((child) => child.content)
     .join("");
 }
@@ -69,10 +72,18 @@ function anchorHeadings(tokens) {
 
 // ---- Status -----------------------------------------------------------
 
+function isEmptyText(child) {
+  if (child.type !== "text") {
+    return false;
+  }
+
+  return child.content === "";
+}
+
 // markdown-it can leave an empty text token ahead of the bold.
 function opensWithStatus(inline) {
   const [first, second] = inline.children.filter((child) => {
-    return child.type !== "text" || child.content !== "";
+    return !isEmptyText(child);
   });
 
   if (first?.type !== "strong_open") {
