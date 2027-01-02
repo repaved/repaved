@@ -21,7 +21,8 @@
     <string name="unit_kilometers">%1$s km</string>
     <!-- Diagnostics, and the button on the map that opens it. -->
     <string name="diagnostics_open">Diagnostics</string>
-    <string name="diagnostics_open_hint">Press again to open Diagnostics</string>
+    <string name="diagnostics_open_hint">Press again to open
+        Diagnostics</string>
     <string name="diagnostics_title">What happened</string>
     <string name="diagnostics_stays">Stays on this device</string>
     <string name="diagnostics_back">Back</string>
@@ -32,7 +33,7 @@
     <string name="diagnostics_numbers">The numbers of this run</string>
     <string name="diagnostics_dropped_frames">Dropped frames</string>
     <string name="diagnostics_touch">Touch to movement</string>
-    <string name="diagnostics_memory">Memory</string>
+    <string name="diagnostics_memory">Memory, with shared parts</string>
     <string name="diagnostics_last_crash">Last crash</string>
     <string name="diagnostics_no_crash">None</string>
     <string name="diagnostics_mark">Mark a problem now</string>
@@ -40,13 +41,19 @@
 
     <!-- What Diagnostics says before it saves a report. -->
     <string name="report_holds_title">What a report holds</string>
-    <string name="report_holds_body">Everything listed on this screen, the numbers and the last crash. It also holds the place the map showed each time you marked a problem, and a map error can name a place too. So it can show where the car was. Nothing is sent. You pick where the file goes.</string>
+    <string name="report_holds_body">A report is a text file. It holds the
+        whole log, about two weeks of it, with all its numbers and every
+        crash. It names this device: its make, model, Android version and
+        language. It holds the place the map showed each time you marked a
+        problem, and a map error can name a place too. So it can show where
+        the car was. Nothing is sent. You pick where the file goes.</string>
     <string name="report_save">Save</string>
     <string name="report_cancel">Cancel</string>
 
     <!-- The note on the map after a crash. %1$s is a time or a day. -->
     <string name="crash_notice_title">Repaved stopped by itself</string>
-    <string name="crash_notice_when">Last crash: %1$s. The log has the reason.</string>
+    <string name="crash_notice_when">Last crash: %1$s. The log has the
+        reason.</string>
     <string name="crash_notice_see">See what happened</string>
     <string name="crash_notice_close">Close</string>
 
@@ -75,9 +82,11 @@
     </plurals>
     <plurals name="log_pieces_saved">
         <item quantity="one">%1$d piece of map, already on this device</item>
-        <item quantity="other">%1$d pieces of map, all already on this device</item>
+        <item quantity="other">%1$d pieces of map, all already on this
+            device</item>
     </plurals>
-    <string name="log_pieces_both">%1$d pieces of map downloaded, %2$d already on this device</string>
+    <string name="log_pieces_both">%1$d pieces of map downloaded, %2$d already
+        on this device</string>
     <string name="log_pieces_none">Nothing new had to load</string>
     <plurals name="log_pieces_failed">
         <item quantity="one">%1$d piece of map did not load</item>
@@ -91,7 +100,8 @@
     <string name="log_crash">Repaved stopped by itself</string>
     <string name="log_crash_detail">%1$s in %2$s, line %3$s</string>
     <string name="log_ended">The last run ended without a record</string>
-    <string name="log_ended_detail">A power cut looks like this. So does a crash inside the map engine.</string>
+    <string name="log_ended_detail">A power cut looks like this. So does a
+        crash inside the map engine.</string>
     <string name="log_memory_low">Android ran short of memory</string>
     <string name="log_memory_low_detail">Repaved held %1$s</string>
     <string name="log_report_saved">Report saved</string>
