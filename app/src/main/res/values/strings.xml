@@ -86,7 +86,6 @@
     <string name="log_map_error">Map error</string>
     <string name="log_render_failed">The map could not draw a frame</string>
     <string name="log_error">Something failed</string>
-    <string name="log_error_detail">%1$s. %2$s</string>
     <string name="log_mark">Problem marked</string>
     <string name="log_mark_detail">This moment is flagged in the log</string>
     <string name="log_crash">Repaved stopped by itself</string>
