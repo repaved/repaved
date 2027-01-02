@@ -381,6 +381,23 @@ const GERMAN_ENDINGS = [
   ["Strasse", "Str."],
 ];
 
+// Road numbers. A number longer than this gets no sign.
+const LONGEST_NUMBER = 6;
+
+// The longest number that fits a sign with a shape of its own.
+const LONGEST_IN_SHAPE = 3;
+
+// The narrowest plate is made for this many letters.
+const SHORTEST_PLATE = 2;
+
+const SIGN_WHITE = "#ffffff";
+
+const SIGN_BLACK = "#111111";
+
+const SIGN_YELLOW = "#ffd200";
+
+const DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
+
 const EMPTY = { type: "FeatureCollection", features: [] };
 
 // ---- Fonts ----------------------------------------------------------------
@@ -559,6 +576,10 @@ function endsWith(text, ending) {
   const start = ["max", 0, ["-", ["length", text], lengthOf(ending)]];
 
   return ["==", ["slice", text, start], ending];
+}
+
+function startsWith(text, start) {
+  return ["==", ["slice", text, 0, lengthOf(start)], start];
 }
 
 function without(text, ending) {
@@ -949,6 +970,63 @@ function roadNameLayers(colors) {
   ];
 }
 
+// ---- Road numbers -------------------------------------------------------
+
+// The road's number. Where a road carries several, it is the first.
+function firstNumber() {
+  const all = ["to-string", ["get", "ref"]];
+  const first = ["slice", all, 0, ["index-of", ";", all]];
+
+  return ["case", ["in", ";", all], first, all];
+}
+
+// Runs a rule with the road's number at hand, as "r".
+function withNumber(rule) {
+  return ["let", "r", firstNumber(), rule];
+}
+
+function startsWithDigit(text) {
+  return ["match", ["slice", text, 0, 1], DIGITS, true, false];
+}
+
+function fits(text, longest) {
+  return ["<=", ["length", text], longest];
+}
+
+// The picture of a plate in one color, wide enough for the number.
+function plate(color, text) {
+  const length = ["max", SHORTEST_PLATE, ["length", text]];
+
+  return ["concat", `sh-${color}-`, ["to-string", length]];
+}
+
+// County roads in the United States are written "CR 851".
+function isCountyRoad() {
+  const number = ["to-string", ["get", "ref"]];
+
+  return ["all", startsWith(number, "CR "), isIn("us")];
+}
+
+// Germany writes "A 100" for an Autobahn and "B 96" for a federal
+// road. France and Luxembourg write their motorways the same way, so
+// the place has to be checked as well.
+function isGermanNumber() {
+  const number = ["var", "r"];
+  const isKind = ["any", startsWith(number, "A "), startsWith(number, "B ")];
+
+  return ["all", isKind, isIn("de")];
+}
+
+// Australia's lettered routes: "M1", "A8", "B23", "C101".
+function isAustralianNumber() {
+  const number = ["var", "r"];
+  const letter = ["slice", number, 0, 1];
+  const isLettered = ["match", letter, ["M", "A", "B", "C"], true, false];
+  const rest = ["slice", number, 1];
+
+  return ["all", isLettered, startsWithDigit(rest), isIn("au")];
+}
+
 // A road number on its sign. The sign stays upright and faces the
 // driver, however the map is turned.
 function shieldLayer({ id, filter, text, icon, color, spacing }) {
@@ -978,14 +1056,16 @@ function shieldLayer({ id, filter, text, icon, color, spacing }) {
   };
 }
 
-function shieldLayers() {
+// The United States. Its tiles say which roads are interstates and
+// U.S. highways, so those two need no place check.
+function americanShields() {
   const ref = ["get", "ref"];
   const isNetwork = (network) => ["==", ["get", "network"], network];
 
   return [
     shieldLayer({
       id: "shield-county",
-      filter: ["==", ["slice", ["to-string", ref], 0, 3], "CR "],
+      filter: isCountyRoad(),
       text: ["slice", ref, 3],
       icon: "sh-cr",
       color: "#ffd84a",
@@ -1007,6 +1087,155 @@ function shieldLayers() {
       color: "#ffffff",
       spacing: 620,
     }),
+  ];
+}
+
+// Germany: a blue sign for the Autobahn and a yellow plate for
+// federal roads. Both show the number without its letter.
+function germanShield() {
+  const number = ["var", "r"];
+  const digits = ["slice", number, 2];
+  const isAutobahn = startsWith(number, "A ");
+
+  return shieldLayer({
+    id: "shield-de",
+    filter: withNumber(["all", ["has", "ref"], isGermanNumber()]),
+    text: withNumber(digits),
+    icon: withNumber(["case", isAutobahn, "sh-de-a", plate("yellow", digits)]),
+    color: withNumber(["case", isAutobahn, SIGN_WHITE, SIGN_BLACK]),
+    spacing: 620,
+  });
+}
+
+// The United Kingdom: white on blue for motorways, yellow on green
+// for main roads, and black on white for the rest.
+function britishShield() {
+  const number = ["var", "r"];
+  const isShort = fits(number, LONGEST_NUMBER);
+  const kind = ["get", "class"];
+
+  return shieldLayer({
+    id: "shield-gb",
+    filter: withNumber(["all", ["has", "ref"], isShort, isIn("gb")]),
+    text: withNumber(number),
+    icon: withNumber([
+      "match",
+      kind,
+      "motorway",
+      plate("blue", number),
+      "trunk",
+      plate("green", number),
+      plate("plain", number),
+    ]),
+    color: [
+      "match",
+      kind,
+      "motorway",
+      SIGN_WHITE,
+      "trunk",
+      SIGN_YELLOW,
+      SIGN_BLACK,
+    ],
+    spacing: 620,
+  });
+}
+
+// Australia: yellow on green for lettered routes. Routes with only a
+// number wear several signs there, and the tiles do not say which, so
+// those get the plain plate.
+function australianShield() {
+  const number = ["var", "r"];
+  const isShort = fits(number, LONGEST_NUMBER);
+  const isOurs = ["all", ["has", "ref"], isShort, isAustralianNumber()];
+
+  return shieldLayer({
+    id: "shield-au",
+    filter: withNumber(isOurs),
+    text: withNumber(number),
+    icon: withNumber(plate("green", number)),
+    color: SIGN_YELLOW,
+    spacing: 620,
+  });
+}
+
+// Japan: a blue triangle for national routes, a blue hexagon for
+// prefectural routes, and white on green for expressways. Mappers in
+// Japan mark national routes as trunk roads and prefectural routes
+// as primary or secondary roads. Expressways have a letter, as in
+// "E20" and "C2", or are motorways.
+function japaneseShield() {
+  const number = ["var", "r"];
+  const kind = ["get", "class"];
+  const isShort = fits(number, LONGEST_NUMBER);
+  const fitsShape = fits(number, LONGEST_IN_SHAPE);
+  const isPlain = ["all", startsWithDigit(number), ["!=", kind, "motorway"]];
+  const local = ["primary", "secondary", "tertiary"];
+  const isNational = ["all", isPlain, fitsShape, ["==", kind, "trunk"]];
+  const isLocal = ["all", isPlain, fitsShape, isClass(...local)];
+
+  return shieldLayer({
+    id: "shield-jp",
+    filter: withNumber(["all", ["has", "ref"], isShort, isIn("jp")]),
+    text: withNumber(number),
+    icon: withNumber([
+      "case",
+      isNational,
+      "sh-jp-n",
+      isLocal,
+      "sh-jp-p",
+      isPlain,
+      plate("plain", number),
+      plate("green", number),
+    ]),
+    color: withNumber([
+      "case",
+      isNational,
+      SIGN_WHITE,
+      isLocal,
+      SIGN_WHITE,
+      isPlain,
+      SIGN_BLACK,
+      SIGN_WHITE,
+    ]),
+    spacing: 620,
+  });
+}
+
+// Everywhere else, and every road above that has no sign of its own:
+// the number as it is written, on a plain plate.
+function plainShield() {
+  const number = ["var", "r"];
+  const network = ["get", "network"];
+  const american = ["us-interstate", "us-highway"];
+  const isSigned = [
+    "any",
+    ["match", network, american, true, false],
+    isCountyRoad(),
+    isGermanNumber(),
+    isAustralianNumber(),
+    isIn("gb"),
+    isIn("jp"),
+  ];
+  const isShort = fits(number, LONGEST_NUMBER);
+
+  return shieldLayer({
+    id: "shield-plain",
+    filter: withNumber(["all", ["has", "ref"], isShort, ["!", isSigned]]),
+    text: withNumber(number),
+    icon: withNumber(plate("plain", number)),
+    color: SIGN_BLACK,
+    spacing: 620,
+  });
+}
+
+function shieldLayers() {
+  return [
+    plainShield(),
+    ...americanShields(),
+    germanShield(),
+    britishShield(),
+    australianShield(),
+    japaneseShield(),
   ];
 }
 
