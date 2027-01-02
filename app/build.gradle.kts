@@ -107,6 +107,10 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.maplibre)
 
+    // The map engine ships this already. Our code reads the map's
+    // style with it, in the app and in the tests.
+    implementation(libs.gson)
+
     // One version of coroutines for every part of the build. Without
     // this, our code compiled against the version that Compose brings
     // and shipped with the newer one that the map brings.
