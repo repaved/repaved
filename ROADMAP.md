@@ -121,6 +121,19 @@ These are known and accepted for now.
   head unit's kind alone would be near a third of that.
 - No speed-up profile ships yet. `app/AGENTS.md` asks for one.
 - The GitHub check does not run Android lint.
+- The app asks for location once. After "Not now" or a refusal, only
+  Android's own settings turn it on, until the Startup screen exists.
+- After a cold start, the map shows downtown Naples, Florida, until
+  the first GPS fix, wherever the car is. 0.2 saves the last place.
+- In a tunnel the car stands still at its last fix. Nothing carries
+  it along the road.
+- A position holds no accuracy for its speed or its heading, so the
+  filter cannot spot a receiver that has lost its grip under a bridge,
+  as Vela's can.
+- The motion sensor is not read. A car parked between tall buildings
+  is held through about 20 seconds of GPS leaps, not for good.
+- Below about 11 km/h (7 mph) the map does not turn, so it can face
+  the wrong way in a parking lot until the car speeds up.
 
 ## Ideas, not scheduled
 
