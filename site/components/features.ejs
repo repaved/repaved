@@ -1,0 +1,11 @@
+<ul class="features">
+<% for (const card of cards) { -%>
+  <li class="feature">
+    <div class="feature__crop feature__crop-<%= card.crop %>">
+      <img src="<%= card.src %>" alt="<%= card.alt %>">
+    </div>
+    <h3 class="feature__title"><%- card.title %></h3>
+    <p class="feature__text"><%- card.text %></p>
+  </li>
+<% } -%>
+</ul>
