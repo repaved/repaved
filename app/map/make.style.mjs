@@ -1386,22 +1386,66 @@ function makeStyle(time) {
 
 // ---- Writing --------------------------------------------------------------
 
-// The style as text. A list of plain numbers stays on one line, and
-// so does a border, which is a list of such lists. Otherwise each of
-// a border's hundreds of points would take four lines.
+// How wide a line of a style file may get before it is broken up.
+const LINE_WIDTH = 80;
+
+// A value on one line, with a space after each comma.
+function onOneLine(value) {
+  if (Array.isArray(value)) {
+    return `[${value.map(onOneLine).join(", ")}]`;
+  }
+
+  if (value !== null && typeof value === "object") {
+    const entries = Object.entries(value).map(
+      ([key, inner]) => `${JSON.stringify(key)}: ${onOneLine(inner)}`,
+    );
+
+    return `{${entries.join(", ")}}`;
+  }
+
+  return JSON.stringify(value);
+}
+
+// A border: a list of points, each a list of plain numbers.
+function isBorder(value) {
+  const isPoint = (point) =>
+    Array.isArray(point) && point.every((part) => typeof part === "number");
+
+  return Array.isArray(value) && value.length > 0 && value.every(isPoint);
+}
+
+// A value as text. Whatever fits on a line stays on one, and so does
+// a border, however long. Otherwise each of a border's hundreds of
+// points would take four lines, and each small rule a dozen.
+function asLines(value, indent) {
+  const flat = onOneLine(value);
+  const isPlain = value === null || typeof value !== "object";
+
+  if (isPlain || isBorder(value)) {
+    return flat;
+  }
+
+  if (indent.length + flat.length < LINE_WIDTH) {
+    return flat;
+  }
+
+  const inner = `${indent}  `;
+
+  if (Array.isArray(value)) {
+    const items = value.map((item) => `${inner}${asLines(item, inner)}`);
+
+    return `[\n${items.join(",\n")}\n${indent}]`;
+  }
+
+  const entries = Object.entries(value).map(
+    ([key, item]) => `${inner}${JSON.stringify(key)}: ${asLines(item, inner)}`,
+  );
+
+  return `{\n${entries.join(",\n")}\n${indent}}`;
+}
+
 function asText(style) {
-  const number = "-?[\\d.e+-]+";
-  const pair = `\\[${number}(?:, ${number})*\\]`;
-  const numbers = new RegExp(`\\[\\s*${number}(?:,\\s*${number})*\\s*\\]`, "g");
-  const pairs = new RegExp(`\\[\\s*${pair}(?:,\\s*${pair})*\\s*\\]`, "g");
-  const trimEdge = (edge) => edge.trim();
-  const onOneLine = (list) =>
-    list.replace(/\s+/g, " ").replace(/\[ | \]/g, trimEdge);
-
-  const spread = JSON.stringify(style, null, 2);
-  const tidy = spread.replace(numbers, onOneLine).replace(pairs, onOneLine);
-
-  return `${tidy}\n`;
+  return `${asLines(style, "")}\n`;
 }
 
 function isStale(file, text) {
