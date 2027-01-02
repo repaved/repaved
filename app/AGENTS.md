@@ -253,7 +253,11 @@ AppLog.firstGps(accuracyInMeters)
   frame costs the watch about 300 nanoseconds on a desktop. A frame
   lasts 16.7 million.
 - **The log must never stop the app.** Storage that fails is dropped
-  without a word.
+  without a word. The one thing that speaks up is a report that could
+  not be saved, because someone asked for it.
+- `AppLog.error` takes what failed in plain English, for the report.
+  The screen shows "Something failed" and the system's own reason. To
+  put your own words on the screen, add a kind and its strings.
 - **No place goes in an event unless the driver asked for it.** "Mark
   a problem now" writes where the map was looking. Nothing else does.
   A map error can still hold a tile's address, so a saved report says
@@ -268,10 +272,10 @@ AppLog.firstGps(accuracyInMeters)
 
 | Number | How |
 | --- | --- |
-| Frame times | The time from one finished frame to the next, while the camera moves, whoever moves it. A move must last three frames. A gap over 0.7 seconds is a map at rest. |
+| Frame times | The time from one finished frame to the next, while the camera keeps moving, whoever moves it. A move must last three frames. If the camera did not move for two turns of the screen after a frame, the map was waiting, and the move is over. So a held arrow key, which steps 20 times a second, drops nothing. A stall in the middle of a move counts in full. |
 | Dropped frames | How many more frames the screen could have shown in the same time, at its own rate |
 | By touch, by app | A move that a finger started is counted apart. A key counts as the app. |
-| Touch to movement | From Android's time stamp on the finger move to the end of the frame that shows it. The screen's own delay is not in it. |
+| Touch to movement | From Android's time stamp on the finger move to the end of the first frame that began after it. A frame that was already being drawn cannot show the move. The screen's own delay is not in it. |
 | Time to fill an area | From the first frame with something missing to the next complete one, with how many pieces came from the internet and how many from the cache |
 | Memory | What Linux says the app holds, once a minute. It includes shared memory. Android's slower, exact count is taken only for a report. |
 
@@ -283,6 +287,17 @@ AppLog.firstGps(accuracyInMeters)
 - If the map is ever held to a lower frame rate on purpose, give that
   rate to `MapWatch`. Dropped frames are counted against 60 a second,
   or whatever the screen says.
+- If the thread that draws the screens stalls during a drag, the
+  frame numbers do not show it, because the finger's moves wait in
+  the same line. Touch to movement shows it.
+- A connection gets two lines: one when it comes up, and one when
+  Android finds that it reaches the internet. The second is the wait
+  that matters for the map. A unit that never checks writes only the
+  first.
+- The numbers are written once a minute. A crash or a power cut
+  loses the last minute of them.
+- A clock that jumps years ahead makes the log throw away its older
+  days. Nothing guards against that yet.
 
 ### Diagnostics
 
