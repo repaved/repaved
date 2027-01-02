@@ -55,6 +55,17 @@ private fun positionIsOld(source: CarPositionSource): Boolean {
 }
 
 /**
+ * Whether the map reads this unit's GPS receiver. A spot typed for a
+ * test build does not, and neither does a unit that has no receiver.
+ * Then there is nothing to ask the driver for.
+ */
+private fun readsGps(source: CarPositionSource): Boolean {
+    val gps = source as? GpsSource ?: return false
+
+    return gps.hasReceiver
+}
+
+/**
  * The map from edge to edge, in day or night colors, following the
  * car. On top of it are the car's arrow, the credit and, after a
  * drag, zoom and Recenter. The location question shows once, at the
@@ -76,7 +87,7 @@ fun MapScreen(
 
     val follow = remember { MapFollow() }
     val focus = remember { MapFocus() }
-    val ask = rememberLocationAsk(needed = source is GpsSource)
+    val ask = rememberLocationAsk(needed = readsGps(source))
 
     val creditCorner =
         if (driverOnRight) {
