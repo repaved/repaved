@@ -72,6 +72,7 @@ in `app/src/test/kotlin/` under the same package names.
 | `map/MapCamera.kt` | Zoom, tilt, scale, the padding that places the car, and what the camera looks at | Step 3 |
 | `map/MapFollow.kt` | Whether the map follows the car. Drags, keys, zoom and Recenter all go through it. | Step 3 made it |
 | `map/CarGlide.kt` | Moves the car smoothly from one position to the next | Step 3 made it |
+| `map/WayBack.kt` | Keeps time for the camera's way back to the car after Recenter, so that the app stops drawing every frame when it is there | Step 3 made it |
 | `map/MapCar.kt` | Draws the car's arrow, blue or gray | Step 3 made it |
 | `map/MapControls.kt` | Zoom and Recenter | Step 3 made it |
 | `map/MapKeys.kt` | The map as one stop for the arrow keys, and who is next to whom | Step 3 made it |
@@ -85,7 +86,7 @@ in `app/src/test/kotlin/` under the same package names.
 | `drive/CarPositionSource.kt` | What the map reads positions from. It may have none yet. | Nobody. GPS and replay each implement it. |
 | `drive/FixedSpot.kt` | A source that never moves, the start spot, and the reader for a typed spot | Nobody |
 | `drive/GpsSource.kt` | Positions from the unit's GPS. `positions` is steadied. `fixes` is raw, for a recording. | Step 3 made it |
-| `drive/SteadyCar.kt`, `Standstill.kt`, `PositionFilter.kt` | Turn raw fixes into a position that does not jump, creep or spin. `Standstill` decides from several fixes whether the car stands. Plain math. | Step 3 made them |
+| `drive/SteadyCar.kt`, `Standstill.kt`, `PositionFilter.kt` | Turn raw fixes into a position that does not jump, creep or spin. `Standstill` decides whether the car stands: it drives unless there is proof that it stands. Plain math. | Step 3 made them |
 | `drive/Steadied.kt` | Wraps any source of raw positions, such as a replay, so that they go through `SteadyCar` | Step 3 made it |
 | `drive/CarPositionAge.kt` | Lets a source say that its position has gone old. The map then draws the car in gray. | Step 3 made it |
 | `drive/DriveFile.kt` | Reads and writes a drive as a text file | Nobody. The format is under "Recording and replay". |
@@ -506,6 +507,10 @@ cache answers, back off when refused, and never retry in a tight loop.
 - Five made-up drives are in `../scenarios/drives/`: Berlin, London,
   Sydney, Tokyo and Naples, Florida. Each has turns, a wait at a light
   and a stretch with no fixes. `TestTracks.kt` in the tests reads them.
+- A sixth, `berlin-corner`, is a miss that became a test. Its car
+  takes a corner far too fast on purpose. The tests play all six
+  through `SteadyCar`. A replay in the app does not go through it, so
+  feed a drive through GPS to see what `SteadyCar` does with it.
 - The emulator proves that it works. Only the head unit proves that it
   is smooth. Never report a speed from an emulator as if it were the
   car's.
@@ -731,8 +736,8 @@ ignores this too.
 ```
 
 - `replay` is the name of a drive, with or without `.csv`. Both test
-  builds carry `berlin`, `london`, `sydney`, `tokyo` and `naples`,
-  straight from `scenarios/drives/`. The name of a recording that was
+  builds carry `berlin`, `london`, `sydney`, `tokyo`, `naples` and
+  `berlin-corner`, straight from `scenarios/drives/`. The name of a recording that was
   made on the unit works too, and is looked for first.
 - `speed` is how many times faster than the drive to play it. Leave it
   out for normal speed. At normal speed the shortest drive, London,
