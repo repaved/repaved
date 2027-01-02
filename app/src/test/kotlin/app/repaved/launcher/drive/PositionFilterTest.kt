@@ -270,6 +270,48 @@ class PositionFilterTest {
     }
 
     @Test
+    fun `a fix that arrives three seconds late changes nothing`() {
+        val filter = PositionFilter()
+
+        val newest = filter.driveNorth(19)
+
+        // The fix for second 16 arrives after the one for second 19.
+        val late = filter.fix(Spot(0.0, 240.0), 16, TOWN_SPEED, NORTH)
+
+        assertFalse(late.taken)
+        assertEquals(newest.latitude, late.latitude, 0.0)
+        assertEquals(newest.longitude, late.longitude, 0.0)
+
+        // The drive goes on from where it was, not from the late fix.
+        val next = filter.fix(Spot(0.0, 300.0), 20, TOWN_SPEED, NORTH)
+
+        assertTrue(next.taken)
+        assertTrue(metersBetween(next, Spot(0.0, 300.0)) < 1.0)
+    }
+
+    @Test
+    fun `a car that leaves its rest is placed by its next fixes`() {
+        val filter = PositionFilter()
+        var second = 20
+
+        filter.driveNorth(19)
+
+        // A minute at rest. The model becomes sure of the place.
+        repeat(60) {
+            filter.fix(Spot(0.0, 285.0), second, 0.0, null, still = true)
+            second += 1
+        }
+
+        // The car pulls away: 6, 12 and 19 meters on.
+        filter.fix(Spot(0.0, 291.0), second, 4.0, NORTH)
+        filter.fix(Spot(0.0, 297.0), second + 1, 6.0, NORTH)
+
+        val third = filter.fix(Spot(0.0, 304.0), second + 2, 7.0, NORTH)
+
+        assertTrue(metersBetween(third, Spot(0.0, 304.0)) < 2.0)
+    }
+
+    @Test
     fun `the course follows the drive when fixes have no heading`() {
         val filter = PositionFilter()
 
