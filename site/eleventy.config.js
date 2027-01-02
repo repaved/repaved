@@ -98,10 +98,6 @@ const IGNORES = [
   "CREDITS.md",
   "DECISIONS.md",
   "ROADMAP.md",
-
-  // The README is still the one line it started as, which the front
-  // page's layout cannot read. It joins the site when its words land.
-  "README.md",
 ];
 
 // An ignore that names a file in every folder, not one path.
