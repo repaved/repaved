@@ -35,3 +35,4 @@ The app's are in `app/src/main/assets/licenses/`.
 | [Figtree](https://github.com/erikdkennedy/figtree), by The Figtree Project Authors | SIL Open Font License 1.1 | Reading text on the site, and the drawings of the app's screens |
 | [DINish](https://github.com/playbeing/dinish) Medium and Bold, version 4.007 | SIL Open Font License 1.1 | Labels on the map |
 | [Figtree](https://github.com/erikdkennedy/figtree), version 2.001 | SIL Open Font License 1.1 | The launcher's own screens |
+| [Noto Sans Arabic](https://github.com/notofonts/arabic) Medium, version 2.013, and [Noto Sans Hebrew](https://github.com/notofonts/hebrew) Medium, version 3.001, by The Noto Project Authors | SIL Open Font License 1.1 | Arabic and Hebrew names on the map |
