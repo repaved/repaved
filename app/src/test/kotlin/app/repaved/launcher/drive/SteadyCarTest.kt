@@ -209,16 +209,26 @@ class SteadyCarTest {
         assertTrue(metersApart(before, out) > 500.0)
         assertEquals(250.0, eastOf(out), 10.0)
         assertEquals(850.0, northOf(out), 10.0)
-        assertEquals(EAST, out.heading!!, 0.01)
+
+        // One fix is not enough to turn the map. The second agrees.
+        assertEquals(NORTH, out.heading!!, 0.01)
+
+        val next = car.take(fix(67, 265.0, 850.0, TOWN_SPEED, EAST))
+
+        assertEquals(EAST, next.heading!!, 0.01)
     }
 
     @Test
-    fun `a wide fix from a standing car tells no heading or speed`() {
+    fun `a wide fix from a standing car moves and turns nothing`() {
         val car = SteadyCar()
 
         car.driveNorth(20)
 
-        for (second in 21..40) {
+        var settled: CarPosition? = null
+
+        // Wide fixes that report a speed and a heading that are not
+        // there. Nothing in them can be believed.
+        for (second in 21..60) {
             val raw =
                 fix(
                     second,
@@ -232,7 +242,19 @@ class SteadyCarTest {
             val steady = car.take(raw)
 
             assertEquals(NORTH, steady.heading!!, 0.0)
-            assertNull(steady.speed)
+
+            // The car needs a few fixes to be sure that it stands.
+            if (second < 30) {
+                continue
+            }
+
+            val held = settled ?: steady
+
+            settled = held
+
+            assertEquals(held.latitude, steady.latitude, 0.0)
+            assertEquals(held.longitude, steady.longitude, 0.0)
+            assertEquals(0.0, steady.speed!!, 0.0)
         }
     }
 
@@ -288,6 +310,66 @@ class SteadyCarTest {
         val steady = car.take(fix(0, 0.0, 0.0, 0.0, null))
 
         assertNull(steady.heading)
+    }
+
+    @Test
+    fun `a fix that arrives three seconds late changes nothing`() {
+        val car = SteadyCar()
+
+        val newest = car.driveNorth(40)
+
+        // The fix for second 37 arrives after the one for second 40.
+        val late = car.take(fix(37, 0.0, 555.0, TOWN_SPEED, NORTH))
+
+        assertEquals(newest, late)
+
+        // The drive goes on from where it was.
+        val next = car.take(fix(41, 0.0, 615.0, TOWN_SPEED, NORTH))
+
+        assertEquals(615.0, northOf(next), 2.0)
+    }
+
+    @Test
+    fun `a late fix does not turn the map either`() {
+        val car = SteadyCar()
+
+        val newest = car.driveNorth(40)
+
+        // Half a second old, and it points the other way.
+        val late =
+            car.take(
+                fix(39, 0.0, 592.5, TOWN_SPEED, 180.0)
+                    .copy(elapsed = 39_500),
+            )
+
+        assertEquals(newest, late)
+        assertEquals(NORTH, late.heading!!, 0.0)
+    }
+
+    @Test
+    fun `the same fix twice gives the same answer`() {
+        val car = SteadyCar()
+
+        car.driveNorth(40)
+
+        val once = car.take(fix(41, 0.0, 615.0, TOWN_SPEED, NORTH))
+        val twice = car.take(fix(41, 0.0, 615.0, TOWN_SPEED, NORTH))
+
+        assertEquals(once, twice)
+    }
+
+    @Test
+    fun `one wild heading at speed turns nothing`() {
+        val car = SteadyCar()
+
+        car.driveNorth(20)
+
+        // One fix points backward. The next points north again.
+        val wild = car.take(fix(21, 0.0, 315.0, TOWN_SPEED, 180.0))
+        val after = car.take(fix(22, 0.0, 330.0, TOWN_SPEED, NORTH))
+
+        assertEquals(NORTH, wild.heading!!, 0.0)
+        assertEquals(NORTH, after.heading!!, 0.0)
     }
 
     @Test
