@@ -1,0 +1,292 @@
+package app.repaved.launcher.map
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+private const val WHITE = "#ffffff"
+
+private const val BLACK = "#111111"
+
+private const val YELLOW = "#ffd200"
+
+// The yellow that the lab gave the number on a county road's sign.
+private const val COUNTY_YELLOW = "#ffd84a"
+
+// Public city centers, as latitude and longitude.
+private val NAPLES = 26.1420 to -81.7948
+
+private val TORONTO = 43.6532 to -79.3832
+
+private val BERLIN = 52.5170 to 13.3889
+
+private val PARIS = 48.8566 to 2.3522
+
+private val LUXEMBOURG = 49.6116 to 6.1319
+
+private val LONDON = 51.5074 to -0.1278
+
+private val DUBLIN = 53.3498 to -6.2603
+
+private val SYDNEY = -33.8688 to 151.2093
+
+private val MELBOURNE = -37.8136 to 144.9631
+
+private val TOKYO = 35.6812 to 139.7671
+
+private val SAPPORO = 43.0618 to 141.3545
+
+private val SEOUL = 37.5665 to 126.9780
+
+/** A road number as it is drawn: which picture, what text, what color. */
+private data class Sign(
+    val picture: String,
+    val text: String,
+    val color: String,
+)
+
+private fun road(
+    number: String,
+    kind: String,
+    spot: Pair<Double, Double>,
+    network: String = "road",
+): MapRoad {
+    val details =
+        mapOf(
+            "ref" to number,
+            "ref_length" to number.length,
+            "class" to kind,
+            "network" to network,
+        )
+
+    return MapRoad(details, spot.first, spot.second)
+}
+
+private fun signsIn(
+    file: String,
+    road: MapRoad,
+): List<Sign> {
+    val shields =
+        layers(readStyle(file)).filter { layer ->
+            layer.get("id").asString.startsWith("shield-")
+        }
+
+    return shields
+        .filter { layer -> draws(layer, road) }
+        .map { layer ->
+            Sign(
+                picture = layout(layer, "icon-image", road) as String,
+                text = layout(layer, "text-field", road) as String,
+                color = paint(layer, "text-color", road) as String,
+            )
+        }
+}
+
+// Every road gets one sign at most, and the same one day and night.
+private fun sign(road: MapRoad): Sign? {
+    val day = signsIn("day.json", road)
+    val night = signsIn("night.json", road)
+
+    assertEquals(day, night)
+    assertEquals("More than one sign for one road", day.distinct(), day)
+
+    if (day.size > 1) {
+        throw AssertionError("More than one sign: $day")
+    }
+
+    return day.firstOrNull()
+}
+
+class MapRoadNumbersTest {
+    @Test
+    fun `the United States keeps its three signs`() {
+        assertEquals(
+            Sign("sh-us", "41", BLACK),
+            sign(road("41", "primary", NAPLES, "us-highway")),
+        )
+        assertEquals(
+            Sign("sh-i", "75", WHITE),
+            sign(road("75", "motorway", NAPLES, "us-interstate")),
+        )
+        assertEquals(
+            Sign("sh-cr", "851", COUNTY_YELLOW),
+            sign(road("CR 851", "secondary", NAPLES)),
+        )
+    }
+
+    @Test
+    fun `a state road in the United States gets the plain plate`() {
+        assertEquals(
+            Sign("sh-plain-2", "84", BLACK),
+            sign(road("84", "secondary", NAPLES, "us-state")),
+        )
+    }
+
+    @Test
+    fun `a county road outside the United States is not given its sign`() {
+        assertEquals(
+            Sign("sh-plain-5", "CR 17", BLACK),
+            sign(road("CR 17", "secondary", TORONTO)),
+        )
+    }
+
+    @Test
+    fun `Germany draws the Autobahn in blue and federal roads in yellow`() {
+        assertEquals(
+            Sign("sh-de-a", "100", WHITE),
+            sign(road("A 100", "motorway", BERLIN)),
+        )
+        assertEquals(
+            Sign("sh-yellow-3", "96a", BLACK),
+            sign(road("B 96a", "primary", BERLIN)),
+        )
+        assertEquals(
+            Sign("sh-plain-6", "L 1004", BLACK),
+            sign(road("L 1004", "secondary", BERLIN)),
+        )
+    }
+
+    @Test
+    fun `a road with several numbers shows the first`() {
+        assertEquals(
+            Sign("sh-yellow-2", "2", BLACK),
+            sign(road("B 2;B 5", "primary", BERLIN)),
+        )
+        assertEquals(
+            Sign("sh-jp-n", "1", WHITE),
+            sign(road("1;20", "trunk", TOKYO)),
+        )
+    }
+
+    @Test
+    fun `France and Luxembourg write like Germany but keep the plain plate`() {
+        assertEquals(
+            Sign("sh-plain-4", "A 13", BLACK),
+            sign(road("A 13", "motorway", PARIS)),
+        )
+        assertEquals(
+            Sign("sh-plain-3", "A 1", BLACK),
+            sign(road("A 1", "motorway", LUXEMBOURG)),
+        )
+    }
+
+    @Test
+    fun `the United Kingdom colors a sign by the kind of road`() {
+        assertEquals(
+            Sign("sh-blue-3", "M25", WHITE),
+            sign(road("M25", "motorway", LONDON, "gb-motorway")),
+        )
+        assertEquals(
+            Sign("sh-blue-5", "A1(M)", WHITE),
+            sign(road("A1(M)", "motorway", LONDON, "gb-motorway")),
+        )
+        assertEquals(
+            Sign("sh-green-3", "A40", YELLOW),
+            sign(road("A40", "trunk", LONDON, "gb-trunk")),
+        )
+        assertEquals(
+            Sign("sh-plain-4", "B450", BLACK),
+            sign(road("B450", "secondary", LONDON, "gb-primary")),
+        )
+    }
+
+    @Test
+    fun `a British sign does not depend on what the tiles call the network`() {
+        assertEquals(
+            Sign("sh-green-3", "A12", YELLOW),
+            sign(road("A12", "trunk", LONDON)),
+        )
+    }
+
+    @Test
+    fun `Ireland is not the United Kingdom`() {
+        assertEquals(
+            Sign("sh-plain-3", "M50", BLACK),
+            sign(road("M50", "motorway", DUBLIN)),
+        )
+    }
+
+    @Test
+    fun `Australia draws lettered routes in green and gold`() {
+        assertEquals(
+            Sign("sh-green-2", "M1", YELLOW),
+            sign(road("M1", "motorway", SYDNEY)),
+        )
+        assertEquals(
+            Sign("sh-green-3", "A38", YELLOW),
+            sign(road("A38", "trunk", SYDNEY)),
+        )
+        assertEquals(
+            Sign("sh-plain-2", "32", BLACK),
+            sign(road("32", "primary", MELBOURNE)),
+        )
+    }
+
+    @Test
+    fun `Japan draws national and prefectural routes in their shapes`() {
+        assertEquals(
+            Sign("sh-jp-n", "246", WHITE),
+            sign(road("246", "trunk", TOKYO)),
+        )
+        assertEquals(
+            Sign("sh-jp-p", "318", WHITE),
+            sign(road("318", "primary", TOKYO)),
+        )
+        assertEquals(
+            Sign("sh-jp-p", "10", WHITE),
+            sign(road("10", "secondary", TOKYO)),
+        )
+    }
+
+    @Test
+    fun `Japan draws expressways in green`() {
+        assertEquals(
+            Sign("sh-green-3", "E20", WHITE),
+            sign(road("E20", "motorway", TOKYO)),
+        )
+        assertEquals(
+            Sign("sh-green-2", "C1", WHITE),
+            sign(road("C1", "motorway", TOKYO)),
+        )
+        assertEquals(
+            Sign("sh-green-2", "1", WHITE),
+            sign(road("1", "motorway", TOKYO)),
+        )
+        assertEquals(
+            Sign("sh-green-3", "E68", WHITE),
+            sign(road("E68", "trunk", TOKYO)),
+        )
+    }
+
+    @Test
+    fun `a number too long for Japan's shapes gets the plain plate`() {
+        assertEquals(
+            Sign("sh-plain-4", "1176", BLACK),
+            sign(road("1176", "secondary", SAPPORO)),
+        )
+    }
+
+    @Test
+    fun `everywhere else gets the plain plate`() {
+        assertEquals(
+            Sign("sh-plain-2", "1", BLACK),
+            sign(road("1", "trunk", SEOUL)),
+        )
+        assertEquals(
+            Sign("sh-plain-3", "A86", BLACK),
+            sign(road("A86", "motorway", PARIS)),
+        )
+    }
+
+    @Test
+    fun `a number too long for any plate gets no sign`() {
+        assertEquals(null, sign(road("Ruta 40 Sur", "primary", SEOUL)))
+        assertEquals(null, sign(road("A4200(M)", "motorway", LONDON)))
+    }
+
+    @Test
+    fun `a road with no number gets no sign`() {
+        val road = MapRoad(mapOf("class" to "primary"), 52.5170, 13.3889)
+
+        assertEquals(null, sign(road))
+    }
+}
