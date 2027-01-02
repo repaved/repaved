@@ -21,6 +21,8 @@ java = "17"
 # Build tools.
 android-gradle-plugin = "9.5.3"
 kotlin = "2.5.0"
+spotless = "8.9.0"
+ktlint = "1.8.0"
 
 # What ships in the app.
 activity-compose = "1.13.1"
@@ -42,3 +44,4 @@ junit = { module = "junit:junit", version.ref = "junit" }
 android-application = { id = "com.android.application", version.ref = "android-gradle-plugin" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }

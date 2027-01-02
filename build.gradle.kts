@@ -9,4 +9,19 @@ plugins {
     alias(libs.plugins.kotlin.android) apply false
 
     alias(libs.plugins.kotlin.compose) apply false
+
+    alias(libs.plugins.spotless)
+}
+
+// The formatter. The 80-column limit comes from .editorconfig.
+spotless {
+    kotlin {
+        target("app/src/**/*.kt")
+        ktlint(libs.versions.ktlint.get())
+    }
+
+    kotlinGradle {
+        target("*.gradle.kts", "app/*.gradle.kts")
+        ktlint(libs.versions.ktlint.get())
+    }
 }
