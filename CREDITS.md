@@ -11,10 +11,11 @@ commit that brings it in.
 
 ## Data and services
 
-None yet.
-
 | Source | Terms | Used for |
 | --- | --- | --- |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors | Open Database License 1.0 | The map's data |
+| [OpenMapTiles](https://openmaptiles.org/schema/) | CC BY 4.0 | The layout of the map tiles |
+| [OpenFreeMap](https://openfreemap.org) | Free with no key. [Terms](https://openfreemap.org/tos/) | Serves the map tiles |
 
 ## Fonts
 
