@@ -1542,6 +1542,29 @@ h3 {
   print-color-adjust: exact;
 }
 
+/* An arrow key's arrow. It is drawn pointing right, and turned. */
+.key__arrow {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.key__arrow-left {
+  transform: rotate(180deg);
+}
+
+.key__arrow-up {
+  transform: rotate(-90deg);
+}
+
+.key__arrow-down {
+  transform: rotate(90deg);
+}
+
 /* ---- FAQ ------------------------------------------------------------ */
 
 .faq__item {

@@ -40,5 +40,11 @@
     "label": "Colors in each country",
     "token": "Token"
   },
-  "loader": "The loading icon"
+  "loader": "The loading icon",
+  "keys": {
+    "left": "Left arrow",
+    "right": "Right arrow",
+    "up": "Up arrow",
+    "down": "Down arrow"
+  }
 }

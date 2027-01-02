@@ -3,7 +3,16 @@
   <div class="keys__row">
     <dt class="keys__caps">
 <% for (const cap of row.caps) { -%>
-      <kbd class="key"><%- cap %></kbd>
+<% if (cap.arrow) { -%>
+      <kbd class="key"><svg
+        class="key__arrow key__arrow-<%= cap.arrow %>"
+        viewBox="0 0 24 24"
+        role="img"
+        aria-label="<%= words.keys[cap.arrow] %>"
+      ><path d="M5 12h14M13 6l6 6-6 6"></path></svg></kbd>
+<% } else { -%>
+      <kbd class="key"><%- cap.text %></kbd>
+<% } -%>
 <% } -%>
     </dt>
     <dd class="keys__does"><%- row.does %></dd>
