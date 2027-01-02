@@ -39,9 +39,12 @@
         <!--
             0.1 is a plain app, not a home screen yet, so this has no
             HOME category. Running as the home screen arrives in 0.3.
+            The activity handles the switch between day and night
+            itself, so the map is not built again each time.
         -->
         <activity
             android:name=".MainActivity"
+            android:configChanges="uiMode"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

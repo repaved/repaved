@@ -54,6 +54,7 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             signingConfig = signingConfigs.getByName("testBuilds")
+            buildConfigField("boolean", "TEST_BUILD", "true")
         }
 
         // The real app. It is left unsigned. Niko signs it himself.
@@ -63,6 +64,7 @@ android {
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
             )
+            buildConfigField("boolean", "TEST_BUILD", "false")
         }
 
         // The test build that goes in the car. It is built like the
@@ -73,6 +75,7 @@ android {
             applicationIdSuffix = ".debug"
             signingConfig = signingConfigs.getByName("testBuilds")
             matchingFallbacks += "release"
+            buildConfigField("boolean", "TEST_BUILD", "true")
         }
     }
 
@@ -87,6 +90,7 @@ android {
     }
 
     buildFeatures {
+        buildConfig = true
         compose = true
     }
 
