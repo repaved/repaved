@@ -31,6 +31,25 @@ private const val LONGITUDE_LIMIT = 180.0
 
 private const val FULL_TURN = 360.0
 
+// A number in a drive file is plain: digits, with a minus sign in
+// front if it needs one, and for a decimal a period and more digits.
+// No plus sign, no exponent, no letters, and only the digits 0 to 9.
+// Kotlin's own readers take far more than that, so these go first.
+private val WHOLE_NUMBER = Regex("-?[0-9]+")
+
+private val DECIMAL_NUMBER = Regex("-?[0-9]+(\\.[0-9]+)?")
+
+// How much of a file's own text a message may quote. A file that is
+// not a drive at all can hold anything, at any length.
+private const val QUOTE_LIMIT = 40
+
+private const val CUT_MARK = "..."
+
+private const val UNREADABLE_MARK = '?'
+
+// What Kotlin puts where bytes were not text.
+private const val NOT_TEXT = '\uFFFD'
+
 /** What reading a drive file gave: the drive, or why there is none. */
 sealed interface DriveRead
 
@@ -50,6 +69,25 @@ private class BadLine(
     val problem: String,
 ) : Exception(problem)
 
+// A piece of the file, made safe to put in a message: short, and
+// with nothing in it that a log cannot show.
+private fun quoted(text: String): String {
+    val short =
+        text.take(QUOTE_LIMIT).map { letter ->
+            if (letter.isISOControl() || letter == NOT_TEXT) {
+                UNREADABLE_MARK
+            } else {
+                letter
+            }
+        }
+
+    if (text.length > QUOTE_LIMIT) {
+        return short.joinToString("") + CUT_MARK
+    }
+
+    return short.joinToString("")
+}
+
 private fun wholeNumber(
     text: String,
     name: String,
@@ -58,8 +96,12 @@ private fun wholeNumber(
         return null
     }
 
+    if (!WHOLE_NUMBER.matches(text)) {
+        throw BadLine("the $name is not a whole number: ${quoted(text)}")
+    }
+
     return text.toLongOrNull()
-        ?: throw BadLine("the $name is not a whole number: $text")
+        ?: throw BadLine("the $name is too large: ${quoted(text)}")
 }
 
 private fun number(
@@ -70,14 +112,27 @@ private fun number(
         return null
     }
 
-    val value = text.toDoubleOrNull()
-
-    if (value == null) {
-        throw BadLine("the $name is not a number: $text")
+    if (!DECIMAL_NUMBER.matches(text)) {
+        throw BadLine("the $name is not a plain number: ${quoted(text)}")
     }
 
+    val value = text.toDouble()
+
     if (!value.isFinite()) {
-        throw BadLine("the $name is not a number: $text")
+        throw BadLine("the $name is too large: ${quoted(text)}")
+    }
+
+    return value
+}
+
+// The time since the unit started. It must be there, and it cannot
+// be below zero.
+private fun elapsedTime(text: String): Long {
+    val name = "elapsed time"
+    val value = wholeNumber(text, name) ?: throw BadLine("the $name is missing")
+
+    if (value < 0) {
+        throw BadLine("the $name is below zero: ${quoted(text)}")
     }
 
     return value
@@ -92,7 +147,7 @@ private fun place(
     val value = number(text, name) ?: throw BadLine("the $name is missing")
 
     if (value !in -limit..limit) {
-        throw BadLine("the $name is not on Earth: $text")
+        throw BadLine("the $name is not on Earth: ${quoted(text)}")
     }
 
     return value
@@ -106,7 +161,7 @@ private fun amount(
     val value = number(text, name) ?: return null
 
     if (value < 0) {
-        throw BadLine("the $name is below zero: $text")
+        throw BadLine("the $name is below zero: ${quoted(text)}")
     }
 
     return value
@@ -138,12 +193,8 @@ private fun positionFrom(line: String): CarPosition {
         throw BadLine("it has ${values.size} values and needs $COLUMNS")
     }
 
-    val elapsed =
-        wholeNumber(values[0], "elapsed time")
-            ?: throw BadLine("the elapsed time is missing")
-
     return CarPosition(
-        elapsed = elapsed,
+        elapsed = elapsedTime(values[0]),
         time = wholeNumber(values[1], "clock time"),
         latitude = place(values[2], "latitude", LATITUDE_LIMIT),
         longitude = place(values[3], "longitude", LONGITUDE_LIMIT),
@@ -188,7 +239,7 @@ fun readDrive(text: String): DriveRead {
     if (header.text != DRIVE_HEADER) {
         return BadDrive(
             "Line ${header.number} should name the columns, as " +
-                "\"$DRIVE_HEADER\". It says \"${header.text}\".",
+                "\"$DRIVE_HEADER\". It says \"${quoted(header.text)}\".",
         )
     }
 
@@ -280,10 +331,15 @@ private fun amountForFile(amount: Double?): Double? {
  * recording, so the fix is kept and that value becomes "not
  * measured." A heading is brought into one full turn.
  *
- * It is null for a position that is nowhere on Earth. There is
- * nothing left to keep of such a fix.
+ * It is null for a position that is nowhere on Earth, and for one
+ * from before the unit started. There is nothing left to keep of
+ * such a fix.
  */
 fun positionForFile(position: CarPosition): CarPosition? {
+    if (position.elapsed < 0) {
+        return null
+    }
+
     if (!onEarth(position.latitude, LATITUDE_LIMIT)) {
         return null
     }

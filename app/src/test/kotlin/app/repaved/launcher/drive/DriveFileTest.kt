@@ -378,7 +378,7 @@ class DriveFileTest {
                 "6,,north,2.5,,,\n"
 
         assertEquals(
-            "Line 4: the latitude is not a number: north.",
+            "Line 4: the latitude is not a plain number: north.",
             problemWith(text),
         )
     }
@@ -406,21 +406,118 @@ class DriveFileTest {
                 "5,,1.5,-181,,," to
                     "Line 2: the longitude is not on Earth: -181.",
                 "5,,NaN,2.5,,," to
-                    "Line 2: the latitude is not a number: NaN.",
+                    "Line 2: the latitude is not a plain number: NaN.",
                 "5,,1.5,2.5,east,," to
-                    "Line 2: the heading is not a number: east.",
+                    "Line 2: the heading is not a plain number: east.",
                 "5,,1.5,2.5,,Infinity," to
-                    "Line 2: the speed is not a number: Infinity.",
+                    "Line 2: the speed is not a plain number: Infinity.",
                 "5,,1.5,2.5,,-1," to
                     "Line 2: the speed is below zero: -1.",
                 "5,,1.5,2.5,,,-0.5" to
                     "Line 2: the accuracy is below zero: -0.5.",
                 "5,,\"1.5\",2.5,,," to
-                    "Line 2: the latitude is not a number: \"1.5\".",
+                    "Line 2: the latitude is not a plain number: \"1.5\".",
             )
 
         for ((line, problem) in cases) {
             assertEquals(problem, problemWith(fileOf(line)))
+        }
+    }
+
+    @Test
+    fun `takes only plain numbers`() {
+        // Kotlin's own readers take every one of these. The format
+        // does not, so that a drive means one thing to every tool.
+        val plain = "is not a plain number"
+        val whole = "is not a whole number"
+
+        val cases =
+            mapOf(
+                "5,,1e1,2.5,,," to "the latitude $plain: 1e1",
+                "5,,1.5,2.5,,1E-3," to "the speed $plain: 1E-3",
+                "5,,0x1p3,2.5,,," to "the latitude $plain: 0x1p3",
+                "5,,52f,2.5,,," to "the latitude $plain: 52f",
+                "5,,1.5,2.5,,,3d" to "the accuracy $plain: 3d",
+                "5,,+1.5,2.5,,," to "the latitude $plain: +1.5",
+                "5,,.5,2.5,,," to "the latitude $plain: .5",
+                "5,,5.,2.5,,," to "the latitude $plain: 5.",
+                "5,,1.5,2.5,1 0,," to "the heading $plain: 1 0",
+                "5,,\u0661.\u0665,2.5,,," to
+                    "the latitude $plain: \u0661.\u0665",
+                "+5,,1.5,2.5,,," to "the elapsed time $whole: +5",
+                "\u0665,,1.5,2.5,,," to "the elapsed time $whole: \u0665",
+                "5,1e3,1.5,2.5,,," to "the clock time $whole: 1e3",
+            )
+
+        for ((line, problem) in cases) {
+            assertEquals("Line 2: $problem.", problemWith(fileOf(line)))
+        }
+    }
+
+    @Test
+    fun `a number too large to hold says so`() {
+        val digits = "9".repeat(400)
+
+        assertEquals(
+            "Line 2: the elapsed time is too large: " +
+                "9".repeat(40) + "....",
+            problemWith(fileOf("$digits,,1.5,2.5,,,")),
+        )
+
+        assertEquals(
+            "Line 2: the speed is too large: " + "9".repeat(40) + "....",
+            problemWith(fileOf("5,,1.5,2.5,,$digits,")),
+        )
+    }
+
+    @Test
+    fun `an elapsed time below zero is not a time since the start`() {
+        assertEquals(
+            "Line 2: the elapsed time is below zero: -5.",
+            problemWith(fileOf("-5,,1.5,2.5,,,")),
+        )
+    }
+
+    @Test
+    fun `a fix from before the unit started is left out when writing`() {
+        val early = FULL.copy(elapsed = -1)
+
+        assertNull(positionForFile(early))
+        assertEquals(
+            listOf(SECOND),
+            positionsIn(writeDrive(listOf(early, SECOND))),
+        )
+    }
+
+    @Test
+    fun `a clock time from before 1970 is still a clock time`() {
+        val read = positionsIn(fileOf("5,-1000,1.5,2.5,,,")).single()
+
+        assertEquals(-1000L, read.time)
+    }
+
+    @Test
+    fun `a heading a hair below north reads as north`() {
+        val hair = "-0." + "0".repeat(19) + "1"
+
+        val read = positionsIn(fileOf("5,,1.5,2.5,$hair,,")).single()
+
+        assertEquals(0.0, read.heading)
+    }
+
+    @Test
+    fun `a message quotes only a little of a bad file`() {
+        // A file of another kind can hold anything, at any length.
+        // None of it may flood a log or put a bell in it.
+        val junk = "\u0007\u0000\uFFFD".repeat(2_000)
+
+        val asHeader = problemWith(junk)
+        val asValue = problemWith(fileOf("5,,$junk,2.5,,,"))
+
+        for (problem in listOf(asHeader, asValue)) {
+            assertTrue(problem, problem.length < 250)
+            assertTrue(problem, problem.none { it.isISOControl() })
+            assertTrue(problem, problem.contains("???..."))
         }
     }
 
@@ -458,5 +555,10 @@ class DriveFileTest {
         val read = readDrive(junk.inputStream())
 
         assertTrue("Expected a bad drive, but got $read", read is BadDrive)
+
+        val problem = (read as BadDrive).problem
+
+        assertTrue(problem, problem.length < 250)
+        assertTrue(problem, problem.none { it.isISOControl() })
     }
 }
