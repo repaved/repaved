@@ -4,4 +4,19 @@
 
     <!-- The credit that the map's data sources ask for. -->
     <string name="map_credit">© OpenStreetMap contributors, OpenMapTiles, OpenFreeMap</string>
+    <!--
+        The words around a number. %1$s is the number. Every number
+        with a unit on a screen is put together from these, by the one
+        formatter in look/UnitFormat.kt.
+    -->
+    <string name="unit_milliseconds">%1$s ms</string>
+    <string name="unit_seconds">%1$s s</string>
+    <string name="unit_minutes">%1$s min</string>
+    <string name="unit_hours">%1$s h</string>
+    <string name="unit_megabytes">%1$s MB</string>
+    <string name="unit_percent">%1$s%%</string>
+    <string name="unit_feet">%1$s ft</string>
+    <string name="unit_miles">%1$s mi</string>
+    <string name="unit_meters">%1$s m</string>
+    <string name="unit_kilometers">%1$s km</string>
 </resources>
