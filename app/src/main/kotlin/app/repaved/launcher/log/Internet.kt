@@ -15,8 +15,6 @@ const val LINK_OTHER = "other"
 
 private const val YES = "1"
 
-private const val NO = "0"
-
 private fun linkOf(capabilities: NetworkCapabilities): String {
     if (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) {
         return LINK_WIFI
@@ -34,13 +32,18 @@ private fun linkOf(capabilities: NetworkCapabilities): String {
 }
 
 /**
- * Writes down when the unit gets a connection and when it loses it.
- * A car's internet often arrives half a minute after the car starts,
+ * Writes down when the unit gets a connection, when Android finds
+ * that the connection reaches the internet, and when it is lost. A
+ * car's internet often arrives half a minute after the car starts,
  * so the wait is worth knowing.
  *
+ * A connection comes up first and is checked a moment later, so these
+ * are two lines with two times. The second is the one that says the
+ * map can download. Some units never check, and then only the first
+ * line is written.
+ *
  * Android tells the app. The app asks nobody and contacts nothing for
- * this. `checked` says whether Android itself found that the
- * connection reaches the internet.
+ * this.
  *
  * Android calls this on a thread of its own, one call at a time.
  */
@@ -49,30 +52,16 @@ internal class InternetWatch(
     private val write: (LogKind, Map<String, String>) -> Unit,
 ) : ConnectivityManager.NetworkCallback() {
     private var up = false
+    private var works = false
     private var first = true
 
     // When the connection was lost, or 0 for the wait since the start.
     private var downSince = 0L
 
-    override fun onCapabilitiesChanged(
-        network: Network,
-        capabilities: NetworkCapabilities,
-    ) {
-        if (up) {
-            return
-        }
-
-        up = true
-
-        val checked =
-            capabilities.hasCapability(
-                NetworkCapabilities.NET_CAPABILITY_VALIDATED,
-            )
-
+    private fun facts(capabilities: NetworkCapabilities): Map<String, String> {
         val facts =
             mutableMapOf(
                 Fact.LINK to linkOf(capabilities),
-                Fact.CHECKED to if (checked) YES else NO,
                 Fact.TOOK to (sinceStart() - downSince).toString(),
             )
 
@@ -80,9 +69,28 @@ internal class InternetWatch(
             facts[Fact.FIRST] = YES
         }
 
-        first = false
+        return facts
+    }
 
-        write(LogKind.INTERNET_UP, facts)
+    override fun onCapabilitiesChanged(
+        network: Network,
+        capabilities: NetworkCapabilities,
+    ) {
+        val checked =
+            capabilities.hasCapability(
+                NetworkCapabilities.NET_CAPABILITY_VALIDATED,
+            )
+
+        if (!up) {
+            up = true
+            write(LogKind.INTERNET_UP, facts(capabilities))
+        }
+
+        if (checked && !works) {
+            works = true
+            write(LogKind.INTERNET_WORKS, facts(capabilities))
+            first = false
+        }
     }
 
     override fun onLost(network: Network) {
@@ -91,6 +99,8 @@ internal class InternetWatch(
         }
 
         up = false
+        works = false
+        first = false
         downSince = sinceStart()
 
         write(LogKind.INTERNET_DOWN, emptyMap())

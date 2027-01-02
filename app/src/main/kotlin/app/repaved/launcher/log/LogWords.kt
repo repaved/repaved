@@ -56,6 +56,20 @@ private fun firstGpsWords(
     )
 }
 
+// How long a connection took: since the start, or since it dropped.
+private fun sinceWords(
+    event: LogEvent,
+    words: Resources,
+    format: UnitFormat,
+): String {
+    val first = event.facts[Fact.FIRST] != null
+
+    val since =
+        if (first) R.string.log_after_start else R.string.log_after_drop
+
+    return words.getString(since, tookOf(event, format))
+}
+
 private fun linkTitle(link: String?): Int {
     if (link == LINK_WIFI) {
         return R.string.log_wifi_up
@@ -76,17 +90,11 @@ private fun internetUpWords(
     event: LogEvent,
     words: Resources,
     format: UnitFormat,
-): LogWords {
-    val first = event.facts[Fact.FIRST] != null
-
-    val since =
-        if (first) R.string.log_after_start else R.string.log_after_drop
-
-    return LogWords(
+): LogWords =
+    LogWords(
         title = words.getString(linkTitle(event.facts[Fact.LINK])),
-        detail = words.getString(since, tookOf(event, format)),
+        detail = sinceWords(event, words, format),
     )
-}
 
 private fun piecesWords(
     event: LogEvent,
@@ -94,6 +102,17 @@ private fun piecesWords(
 ): String {
     val internet = event.facts[Fact.FROM_INTERNET]?.toIntOrNull() ?: 0
     val saved = event.facts[Fact.FROM_SAVED]?.toIntOrNull() ?: 0
+    val failed = event.facts[Fact.FAILED]?.toIntOrNull() ?: 0
+
+    // Pieces that did not load matter more than where the rest came
+    // from. A map can call itself complete without them.
+    if (failed > 0) {
+        return words.getQuantityString(
+            R.plurals.log_pieces_failed,
+            failed,
+            failed,
+        )
+    }
 
     if (internet > 0 && saved > 0) {
         return words.getString(R.string.log_pieces_both, internet, saved)
@@ -138,14 +157,31 @@ private fun errorWords(
     event: LogEvent,
     words: Resources,
 ): LogWords {
-    val what = event.facts[Fact.WHAT].orEmpty()
-    val why = event.facts[Fact.WHY].orEmpty()
-
+    // What failed is in the file in English, for the report. The
+    // screen shows only the reason as the system gave it.
     return LogWords(
         title = words.getString(R.string.log_error),
-        detail = words.getString(R.string.log_error_detail, what, why),
+        detail = event.facts[Fact.WHY],
         alert = true,
     )
+}
+
+private fun mapErrorWords(
+    event: LogEvent,
+    words: Resources,
+): LogWords {
+    val title = words.getString(R.string.log_map_error)
+    val what = event.facts[Fact.WHAT]
+
+    if (what == RENDER_FAILED) {
+        return LogWords(
+            title = title,
+            detail = words.getString(R.string.log_render_failed),
+            alert = true,
+        )
+    }
+
+    return LogWords(title, what, alert = true)
 }
 
 private fun crashWords(
@@ -213,9 +249,9 @@ private fun reportSavedWords(
 
 /**
  * The words for one event. Every word comes from the string file,
- * and every number with a unit goes through the formatter. What the
- * map engine or Android said about an error is shown as it came,
- * because nobody can translate that ahead of time.
+ * and every number with a unit goes through the formatter. The one
+ * thing shown as it came is what the map engine or Android said about
+ * an error, because nobody can translate that ahead of time.
  */
 fun logWords(
     event: LogEvent,
@@ -246,6 +282,13 @@ fun logWords(
             internetUpWords(event, words, format)
         }
 
+        LogKind.INTERNET_WORKS -> {
+            LogWords(
+                title = words.getString(R.string.log_internet_works),
+                detail = sinceWords(event, words, format),
+            )
+        }
+
         LogKind.INTERNET_DOWN -> {
             LogWords(words.getString(R.string.log_internet_down))
         }
@@ -255,11 +298,7 @@ fun logWords(
         }
 
         LogKind.MAP_ERROR -> {
-            LogWords(
-                title = words.getString(R.string.log_map_error),
-                detail = event.facts[Fact.WHAT],
-                alert = true,
-            )
+            mapErrorWords(event, words)
         }
 
         LogKind.ERROR -> {
@@ -290,6 +329,14 @@ fun logWords(
 
         LogKind.REPORT_SAVED -> {
             reportSavedWords(event, words)
+        }
+
+        LogKind.REPORT_FAILED -> {
+            LogWords(
+                title = words.getString(R.string.log_report_failed),
+                detail = event.facts[Fact.WHY],
+                alert = true,
+            )
         }
 
         // The numbers are not listed. They are in the report.

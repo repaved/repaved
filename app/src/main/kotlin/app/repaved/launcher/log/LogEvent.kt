@@ -26,6 +26,7 @@ enum class LogKind(
     FIRST_PICTURE("first-picture", true),
     FIRST_GPS("first-gps", true),
     INTERNET_UP("internet-up", true),
+    INTERNET_WORKS("internet-works", true),
     INTERNET_DOWN("internet-down", true),
     AREA_FILLED("area-filled", true),
     MAP_ERROR("map-error", true),
@@ -35,6 +36,7 @@ enum class LogKind(
     ENDED("ended", true),
     MEMORY_LOW("memory-low", true),
     REPORT_SAVED("report-saved", true),
+    REPORT_FAILED("report-failed", true),
     FRAMES("frames", false),
     FILLS("fills", false),
     MEMORY("memory", false),
@@ -62,7 +64,6 @@ object Fact {
 
     // What kind of connection came up.
     const val LINK = "link"
-    const val CHECKED = "checked"
     const val FIRST = "first"
 
     // A GPS fix.
