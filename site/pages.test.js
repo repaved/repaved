@@ -8,8 +8,9 @@
 //   columns "Sign" and "Country", inside a comment block or not.
 // - The built site holds only pages that came from README.md and
 //   docs/. No AGENTS.md and no notes for builders.
-// - No built page loads anything from another site, and every link
-//   inside the site lands on a page or a file that is there.
+// - No built page, stylesheet or script loads anything from another
+//   site, and every link inside the site lands on a page or a file
+//   that is there.
 //
 // The build runs in memory. Nothing is written to site/_site/.
 
@@ -56,12 +57,38 @@ const SPEED_LIMIT_WORDS = { box: "White box", ring: "Red ring" };
 
 const DISTANCE_WORDS = { mi: "Miles", km: "Kilometers" };
 
-// Every way a page can load a file: what it is loaded by, then the
-// attribute that holds its address.
+// Every way a page can load a file. Each pattern captures the
+// address. `src`, `poster` and `data` load on any element. `href`
+// loads on a <link>, unless it is the canonical link, and inside an
+// SVG. `url(` loads in a style.
 const LOADS = [
-  /<(?:img|script|source|iframe|video|audio|embed)\b[^>]*?\ssrc="([^"]*)"/g,
+  /\s(?:src|poster|data)="([^"]*)"/g,
   /<link\b(?![^>]*rel="canonical")[^>]*?\shref="([^"]*)"/g,
-  /\surl\(["']?(?!data:)([^"')]+)["']?\)/g,
+  /<(?:use|image)\b[^>]*?\s(?:xlink:)?href="([^"]*)"/g,
+  /url\(\s*["']?([^"')\s]+)/g,
+];
+
+// A `srcset` holds several addresses, each with a size after it.
+const SRCSET = /\ssrcset="([^"]*)"/g;
+
+// A script that sits in the page itself, with no file of its own.
+const INLINE_SCRIPT = /<script\b(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g;
+
+// An address that loads nothing: a picture written out in place, or
+// a spot in the same page.
+const LOADS_NOTHING = /^(data:|#)/;
+
+// What a script would need in order to reach another site: a way to
+// send a request, or an address with a host in a string.
+const SCRIPT_REACHES_OUT = [
+  /\bfetch\s*\(/,
+  /XMLHttpRequest/,
+  /sendBeacon/,
+  /WebSocket/,
+  /EventSource/,
+  /\bimport\s*\(/,
+  /new Image\b/,
+  /["'`](?:[a-z][a-z0-9+.-]*:)?\/\/[^"'`\s]/i,
 ];
 
 const LINK = /<a\b[^>]*?\shref="([^"]*)"/g;
@@ -325,6 +352,38 @@ function addressesIn(html, patterns) {
   });
 }
 
+function srcsetAddressesIn(html) {
+  return addressesIn(html, [SRCSET]).flatMap((list) => {
+    return list.split(",").map((entry) => entry.trim().split(/\s+/)[0]);
+  });
+}
+
+// Every address a piece of HTML or CSS loads a file from.
+function loadsIn(text) {
+  const addresses = [
+    ...addressesIn(text, LOADS),
+    ...srcsetAddressesIn(text),
+  ];
+
+  return addresses.filter((address) => !LOADS_NOTHING.test(address));
+}
+
+function isOffSite(address) {
+  if (SCHEME.test(address)) {
+    return true;
+  }
+
+  return address.startsWith("//");
+}
+
+function inlineScriptsIn(html) {
+  return addressesIn(html, [INLINE_SCRIPT]);
+}
+
+function reachesOut(script) {
+  return SCRIPT_REACHES_OUT.some((pattern) => pattern.test(script));
+}
+
 const built = await buildSite();
 
 const folders = built.map((page) => folderOf(page.url));
@@ -358,29 +417,66 @@ test("no comment block is left in a built page", () => {
 });
 
 test("no built page loads anything from another site", () => {
-  const css = readFileSync(join(STATIC_DIR, "repaved.css"), "utf8");
-  const script = readFileSync(join(STATIC_DIR, "repaved.js"), "utf8");
   const problems = [];
 
   for (const page of built) {
-    for (const address of addressesIn(page.content, LOADS)) {
-      if (SCHEME.test(address) || address.startsWith("//")) {
+    for (const address of loadsIn(page.content)) {
+      if (isOffSite(address)) {
         problems.push(`${page.inputPath} loads ${address}`);
       }
     }
   }
 
   assert.deepEqual(problems, []);
-  assert.doesNotMatch(css, /url\(["']?(https?:)?\/\//);
+});
+
+test("the stylesheet loads nothing from another site", () => {
+  const css = readFileSync(join(STATIC_DIR, "repaved.css"), "utf8");
+
   assert.doesNotMatch(css, /@import/);
-  assert.doesNotMatch(script, /https?:\/\/|fetch\(|XMLHttpRequest|sendBeacon/);
+
+  for (const address of loadsIn(css)) {
+    assert.ok(!isOffSite(address), `repaved.css loads ${address}`);
+    assert.ok(isFile(join(STATIC_DIR, address)),
+      `repaved.css loads ${address}, which is not there`);
+  }
+});
+
+test("no script can reach another site", () => {
+  const script = readFileSync(join(STATIC_DIR, "repaved.js"), "utf8");
+
+  assert.ok(!reachesOut(script), "repaved.js can reach another site");
+
+  for (const page of built) {
+    for (const inline of inlineScriptsIn(page.content)) {
+      assert.ok(!reachesOut(inline),
+        `a script in ${page.inputPath} can reach another site`);
+    }
+  }
+});
+
+test("the check for reaching out catches what it should", () => {
+  assert.deepEqual(
+    loadsIn('<img srcset="a.png 1x, https://a.test/b.png 2x">'),
+    ["a.png", "https://a.test/b.png"],
+  );
+  assert.deepEqual(loadsIn('<object data="//a.test/x.svg">'),
+    ["//a.test/x.svg"]);
+  assert.deepEqual(loadsIn("a{background:url(https://a.test/x.png)}"),
+    ["https://a.test/x.png"]);
+  assert.deepEqual(loadsIn('<p style="clip-path: url(#spot)">'), []);
+  assert.ok(isOffSite("//a.test/x.svg"));
+  assert.ok(!isOffSite("../fonts/figtree.woff2"));
+  assert.ok(reachesOut('new Image().src = "//a.test/p.gif"'));
+  assert.ok(reachesOut("navigator.sendBeacon(where)"));
+  assert.ok(!reachesOut("// A comment is not an address."));
 });
 
 test("every file a built page loads is there", () => {
   const problems = [];
 
   for (const page of built) {
-    for (const address of addressesIn(page.content, LOADS)) {
+    for (const address of loadsIn(page.content)) {
       const path = targetOf(page, address);
 
       if (!isFile(sourceOf(path))) {
