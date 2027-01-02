@@ -5,19 +5,24 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.Runnable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.channels.SendChannel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
 import java.io.Writer
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
+import kotlin.coroutines.CoroutineContext
 
 // Recorded drives are kept in this folder, inside the app's own
 // storage. No other app can read it, and it needs no permission.
@@ -39,7 +44,8 @@ private val FILE_STAMP: DateTimeFormatter =
 /**
  * What the recorder is doing.
  *
- * - `running` is true while a drive is being recorded.
+ * - `running` is true while a drive is being recorded. It turns
+ *   false by itself when the file is full, at `DRIVE_FILE_LIMIT`.
  * - `file` is where the newest recording is going, or went. It is null
  *   until the first recording starts, and when no file could be made.
  * - `failed` is true when the newest recording could not start, or
@@ -55,11 +61,16 @@ data class DriveRecording(
 private val NOTHING_RECORDED =
     DriveRecording(running = false, file = null, failed = false)
 
+private val COULD_NOT_START =
+    DriveRecording(running = false, file = null, failed = true)
+
 /** The folder that recorded drives are kept in, on this unit. */
 fun driveFolder(context: Context): File = File(context.filesDir, DRIVE_FOLDER)
 
-// Makes the empty file for a new recording, or gives null when it
-// cannot be made: the disk is full, or the folder cannot be written.
+// Makes the file for a new recording, with the line that names the
+// columns already in it, so that it is a drive from its first moment.
+// It gives null when the file cannot be made: the disk is full, or
+// the folder cannot be written.
 //
 // The unit's clock can be wrong, and can be set back. If a drive by
 // this name is already there, a number is added. Nothing is ever
@@ -79,6 +90,8 @@ private fun newFile(
             file = File(folder, "$name-$number$DRIVE_FILE_ENDING")
             number += 1
         }
+
+        file.writeText(DRIVE_HEADER + "\n")
     } catch (failure: IOException) {
         return null
     }
@@ -86,9 +99,10 @@ private fun newFile(
     return file
 }
 
-// Each line goes to the file at once. The unit loses power when the
-// car is switched off, and a drive that ends that way must still be
-// whole up to its last position.
+// Each line is handed to Android at once, so an app that is killed
+// or crashes loses nothing. Android puts it on the disk a little
+// later. This does not wait for that: it would mean a write to the
+// flash chip every second of every drive.
 private fun writeLine(
     writer: Writer,
     line: String,
@@ -98,74 +112,111 @@ private fun writeLine(
     writer.flush()
 }
 
+// Runs a listener right where a position is handed out: on that
+// thread, before the source does anything else.
+//
+// A source holds only its newest position. A listener that is told
+// "later" can come too late: when a coroutine on the main thread
+// hands out two positions in one go, even the dispatcher that
+// coroutines call unconfined puts the listener in a line behind that
+// coroutine, and the first position is gone by the time it looks.
+// This one never queues. It only suits a listener that does next to
+// nothing, which is why the recorder's listener just passes each
+// position on to the thread that writes.
+private object RightThere : CoroutineDispatcher() {
+    override fun dispatch(
+        context: CoroutineContext,
+        block: Runnable,
+    ) {
+        block.run()
+    }
+}
+
 /**
- * Writes a drive to a file, one line for each position that the source
+ * Writes a drive to a file, one line for each position that a flow
  * gives out, for as long as it runs. The format is in DriveFile.kt.
  *
- * It listens to whatever source it is given: GPS, a replay or a fixed
- * spot. It writes what the source says and adds nothing. A recording
- * starts with the position the source already holds, if it has one.
+ * It listens to any flow of positions: a source's `positions`, a GPS
+ * source's raw fixes, or a replay. It adds nothing of its own. A
+ * recording starts with the position a `StateFlow` already holds, if
+ * it has one.
+ *
+ * What it keeps is what `positionForFile` keeps. A value that makes
+ * no sense is written as "not measured," and a fix that is nowhere
+ * on Earth, or older than the one before it, is left out. So a
+ * recording can always be read back.
  *
  * The file stays on the unit, in the app's own storage. Nothing is
  * sent anywhere.
  *
  * This is the whole way in: `start`, `stop` and `recording`. Call
- * `start` and `stop` from the main thread. `start` makes the empty
- * file there, which is quick. The writing happens on another thread.
+ * `start` and `stop` from the main thread. `start` makes the file
+ * there, which is quick. The writing happens on another thread.
  *
- * It writes every position, also when several arrive at once after
- * the unit was busy. Those moments are the ones worth a recording.
+ * It sees every position that one thread hands out, however fast,
+ * because it listens right where each is handed out. One limit is
+ * left, and it is the flow's, not the recorder's: a `StateFlow`
+ * holds only its newest value, so when two threads hand out
+ * positions at the very same moment, one can be gone before anyone
+ * could look. A flow that keeps a few values back has no such limit.
  */
 class DriveRecorder(
-    private val source: CarPositionSource,
+    private val positions: Flow<CarPosition?>,
     private val folder: File,
     private val scope: CoroutineScope,
     private val clock: () -> Long = System::currentTimeMillis,
     private val writeOn: CoroutineDispatcher = Dispatchers.IO,
+    private val limit: Long = DRIVE_FILE_LIMIT,
 ) {
     private val state = MutableStateFlow(NOTHING_RECORDED)
 
     // The two halves of the recording that is running, if one is.
     private var listening: Job? = null
 
-    private var lines: Channel<String>? = null
+    private var queued: Channel<CarPosition>? = null
 
     /** Whether a drive is being recorded, and where the file is. */
     val recording: StateFlow<DriveRecording> = state
 
-    // Turns each position into a line and queues it for the writer.
-    // It runs until it is cancelled.
-    private suspend fun listen(queue: SendChannel<String>) {
-        var newest = Long.MIN_VALUE
-
-        source.positions.collect { position ->
-            if (position == null) {
-                return@collect
+    // Passes each position on to the writer. It runs until it is
+    // cancelled.
+    private suspend fun listen(queue: SendChannel<CarPosition>) {
+        positions.collect { position ->
+            if (position != null) {
+                queue.trySend(position)
             }
-
-            // A position older than the last one queued is left out.
-            // With it, the file could not be read back.
-            if (position.elapsed < newest) {
-                return@collect
-            }
-
-            val line = driveLine(position) ?: return@collect
-
-            queue.trySend(line)
-            newest = position.elapsed
         }
     }
 
-    // Writes the queued lines until the queue is closed and empty, or
-    // until the file cannot be written.
+    // Writes the queued positions until the queue is closed and
+    // empty, or the file is full, or the file cannot be written.
     private suspend fun write(
         file: File,
-        queue: ReceiveChannel<String>,
+        queue: ReceiveChannel<CarPosition>,
     ) {
-        file.bufferedWriter().use { writer ->
-            writeLine(writer, DRIVE_HEADER)
+        val lines = DriveLines()
+        var size = file.length()
 
-            for (line in queue) {
+        FileOutputStream(file, true).bufferedWriter().use { writer ->
+            for (position in queue) {
+                val line = lines.next(position) ?: continue
+
+                // A file that was deleted can still be written to,
+                // and the lines go nowhere. Say so instead.
+                if (!file.isFile) {
+                    throw IOException("The drive file is gone.")
+                }
+
+                // A line holds plain letters, so it is as many bytes
+                // as it is long, plus one for its ending.
+                size += line.length + 1
+
+                // The reader refuses a file past the limit, so the
+                // recording ends here, whole and readable.
+                if (size > limit) {
+                    return
+                }
+
                 writeLine(writer, line)
             }
         }
@@ -182,62 +233,64 @@ class DriveRecorder(
                 return@update current
             }
 
-            current.copy(running = false, failed = failed)
+            current.copy(running = false, failed = current.failed || failed)
         }
     }
 
     /**
      * Starts a new recording in a new file. It does nothing when one
-     * is already running. When the file cannot be made, `recording`
-     * says that it failed.
+     * is already running. When the file cannot be made, or the
+     * recorder's scope has ended, `recording` says that it failed.
      */
     fun start() {
         if (state.value.running) {
             return
         }
 
+        // A scope that has ended runs nothing, so no file is made.
+        if (!scope.isActive) {
+            state.value = COULD_NOT_START
+            return
+        }
+
         val file = newFile(folder, clock())
 
         if (file == null) {
-            state.value =
-                DriveRecording(running = false, file = null, failed = true)
+            state.value = COULD_NOT_START
             return
         }
 
         state.value =
             DriveRecording(running = true, file = file, failed = false)
 
-        val queue = Channel<String>(Channel.UNLIMITED)
+        val queue = Channel<CarPosition>(Channel.UNLIMITED)
 
-        // A source holds only its newest position. When two arrive
-        // in one breath, a listener on another thread wakes up too
-        // late for the first. So the listener runs right where the
-        // position is handed out, and only queues a line. The slow
-        // part, the disk, is on another thread.
         val listener =
-            scope.launch(Dispatchers.Unconfined) {
+            scope.launch(RightThere) {
                 listen(queue)
             }
 
-        scope.launch(writeOn) {
-            var failed = false
-
-            try {
-                write(file, queue)
-            } catch (failure: IOException) {
-                // A full disk ends the recording. It must never end
-                // the app.
-                failed = true
-            } finally {
-                // This also runs when the scope ends, so the
-                // recorder never claims to run when it cannot.
-                listener.cancel()
-                ended(file, failed)
+        val writer =
+            scope.launch(writeOn) {
+                try {
+                    write(file, queue)
+                } catch (failure: IOException) {
+                    // A full disk ends the recording. It must never
+                    // end the app.
+                    ended(file, failed = true)
+                }
             }
+
+        // However the writing ends, the recorder stops listening and
+        // stops saying that it runs. This is also called when the
+        // scope ends, even before the writer got to begin.
+        writer.invokeOnCompletion {
+            listener.cancel()
+            ended(file, failed = false)
         }
 
         listening = listener
-        lines = queue
+        queued = queue
     }
 
     /**
@@ -251,30 +304,31 @@ class DriveRecorder(
             return
         }
 
-        // No new lines, and the writer ends when it has written the
-        // ones that are queued.
+        // No new positions, and the writer ends when it has written
+        // the ones that are queued.
         listening?.cancel()
-        lines?.close()
+        queued?.close()
 
         listening = null
-        lines = null
+        queued = null
 
         state.update { current -> current.copy(running = false) }
     }
 }
 
 /**
- * A recorder that keeps its drives in the app's own storage. The scope
+ * A recorder that keeps its drives in the app's own storage. Give it
+ * the flow to record, such as a source's `positions`. The scope
  * decides how long a recording can last: when the scope ends, so does
  * the recording, and its file is closed.
  */
 fun driveRecorder(
     context: Context,
-    source: CarPositionSource,
+    positions: Flow<CarPosition?>,
     scope: CoroutineScope,
 ): DriveRecorder =
     DriveRecorder(
-        source = source,
+        positions = positions,
         folder = driveFolder(context),
         scope = scope,
     )

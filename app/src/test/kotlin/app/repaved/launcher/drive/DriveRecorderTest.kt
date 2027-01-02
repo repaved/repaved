@@ -67,7 +67,7 @@ class DriveRecorderTest {
         source: CarPositionSource,
         folder: File = File(disk.root, "drives"),
     ) = DriveRecorder(
-        source = source,
+        positions = source.positions,
         folder = folder,
         scope = backgroundScope,
         clock = { CLOCK },
@@ -77,7 +77,7 @@ class DriveRecorderTest {
     // A recorder whose disk does nothing until the test says so.
     private fun TestScope.slowDiskRecorder(source: CarPositionSource) =
         DriveRecorder(
-            source = source,
+            positions = source.positions,
             folder = File(disk.root, "drives"),
             scope = backgroundScope,
             clock = { CLOCK },
