@@ -42,8 +42,10 @@ private class Watched {
         watch.frame(now * NANOS_IN_MILLI, now, complete, DRAW)
     }
 
+    /** A frame of a steady move: the camera moved, the map drew. */
     fun movedFrame(afterMillis: Long) {
-        watch.cameraMoved()
+        watch.cameraMoved(now * NANOS_IN_MILLI + 1)
+        watch.frameBegan()
         frame(afterMillis)
     }
 
@@ -166,14 +168,31 @@ class MapWatchTest {
     }
 
     @Test
-    fun `a key moves the map without a finger`() {
+    fun `a move that nobody announced counts as the app's`() {
         val watched = Watched()
 
-        // An arrow key moves the camera, and no move is announced.
+        // The app can set the camera for every frame without saying
+        // that a move began. A key does the same.
         repeat(20) { watched.movedFrame(17) }
         watched.watch.take()
 
         assertEquals(BY_APP, watched.of(LogKind.FRAMES).single()[Fact.BY])
+    }
+
+    @Test
+    fun `leaving the screen forgets a gap that was open`() {
+        val watched = Watched()
+
+        watched.frame(0, complete = false)
+        watched.frame(500)
+
+        watched.frame(100, complete = false)
+        watched.watch.rest()
+        watched.frame(1_200_000)
+        watched.watch.take()
+
+        assertEquals(1, watched.of(LogKind.AREA_FILLED).size)
+        assertEquals(emptyList<Any>(), watched.of(LogKind.FILLS))
     }
 
     @Test
@@ -230,6 +249,22 @@ class MapWatchTest {
     }
 
     @Test
+    fun `errors that were held back are written with the numbers`() {
+        val watched = Watched()
+
+        watched.watch.failed("No connection", 1_000)
+        repeat(49) { watched.watch.failed("No connection", 2_000) }
+        watched.watch.take()
+        watched.watch.take()
+
+        val errors = watched.of(LogKind.MAP_ERROR)
+
+        assertEquals(2, errors.size)
+        assertEquals("49", errors[1][Fact.COUNT])
+        assertEquals("No connection", errors[1][Fact.WHAT])
+    }
+
+    @Test
     fun `watching a frame costs next to nothing`() {
         val watched = Watched()
 
@@ -241,9 +276,10 @@ class MapWatchTest {
         repeat(MANY_FRAMES) { frame ->
             val now = frame * PERIOD
 
-            watched.watch.cameraMoved()
+            watched.watch.cameraMoved(now)
             watched.watch.touched(now / NANOS_IN_MILLI)
             watched.watch.pieceFromSaved()
+            watched.watch.frameBegan()
             watched.watch.frame(now, now / NANOS_IN_MILLI, frame % 2 == 0, DRAW)
         }
 

@@ -14,8 +14,6 @@ import java.util.Locale
 
 private const val MILLIS_IN_SECOND = 1_000.0
 
-private const val RENDER_ERROR = "The map engine could not draw a frame."
-
 private fun cameraFacts(camera: CameraPosition): Map<String, String> {
     // The map can say it is turned by "minus zero" degrees. Adding
     // zero makes that a plain zero.
@@ -75,11 +73,18 @@ private fun WatchTheView(
                 )
             }
 
+        val onBegan =
+            MapView.OnWillStartRenderingFrameListener { watch.frameBegan() }
+
         val onChanging =
-            MapView.OnCameraIsChangingListener { watch.cameraMoved() }
+            MapView.OnCameraIsChangingListener {
+                watch.cameraMoved(System.nanoTime())
+            }
 
         val onChanged =
-            MapView.OnCameraDidChangeListener { watch.cameraMoved() }
+            MapView.OnCameraDidChangeListener {
+                watch.cameraMoved(System.nanoTime())
+            }
 
         val onPiece =
             MapView.OnTileActionListener { step, _, _, _, _, _, _ ->
@@ -93,9 +98,10 @@ private fun WatchTheView(
 
         val onRenderError =
             MapView.OnRenderErrorListener {
-                watch.failed(RENDER_ERROR, SystemClock.uptimeMillis())
+                watch.failed(RENDER_FAILED, SystemClock.uptimeMillis())
             }
 
+        mapView.addOnWillStartRenderingFrameListener(onBegan)
         mapView.addOnDidFinishRenderingFrameListener(onFrame)
         mapView.addOnCameraIsChangingListener(onChanging)
         mapView.addOnCameraDidChangeListener(onChanged)
@@ -104,6 +110,7 @@ private fun WatchTheView(
         mapView.addOnRenderErrorListener(onRenderError)
 
         onDispose {
+            mapView.removeOnWillStartRenderingFrameListener(onBegan)
             mapView.removeOnDidFinishRenderingFrameListener(onFrame)
             mapView.removeOnCameraIsChangingListener(onChanging)
             mapView.removeOnCameraDidChangeListener(onChanged)

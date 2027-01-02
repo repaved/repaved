@@ -3,12 +3,20 @@ package app.repaved.launcher.log
 import kotlin.math.roundToLong
 
 /**
- * The longest time between two frames that still counts as one move.
- * A longer gap means the map stood still in between, and a map that
- * stands still draws nothing. A position that arrives once a second
- * and is drawn once is not a move either.
+ * A frame time longer than this is kept in the tally as this. Dropped
+ * frames are still worked out from the real time, so a long stall is
+ * counted in full.
  */
 const val FRAME_LIMIT_MILLIS = 700
+
+/**
+ * How many turns of the screen the map may go without a new camera
+ * before it counts as waiting. A map that waits is not slow. A held
+ * arrow key moves the map 20 times a second, and a position may come
+ * once a second. The time between those steps is the key's or the
+ * GPS's, and must not be counted as frames the map dropped.
+ */
+const val WAIT_LIMIT_PERIODS = 2
 
 /**
  * A move has to last this many frames in a row before it counts. The
@@ -41,8 +49,15 @@ class FrameNumbers(
 )
 
 /**
- * Times the map's frames while the map moves. A still map draws
- * nothing, so only frames that follow a move are counted.
+ * Times the map's frames while the map has something new to draw. A
+ * still map draws nothing, so only frames that follow a move of the
+ * camera are counted, and only while the camera keeps moving.
+ *
+ * Each frame comes with the time the camera first moved after the
+ * frame before. If that was soon, the map had work waiting, and the
+ * time to this frame is the map's own. If it was late, the map was
+ * waiting for a finger, a key or a position, and the move is over.
+ * A stall of any length in the middle of a move is counted.
  *
  * It is told about every frame the map finishes, so it has to cost
  * next to nothing. One frame is a few additions and one counter. It
@@ -103,11 +118,13 @@ class FrameMeter(
     }
 
     /**
-     * The map finished a frame at `nowNanos`, after the camera moved.
-     * `drawMillis` is what the engine says it spent on the frame.
+     * The map finished a frame at `nowNanos`. The camera first moved
+     * at `askedNanos` after the frame before. `drawMillis` is what the
+     * engine says it spent on the frame.
      */
     fun frame(
         nowNanos: Long,
+        askedNanos: Long,
         drawMillis: Double,
     ) {
         drawCount++
@@ -119,6 +136,7 @@ class FrameMeter(
 
         val wasMoving = moving
         val gap = nowNanos - lastFrame
+        val waited = askedNanos - lastFrame
 
         moving = true
         lastFrame = nowNanos
@@ -127,7 +145,7 @@ class FrameMeter(
             return
         }
 
-        if (gap > FRAME_LIMIT_MILLIS * NANOS_IN_MILLI) {
+        if (waited > WAIT_LIMIT_PERIODS * periodNanos) {
             endRow()
             return
         }

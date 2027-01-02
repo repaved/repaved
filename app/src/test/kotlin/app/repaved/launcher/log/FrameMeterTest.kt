@@ -14,16 +14,39 @@ private const val NO_DRAW_TIME = 0.0
 
 private const val CLOSE = 0.001
 
-/** Feeds frames that are `gaps` milliseconds apart, after a first. */
+// The camera moved this soon after each frame: the map had work
+// waiting, as it does while a finger drags or the car drives.
+private const val ASKED_SOON = 2 * NANOS_IN_MILLI
+
+/**
+ * Feeds frames that are `gaps` milliseconds apart, after a first, as
+ * in a steady move.
+ */
 private fun FrameMeter.frames(vararg gaps: Long) {
     var now = START
 
-    frame(now, NO_DRAW_TIME)
+    frame(now, now, NO_DRAW_TIME)
 
     for (gap in gaps) {
+        val asked = now + ASKED_SOON
+
         now += gap * NANOS_IN_MILLI
-        frame(now, NO_DRAW_TIME)
+        frame(now, asked, NO_DRAW_TIME)
     }
+}
+
+/** One more frame, `gap` ms after `last`, that the map waited for. */
+private fun FrameMeter.frameAfterWait(
+    last: Long,
+    gap: Long,
+): Long {
+    val now = last + gap * NANOS_IN_MILLI
+
+    // The camera moved just before this frame, not just after the
+    // one before.
+    frame(now, now - ASKED_SOON, NO_DRAW_TIME)
+
+    return now
 }
 
 class FrameMeterTest {
@@ -33,7 +56,7 @@ class FrameMeterTest {
         var now = START
 
         repeat(61) {
-            meter.frame(now, NO_DRAW_TIME)
+            meter.frame(now, now - PERIOD + ASKED_SOON, NO_DRAW_TIME)
             now += PERIOD
         }
 
@@ -81,18 +104,54 @@ class FrameMeterTest {
     }
 
     @Test
-    fun `a map that stood still in between is two moves`() {
+    fun `a long stall in the middle of a move is counted in full`() {
         val meter = FrameMeter(PERIOD)
 
-        // Two seconds with no frame is a map at rest, not a frame
-        // that took two seconds.
-        meter.frames(17, 17, 17, 2_000, 17, 17, 17)
+        // The map had a new camera to draw and took two seconds.
+        meter.frames(17, 17, 2_000, 17)
 
         val counted = meter.take()
 
-        assertEquals(6, counted.frames)
+        assertEquals(4, counted.frames)
+        assertEquals(119, counted.dropped)
+        assertEquals(FRAME_LIMIT_MILLIS, counted.times.worst)
+    }
+
+    @Test
+    fun `a map that waited for its next move did not drop frames`() {
+        val meter = FrameMeter(PERIOD)
+
+        meter.frames(17, 17, 17)
+
+        // Two seconds pass before anyone moves the map again. That
+        // is a map at rest, not a frame that took two seconds.
+        var last = START + 51 * NANOS_IN_MILLI
+
+        last = meter.frameAfterWait(last, 2_000)
+
+        val counted = meter.take()
+
+        assertEquals(3, counted.frames)
         assertEquals(0, counted.dropped)
         assertEquals(17, counted.times.worst)
+        assertEquals(START + 2_051 * NANOS_IN_MILLI, last)
+    }
+
+    @Test
+    fun `a held arrow key is steps, not dropped frames`() {
+        val meter = FrameMeter(PERIOD)
+        var last = START
+
+        meter.frame(last, last, NO_DRAW_TIME)
+
+        // A held key moves the map 20 times a second. The map draws
+        // each step at once and then waits for the next.
+        repeat(40) { last = meter.frameAfterWait(last, 50) }
+
+        val counted = meter.take()
+
+        assertEquals(0, counted.frames)
+        assertEquals(0, counted.dropped)
     }
 
     @Test
@@ -129,7 +188,9 @@ class FrameMeterTest {
         meter.rest()
 
         // The next frame starts a new move, however soon it comes.
-        meter.frame(START + 60 * NANOS_IN_MILLI, NO_DRAW_TIME)
+        val soon = START + 60 * NANOS_IN_MILLI
+
+        meter.frame(soon, soon, NO_DRAW_TIME)
 
         assertEquals(3, meter.take().frames)
     }
@@ -152,9 +213,9 @@ class FrameMeterTest {
     fun `it keeps what the engine says a frame cost`() {
         val meter = FrameMeter(PERIOD)
 
-        meter.frame(START, 4.0)
-        meter.frame(START + PERIOD, 8.0)
-        meter.frame(START + 2 * PERIOD, 30.0)
+        meter.frame(START, START, 4.0)
+        meter.frame(START + PERIOD, START, 8.0)
+        meter.frame(START + 2 * PERIOD, START + PERIOD, 30.0)
 
         val counted = meter.take()
 

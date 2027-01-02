@@ -13,6 +13,10 @@ const val TOUCH_LIMIT_MILLIS = 1_000
  * that has not been shown yet is the one that is timed, so the number
  * is the longest wait, not the shortest.
  *
+ * The map draws on a thread of its own. A frame that was already
+ * being drawn when the finger moved cannot show that move, so it does
+ * not stop the clock. Only a frame that began after the move does.
+ *
  * `all` holds every answer. `first` holds only the first answer of
  * each drag, which is the wait someone feels when they put a finger
  * down and start to pull.
@@ -28,6 +32,9 @@ class TouchMeter {
     // when the oldest such move happened.
     private var waiting = false
     private var waitingSince = 0L
+
+    // Whether a frame began after that move.
+    private var beganSince = false
 
     private var firstOfDrag = false
 
@@ -45,11 +52,23 @@ class TouchMeter {
 
         waiting = true
         waitingSince = eventMillis
+        beganSince = false
+    }
+
+    /** The map began to draw a frame. */
+    fun frameBegan() {
+        if (waiting) {
+            beganSince = true
+        }
     }
 
     /** The map finished a frame at `nowMillis`, on the same clock. */
     fun shown(nowMillis: Long) {
         if (!waiting) {
+            return
+        }
+
+        if (!beganSince) {
             return
         }
 

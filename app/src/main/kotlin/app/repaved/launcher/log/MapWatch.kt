@@ -15,6 +15,13 @@ const val SLOW_FILL_MILLIS = 1_000L
 // line every ten seconds, with a count, says as much as a flood.
 private const val ERROR_PAUSE_MILLIS = 10_000L
 
+/**
+ * What a map error says when the engine could not draw a frame. The
+ * engine gives no words for that, so the log keeps this code, and the
+ * screen has words for it in the string file.
+ */
+const val RENDER_FAILED = "render-failed"
+
 private const val YES = "1"
 
 private const val TIME_BREAK = ","
@@ -61,8 +68,10 @@ class MapWatch(
     private val touchOfRun = Tally(TOUCH_LIMIT_MILLIS)
     private val numbers = MutableStateFlow(MapNumbers())
 
-    // Whether the camera moved since the last frame.
+    // Whether the camera moved since the last frame, and when it
+    // first did.
     private var moved = false
+    private var movedAtNanos = 0L
 
     // Whether a finger started the move that is going on.
     private var byTouch = false
@@ -71,6 +80,7 @@ class MapWatch(
     private var sawFirstFullMap = false
 
     private var sawError = false
+    private var lastError = ""
     private var lastErrorAt = 0L
     private var errorsHeldBack = 0
 
@@ -83,9 +93,19 @@ class MapWatch(
      */
     var lookingAt: (() -> Map<String, String>)? = null
 
-    /** The camera moved, whoever moved it. */
-    fun cameraMoved() {
+    /** The camera moved at `nowNanos`, whoever moved it. */
+    fun cameraMoved(nowNanos: Long) {
+        if (moved) {
+            return
+        }
+
         moved = true
+        movedAtNanos = nowNanos
+    }
+
+    /** The map began to draw a frame. */
+    fun frameBegan() {
+        touch.frameBegan()
     }
 
     /** A move began. `fromTouch` says whether a finger began it. */
@@ -172,13 +192,13 @@ class MapWatch(
         }
 
         if (moved && byTouch) {
-            touchFrames.frame(nowNanos, drawMillis)
+            touchFrames.frame(nowNanos, movedAtNanos, drawMillis)
             appFrames.rest()
             touch.shown(nowMillis)
         }
 
         if (moved && !byTouch) {
-            appFrames.frame(nowNanos, drawMillis)
+            appFrames.frame(nowNanos, movedAtNanos, drawMillis)
             touchFrames.rest()
         }
 
@@ -190,6 +210,13 @@ class MapWatch(
         moved = false
 
         fill.frame(nowMillis, complete)?.let { done -> filled(done) }
+    }
+
+    private fun writeError(count: Int) {
+        write(
+            LogKind.MAP_ERROR,
+            mapOf(Fact.WHAT to lastError, Fact.COUNT to count.toString()),
+        )
     }
 
     /** The map engine said that something failed. */
@@ -204,24 +231,23 @@ class MapWatch(
             return
         }
 
-        write(
-            LogKind.MAP_ERROR,
-            mapOf(
-                Fact.WHAT to what,
-                Fact.COUNT to (errorsHeldBack + 1).toString(),
-            ),
-        )
+        lastError = what
+        writeError(errorsHeldBack + 1)
 
         sawError = true
         lastErrorAt = nowMillis
         errorsHeldBack = 0
     }
 
-    /** The map went away, so no move is going on. */
+    /**
+     * The map went away or left the screen, so no move is going on
+     * and no gap is being filled.
+     */
     fun rest() {
         touchFrames.rest()
         appFrames.rest()
         touch.dragEnded()
+        fill.rest()
         moved = false
         byTouch = false
     }
@@ -238,6 +264,17 @@ class MapWatch(
             Fact.DRAW_MEAN to oneDecimal(counted.drawMean),
             Fact.DRAW_WORST to oneDecimal(counted.drawWorst),
         )
+
+    // Errors that were held back get their line now. Otherwise a
+    // burst with nothing after it would read as one error.
+    private fun takeErrors() {
+        if (errorsHeldBack == 0) {
+            return
+        }
+
+        writeError(errorsHeldBack)
+        errorsHeldBack = 0
+    }
 
     private fun takeFills() {
         if (fills.values.all { it.isEmpty() }) {
@@ -279,6 +316,7 @@ class MapWatch(
         }
 
         takeFills()
+        takeErrors()
 
         touchOfRun.add(touchAll)
 

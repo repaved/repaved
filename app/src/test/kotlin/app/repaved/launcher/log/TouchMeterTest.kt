@@ -10,6 +10,7 @@ class TouchMeterTest {
 
         meter.dragBegan()
         meter.touched(1_000)
+        meter.frameBegan()
         meter.shown(1_038)
 
         assertEquals(38, meter.all.middle())
@@ -24,6 +25,7 @@ class TouchMeterTest {
         meter.touched(1_000)
         meter.touched(1_016)
         meter.touched(1_032)
+        meter.frameBegan()
         meter.shown(1_050)
 
         assertEquals(50, meter.all.worst)
@@ -35,13 +37,38 @@ class TouchMeterTest {
         val meter = TouchMeter()
 
         meter.dragBegan()
+        meter.frameBegan()
         meter.shown(1_050)
         meter.touched(1_060)
+        meter.frameBegan()
         meter.shown(1_080)
+        meter.frameBegan()
         meter.shown(1_096)
 
         assertEquals(1, meter.all.total)
         assertEquals(20, meter.all.worst)
+    }
+
+    @Test
+    fun `a frame that was being drawn already does not stop the clock`() {
+        val meter = TouchMeter()
+
+        meter.dragBegan()
+
+        // The map starts a frame, then the finger moves, then that
+        // frame finishes. It cannot show the move.
+        meter.frameBegan()
+        meter.touched(1_000)
+        meter.shown(1_010)
+
+        assertEquals(0, meter.all.total)
+
+        // The next frame began after the move, and shows it.
+        meter.frameBegan()
+        meter.shown(1_055)
+
+        assertEquals(1, meter.all.total)
+        assertEquals(55, meter.all.worst)
     }
 
     @Test
@@ -50,13 +77,16 @@ class TouchMeterTest {
 
         meter.dragBegan()
         meter.touched(1_000)
+        meter.frameBegan()
         meter.shown(1_090)
         meter.touched(1_100)
+        meter.frameBegan()
         meter.shown(1_130)
         meter.dragEnded()
 
         meter.dragBegan()
         meter.touched(5_000)
+        meter.frameBegan()
         meter.shown(5_070)
 
         assertEquals(3, meter.all.total)
@@ -71,6 +101,7 @@ class TouchMeterTest {
         meter.dragBegan()
         meter.touched(1_000)
         meter.dragEnded()
+        meter.frameBegan()
         meter.shown(9_000)
 
         assertEquals(0, meter.all.total)
@@ -82,6 +113,7 @@ class TouchMeterTest {
 
         meter.dragBegan()
         meter.touched(1_000)
+        meter.frameBegan()
         meter.shown(1_038)
 
         val (all, first) = meter.take()
