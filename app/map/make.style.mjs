@@ -394,12 +394,13 @@ const GERMAN_ENDINGS = [
   ["Strasse", "Str."],
 ];
 
-// Road numbers. A sign goes only on a road that the style draws for
-// cars and that is big enough to carry a number on the road itself.
-// The tiles also number footpaths, steps, platforms, rail lines, roads
-// still being built and small local streets, and none of those get a
-// sign.
-const SIGNED_ROADS = ["motorway", "trunk", "primary", "secondary"];
+// Road numbers outside the United States. A sign goes only on a road
+// that is signed with its number on the road itself. The tiles also
+// number footpaths, steps, platforms, rail lines, roads still being
+// built and small local streets, and none of those get a sign. The
+// list names the roads that do, because the tiles' list of everything
+// else keeps growing.
+const SIGNED_ROADS = ["motorway", "trunk", "primary", "secondary", "tertiary"];
 
 // A number longer than this gets no sign. The widest plate is made
 // for this many letters.
@@ -1142,17 +1143,18 @@ function shieldLayer({ id, filter, text, icon, color, spacing }) {
 
 // The United States. Its tiles say which roads are interstates and
 // U.S. highways, so those two need no place check. These are the
-// lab's signs. They are drawn above street names, as the lab had
-// them, and so they are placed first and may take a name's room.
+// lab's signs, on exactly the roads the lab gave them, whatever the
+// kind of road: many county roads are small ones. They are drawn
+// above street names, as the lab had them, so they are placed first
+// and may take a name's room.
 function americanShields() {
   const ref = ["get", "ref"];
-  const isRoad = isClass(...SIGNED_ROADS);
   const isNetwork = (network) => ["==", ["get", "network"], network];
 
   return [
     shieldLayer({
       id: "shield-county",
-      filter: ["all", isRoad, isCountyRoad()],
+      filter: isCountyRoad(),
       text: ["slice", ref, 3],
       icon: "sh-cr",
       color: "#ffd84a",
@@ -1160,7 +1162,7 @@ function americanShields() {
     }),
     shieldLayer({
       id: "shield-us",
-      filter: ["all", isRoad, isNetwork("us-highway")],
+      filter: isNetwork("us-highway"),
       text: ref,
       icon: "sh-us",
       color: "#111111",
@@ -1168,7 +1170,7 @@ function americanShields() {
     }),
     shieldLayer({
       id: "shield-i",
-      filter: ["all", isRoad, isNetwork("us-interstate")],
+      filter: isNetwork("us-interstate"),
       text: ref,
       icon: "sh-i",
       color: "#ffffff",

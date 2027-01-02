@@ -45,6 +45,10 @@ private val SAPPORO = 43.0618 to 141.3545
 
 private val SEOUL = 37.5665 to 126.9780
 
+private val SEBRING = 27.4956 to -81.4409
+
+private val STUTTGART = 48.7758 to 9.1829
+
 /** A road number as it is drawn: which picture, what text, what color. */
 private data class Sign(
     val picture: String,
@@ -118,6 +122,31 @@ class MapRoadNumbersTest {
         assertEquals(
             Sign("sh-cr", "510", COUNTY_YELLOW),
             sign(road("CR 510", "secondary", MORRISTOWN)),
+        )
+    }
+
+    @Test
+    fun `an American sign goes on any kind of road, as the lab had it`() {
+        // The tiles class many county roads as small ones.
+        assertEquals(
+            Sign("sh-cr", "634", COUNTY_YELLOW),
+            sign(road("CR 634", "tertiary", SEBRING)),
+        )
+        assertEquals(
+            Sign("sh-cr", "663", COUNTY_YELLOW),
+            sign(road("CR 663", "tertiary", MORRISTOWN)),
+        )
+        assertEquals(
+            Sign("sh-cr", "668", COUNTY_YELLOW),
+            sign(road("CR 668", "minor", MORRISTOWN)),
+        )
+        assertEquals(
+            Sign("sh-us", "27", BLACK),
+            sign(road("27", "tertiary", SEBRING, "us-highway")),
+        )
+        assertEquals(
+            Sign("sh-i", "25", WHITE),
+            sign(road("25", "motorway_construction", DENVER, "us-interstate")),
         )
     }
 
@@ -325,37 +354,50 @@ class MapRoadNumbersTest {
     }
 
     @Test
-    fun `only a road for cars that is big enough gets a sign`() {
+    fun `outside the United States only a signed kind of road gets a sign`() {
         // Tokyo Station's platforms and footways are numbered in the
         // tiles, and so is a footbridge in Hong Kong.
-        for (kind in listOf("path", "rail", "transit", "track", "service")) {
+        val notRoads = listOf("path", "rail", "transit", "track", "service")
+
+        for (kind in notRoads + "minor") {
             assertEquals(kind, null, sign(road("5", kind, TOKYO)))
             assertEquals(kind, null, sign(road("M1", kind, SYDNEY)))
             assertEquals(kind, null, sign(road("A 100", kind, BERLIN)))
             assertEquals(kind, null, sign(road("A40", kind, LONDON)))
+            assertEquals(kind, null, sign(road("L1562", kind, DUBLIN)))
         }
 
         assertEquals(null, sign(road("KS49", "path", HONG_KONG)))
-
-        // Small local streets carry numbers on paper, not on the road.
-        assertEquals(null, sign(road("L1562", "minor", DUBLIN)))
-        assertEquals(null, sign(road("L1562", "tertiary", DUBLIN)))
-        assertEquals(null, sign(road("405", "tertiary", TOKYO)))
     }
 
     @Test
-    fun `a road that is not open yet gets no sign`() {
+    fun `a small numbered road that is signed gets its plate`() {
+        assertEquals(
+            Sign("sh-plain-5", "D 105", BLACK),
+            sign(road("D 105", "tertiary", PARIS)),
+        )
+        assertEquals(
+            Sign("sh-plain-6", "D 917a", BLACK),
+            sign(road("D 917a", "tertiary", PARIS)),
+        )
+        assertEquals(
+            Sign("sh-plain-6", "K 6911", BLACK),
+            sign(road("K 6911", "tertiary", STUTTGART)),
+        )
+        assertEquals(
+            Sign("sh-plain-3", "405", BLACK),
+            sign(road("405", "tertiary", TOKYO)),
+        )
+    }
+
+    @Test
+    fun `outside the United States a road not open yet gets no sign`() {
         val kinds = listOf("motorway_construction", "trunk_construction")
 
         for (kind in kinds) {
             assertEquals(kind, null, sign(road("Y", kind, TOKYO)))
             assertEquals(kind, null, sign(road("A 100", kind, BERLIN)))
             assertEquals(kind, null, sign(road("M8", kind, SYDNEY)))
-            assertEquals(
-                kind,
-                null,
-                sign(road("75", kind, DENVER, "us-interstate")),
-            )
         }
     }
 
