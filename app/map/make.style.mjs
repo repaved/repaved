@@ -1181,24 +1181,13 @@ function roadNameLayer({ id, filter, size, minzoom, spacing }, colors) {
   };
 }
 
-// The names that are placed before any sign from outside the United
-// States. The last of them is the first round for a road that takes
-// turns with its signs.
-function namesBeforeSigns(colors) {
-  const small = isClass("minor", "tertiary");
+// The names of the bigger roads. They sit at the top of the names,
+// so they are placed first, as the lab had them. The second layer is
+// the first round for a road whose name and sign take turns.
+function mainRoadNames(colors) {
   const big = isClass("secondary", "primary", "trunk", "motorway");
 
   return [
-    roadNameLayer(
-      {
-        id: "street-name",
-        filter: small,
-        size: 23,
-        minzoom: 16.2,
-        spacing: NAME_SPACING,
-      },
-      colors,
-    ),
     roadNameLayer(
       {
         id: "main-road-name",
@@ -1223,20 +1212,31 @@ function namesBeforeSigns(colors) {
 }
 
 // The second round of names for a road that takes turns. It is
-// placed after the signs, and fills each place a sign did not take.
-function namesAfterSigns(colors) {
-  return [
-    roadNameLayer(
-      {
-        id: "main-road-name-again",
-        filter: takesTurns(),
-        size: 29,
-        minzoom: MAIN_NAMES_FROM,
-        spacing: NAME_SPACING,
-      },
-      colors,
-    ),
-  ];
+// placed after that road's signs, and fills each place a sign left.
+function mainRoadNamesAgain(colors) {
+  return roadNameLayer(
+    {
+      id: "main-road-name-again",
+      filter: takesTurns(),
+      size: 29,
+      minzoom: MAIN_NAMES_FROM,
+      spacing: NAME_SPACING,
+    },
+    colors,
+  );
+}
+
+function streetNames(colors) {
+  return roadNameLayer(
+    {
+      id: "street-name",
+      filter: isClass("minor", "tertiary"),
+      size: 23,
+      minzoom: 16.2,
+      spacing: NAME_SPACING,
+    },
+    colors,
+  );
 }
 
 // ---- Road signs ---------------------------------------------------------
@@ -1429,25 +1429,42 @@ function signColor() {
   ]);
 }
 
-// The signs for everywhere but the United States, once for each way
-// of spacing them. They sit below the first names in the style, so a
-// name that is placed first always gets its room.
-function worldShields() {
+// One layer of signs for everywhere but the United States. See
+// SIGN_SPACINGS.
+function worldShield({ id, road, spacing }) {
   const roads = {
     rest: ["!", takesTurns()],
     turns: takesTurns(),
   };
 
-  return SIGN_SPACINGS.map(({ id, road, spacing }) =>
-    shieldLayer({
-      id,
-      filter: ["all", canBeSigned(), roads[road]],
-      text: withSign(["var", "t"]),
-      icon: signPicture(),
-      color: signColor(),
-      spacing,
-    }),
-  );
+  return shieldLayer({
+    id,
+    filter: ["all", canBeSigned(), roads[road]],
+    text: withSign(["var", "t"]),
+    icon: signPicture(),
+    color: signColor(),
+    spacing,
+  });
+}
+
+// Every name and sign along a road, from the one placed last to the
+// one placed first. The engine places the style's top layer first.
+//
+// A main road's name comes before a small street's, in both of its
+// rounds. So the signs that take turns with a main road's name are
+// placed before the small streets' names too. Every other sign is
+// placed last, and so never takes a name's room.
+function roadLabels(colors) {
+  const [rest, turns] = SIGN_SPACINGS;
+
+  return [
+    worldShield(rest),
+    streetNames(colors),
+    mainRoadNamesAgain(colors),
+    worldShield(turns),
+    ...mainRoadNames(colors),
+    ...americanShields(),
+  ];
 }
 
 // ---- The whole style ------------------------------------------------------
@@ -1489,10 +1506,7 @@ function makeStyle(time) {
       waterNameLayer(colors),
       ...townLayers(colors),
       ...PLACES.map((place) => placeLayer(place, colors, time)),
-      ...namesAfterSigns(colors),
-      ...worldShields(),
-      ...namesBeforeSigns(colors),
-      ...americanShields(),
+      ...roadLabels(colors),
     ],
     name: `Repaved ${time}`,
     glyphs: GLYPHS,

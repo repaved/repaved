@@ -22,12 +22,20 @@ private const val DEVICE_FONTS = "file:///system/fonts/"
 // number on it, such as "sh-green-3".
 private val PLATE_LENGTHS = 2..8
 
-// The names that are placed before any sign from outside the United
-// States, and the second round that is placed after them.
-private val NAMES_FIRST =
-    listOf("street-name", "main-road-name", "main-road-name-first")
-
-private const val NAMES_AGAIN = "main-road-name-again"
+// The names and signs along a road, from the one placed first to the
+// one placed last, which is the style's order from the top down.
+private val ROAD_LABELS =
+    listOf(
+        "shield-i",
+        "shield-us",
+        "shield-county",
+        "main-road-name-first",
+        "main-road-name",
+        "shield-world-taking-turns",
+        "main-road-name-again",
+        "street-name",
+        "shield-world",
+    )
 
 // The lab's signs for the United States, which it drew above names.
 private val LAB_SIGNS = listOf("shield-county", "shield-us", "shield-i")
@@ -101,33 +109,15 @@ class MapStyleTest {
     }
 
     @Test
-    fun `street names are placed before the new road signs`() {
+    fun `names and signs are placed in the order that lets them share`() {
         for (file in STYLES) {
             val ids = layers(readStyle(file)).map { it.get("id").asString }
-            val firstName = NAMES_FIRST.minOf { name -> ids.indexOf(name) }
-            val signs = ids.filter { id -> id.startsWith("shield-") }
-            val newSigns = signs - LAB_SIGNS.toSet()
 
-            // The engine places the layers on top first. A sign that
-            // sits below the names can never take a name's room.
-            for (sign in newSigns) {
-                assertTrue(
-                    "$file has $sign above a street name",
-                    ids.indexOf(sign) < firstName,
-                )
-            }
-
-            // The second round of a big road's name comes after the
-            // signs, so a sign gets its turn between two names.
-            for (sign in newSigns) {
-                assertTrue(
-                    "$file has $sign below the second round of names",
-                    ids.indexOf(NAMES_AGAIN) < ids.indexOf(sign),
-                )
-            }
-
-            assertTrue(signs.containsAll(LAB_SIGNS))
-            assertEquals(2, newSigns.size)
+            // The engine places the layers on top first. A main
+            // road's name is placed before the sign that takes turns
+            // with it, and once more after. Every other sign is
+            // placed after every name, so it takes no name's room.
+            assertEquals(ROAD_LABELS, ids.takeLast(ROAD_LABELS.size).reversed())
         }
     }
 
