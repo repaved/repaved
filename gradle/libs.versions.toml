@@ -35,18 +35,45 @@ maplibre = "13.6.1"
 # Tests.
 junit = "4.13.2"
 
-[libraries]
+# Each entry is a small table of its own, so that no line runs past 80
+# columns.
 
-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-compose" }
-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
-compose-foundation = { module = "androidx.compose.foundation:foundation" }
-compose-ui = { module = "androidx.compose.ui:ui" }
-junit = { module = "junit:junit", version.ref = "junit" }
-maplibre = { module = "org.maplibre.gl:android-sdk-opengl", version.ref = "maplibre" }
+[libraries.activity-compose]
+module = "androidx.activity:activity-compose"
+version.ref = "activity-compose"
 
-[plugins]
+[libraries.compose-bom]
+module = "androidx.compose:compose-bom"
+version.ref = "compose-bom"
 
-android-application = { id = "com.android.application", version.ref = "android-gradle-plugin" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
-kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
-spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
+# The two below take their version from the Compose BOM.
+
+[libraries.compose-foundation]
+module = "androidx.compose.foundation:foundation"
+
+[libraries.compose-ui]
+module = "androidx.compose.ui:ui"
+
+[libraries.junit]
+module = "junit:junit"
+version.ref = "junit"
+
+[libraries.maplibre]
+module = "org.maplibre.gl:android-sdk-opengl"
+version.ref = "maplibre"
+
+[plugins.android-application]
+id = "com.android.application"
+version.ref = "android-gradle-plugin"
+
+[plugins.kotlin-android]
+id = "org.jetbrains.kotlin.android"
+version.ref = "kotlin"
+
+[plugins.kotlin-compose]
+id = "org.jetbrains.kotlin.plugin.compose"
+version.ref = "kotlin"
+
+[plugins.spotless]
+id = "com.diffplug.spotless"
+version.ref = "spotless"
