@@ -1,5 +1,6 @@
 package app.repaved.launcher.map
 
+import android.graphics.PointF
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -72,10 +73,11 @@ private fun toCameraView(position: CameraPosition): CameraView {
  * and `car` to draw the arrow.
  *
  * While it follows, each new position is one order to MapLibre: move
- * there in about a second. MapLibre then moves the camera on its own
- * drawing thread, frame by frame, and this app's main thread does
- * nothing in between. So the map keeps moving evenly even when the
- * main thread is busy, and a parked car costs nothing at all.
+ * there in about a second. The app's own code then runs once for
+ * each position, not once for each frame. MapLibre still works out
+ * every frame of that move on the main thread, so a main thread that
+ * is busy makes the map stutter. Keep work off it while the car
+ * drives.
  */
 class MapFollow {
     /** False after a drag, until Recenter. */
@@ -88,6 +90,14 @@ class MapFollow {
 
     private var map: MapLibreMap? = null
     private var padding: MapPadding? = null
+
+    // How many screen pixels one of the map's own pixels takes.
+    private var scale = 1f
+
+    // The zoom that the last press of a zoom button asked for, while
+    // the map is on its way there. MapLibre's own number lags behind
+    // during a move.
+    private var zoomAim: Double? = null
 
     private val glide = CarGlide()
     private var aimed: CarPosition? = null
@@ -114,6 +124,12 @@ class MapFollow {
         settlesAt = 0L
     }
 
+    /** The point where the car sits while the map follows it. */
+    private fun carsPlace(
+        ready: MapLibreMap,
+        room: MapPadding,
+    ): ScreenPoint = carOnScreen(ready.width, ready.height, room)
+
     /**
      * Works out where the car is on the screen. While the map follows
      * the car, that is always the same point. After a drag, and on
@@ -134,26 +150,36 @@ class MapFollow {
         }
 
         if (settled) {
-            val point = carOnScreen(ready.width, ready.height, room)
+            val point = carsPlace(ready, room)
 
             car = CarOnScreen(point.x, point.y, turn = 0f)
             return
         }
 
-        val target = LatLng(spot.latitude, spot.longitude)
+        val camera = ready.cameraPosition
+        val view = toCameraView(camera)
 
-        // A place beyond the far edge of a tilted map has no honest
-        // point on the screen.
-        if (!ready.projection.visibleRegion.latLngBounds
-                .contains(target)
-        ) {
+        // A place behind the camera has no honest point on the
+        // screen. This is plain math. Asking MapLibre for the whole
+        // visible region on every frame cost too much.
+        val behind =
+            liesBehindCamera(
+                view = view,
+                latitude = spot.latitude,
+                longitude = spot.longitude,
+                heightPixels = ready.height,
+                scale = scale,
+            )
+
+        if (behind) {
             car = null
             return
         }
 
+        val target = LatLng(spot.latitude, spot.longitude)
         val point = ready.projection.toScreenLocation(target)
         val heading = spot.heading ?: facing
-        val turn = (heading - ready.cameraPosition.bearing).mod(FULL_TURN)
+        val turn = (heading - camera.bearing).mod(FULL_TURN)
 
         car = CarOnScreen(point.x, point.y, turn.toFloat())
     }
@@ -166,6 +192,7 @@ class MapFollow {
 
             if (byHand) {
                 stopFollowing()
+                zoomAim = null
             }
         }
 
@@ -197,9 +224,16 @@ class MapFollow {
         map = null
     }
 
-    /** The room to keep clear at the edges, which places the car. */
-    internal fun place(room: MapPadding) {
+    /**
+     * The room to keep clear at the edges, which places the car, and
+     * how many screen pixels one of the map's own pixels takes.
+     */
+    internal fun place(
+        room: MapPadding,
+        pixelScale: Float,
+    ) {
         padding = room
+        scale = pixelScale
         sent = null
     }
 
@@ -360,26 +394,30 @@ class MapFollow {
 
         returning = true
         sent = null
+        zoomAim = null
         following = true
     }
 
     /**
-     * Zooms in by `levels`, or out when it is negative, around the
-     * middle of the clear part of the map. Like a pinch, it stops the
-     * following.
+     * Zooms in by `levels`, or out when it is negative. Like a pinch,
+     * it stops the following.
+     *
+     * It zooms around the point where the car sits while the map
+     * follows it, so a car that is followed stays at its place. That
+     * point is worked out here. MapLibre's own idea of where the
+     * camera looks lags behind while the camera moves, and zooming
+     * around it threw a moving car off the screen.
      */
     fun zoomBy(levels: Double) {
         val ready = map ?: return
-        val camera = ready.cameraPosition
-        val middle = camera.target ?: return
+        val room = padding ?: return
+        val around = carsPlace(ready, room)
+        val next = (zoomAim ?: ready.cameraPosition.zoom) + levels
 
         stopFollowing()
+        zoomAim = next
 
-        ready.setZoom(
-            camera.zoom + levels,
-            ready.projection.toScreenLocation(middle),
-            ZOOM_LASTS,
-        )
+        ready.setZoom(next, PointF(around.x, around.y), ZOOM_LASTS)
     }
 
     /**
@@ -394,6 +432,7 @@ class MapFollow {
         val ready = map ?: return
 
         stopFollowing()
+        zoomAim = null
 
         ready.scrollBy(
             -ready.width * across,

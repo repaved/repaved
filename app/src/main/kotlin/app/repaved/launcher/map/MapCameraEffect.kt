@@ -19,10 +19,11 @@ private const val NANOSECONDS_IN_A_MILLISECOND = 1_000_000L
  * points, with the car at its place on the screen. It waits until
  * the map is ready and has a size.
  *
- * It draws a frame only while something is moving. A new position,
- * a drag or Recenter wakes it. It then runs frame by frame until the
- * car has reached the newest position, and goes back to sleep. A
- * parked car costs nothing.
+ * The app's own code runs a frame only while the arrow moves across
+ * the screen: over a dragged map, or on the way back after Recenter.
+ * A new position, a drag or Recenter wakes it, and then it sleeps
+ * again. While the map follows the car, it runs once for each new
+ * position. A parked car gives no new position, so it costs nothing.
  */
 @Composable
 internal fun MapCameraEffect(
@@ -52,7 +53,10 @@ internal fun MapCameraEffect(
             return@LaunchedEffect
         }
 
-        follow.place(mapPadding(heightPixels, density, driverOnRight))
+        follow.place(
+            room = mapPadding(heightPixels, density, driverOnRight),
+            pixelScale = MAP_SCALE * density,
+        )
 
         // Each of these wakes the loop: a new position, and a change
         // from following to not following or back.
