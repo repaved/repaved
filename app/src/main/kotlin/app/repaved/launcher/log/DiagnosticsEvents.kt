@@ -62,6 +62,7 @@ private fun EventRow(
         modifier =
             Modifier
                 .fillMaxWidth()
+                .ringStaysInView()
                 .focusRing(palette.focusRing, Sizes.rowCorner)
                 .background(
                     color = palette.surfaceRaised,
@@ -75,10 +76,12 @@ private fun EventRow(
         horizontalArrangement = Arrangement.spacedBy(Sizes.rowPartGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        // A day in another year comes with its year, and takes the
+        // second line.
         BasicText(
             text = format.moment(event.time, now),
             style = Type.smallStrong.copy(color = palette.inkQuiet),
-            maxLines = 1,
+            maxLines = MOST_LINES,
             modifier = Modifier.width(Sizes.rowTimeWidth),
         )
 
