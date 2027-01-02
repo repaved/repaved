@@ -54,9 +54,12 @@ private val A_RUN =
             MINUTE,
             LogKind.FRAMES,
             Fact.BY to BY_TOUCH,
+            Fact.COLORS to "day",
             Fact.FRAMES to "90",
             Fact.DROPPED to "10",
             Fact.FRAME_TIMES to "17:80,33:10",
+            Fact.DRAWN to "100",
+            Fact.DRAW_MEAN to "8.0",
             Fact.DRAW_WORST to "21.5",
             Fact.TOUCH_TIMES to "38:20,61:1",
             Fact.TOUCH_FIRST_TIMES to "70:2",
@@ -64,6 +67,7 @@ private val A_RUN =
         event(
             MINUTE,
             LogKind.FILLS,
+            Fact.COLORS to "day",
             FillFrom.INTERNET.code to "800,2400,1200",
             FillFrom.SAVED.code to "90,110",
         ),
@@ -77,18 +81,25 @@ private val A_RUN =
             2 * MINUTE,
             LogKind.FRAMES,
             Fact.BY to BY_TOUCH,
+            Fact.COLORS to "day",
             Fact.FRAMES to "110",
             Fact.DROPPED to "0",
             Fact.FRAME_TIMES to "17:110",
+            Fact.DRAWN to "300",
+            Fact.DRAW_MEAN to "4.0",
             Fact.DRAW_WORST to "9.0",
         ),
         event(
             2 * MINUTE,
             LogKind.FRAMES,
             Fact.BY to BY_APP,
+            Fact.COLORS to "night",
             Fact.FRAMES to "1000",
             Fact.DROPPED to "8",
             Fact.FRAME_TIMES to "16:500,17:496,50:4",
+            Fact.DRAWN to "1001",
+            Fact.DRAW_MEAN to "6.5",
+            Fact.DRAW_WORST to "48.0",
         ),
         event(
             2 * MINUTE + 5,
@@ -205,9 +216,82 @@ class ReportTest {
             ),
         )
 
-        assertTrue(text.contains("slowest frame, by the map engine: 21.5 ms"))
-        assertTrue(text.contains("most memory held: 224000000 bytes"))
+        assertTrue(
+            text.contains(
+                "most memory held, shared memory included: 224000000 bytes",
+            ),
+        )
+
         assertTrue(text.contains("problems marked: 1, errors: 1"))
+    }
+
+    @Test
+    fun `it gives the engine's mean time for a frame, not only the worst`() {
+        val text = report()
+
+        // 100 frames at 8 ms and 300 at 4 ms are 5 ms a frame.
+        assertTrue(
+            text.contains(
+                "the map engine's own time for a frame: mean 5.0 ms, " +
+                    "slowest 21.5 ms, over 400 frames",
+            ),
+        )
+
+        assertTrue(
+            text.contains(
+                "the map engine's own time for a frame: mean 6.5 ms, " +
+                    "slowest 48.0 ms, over 1001 frames",
+            ),
+        )
+    }
+
+    @Test
+    fun `it keeps the numbers of day and of night apart`() {
+        val text = report()
+        val day = text.indexOf("  in day colors:")
+        val night = text.indexOf("  in night colors:")
+        val finger = text.indexOf("frames while a finger moved the map")
+        val app = text.indexOf("frames while the app or a key moved")
+
+        assertTrue(day in 1 until finger)
+        assertTrue(finger < night)
+        assertTrue(night < app)
+    }
+
+    @Test
+    fun `numbers from before the colors were known say so`() {
+        val old =
+            event(
+                MINUTE,
+                LogKind.FRAMES,
+                Fact.BY to BY_APP,
+                Fact.FRAMES to "5",
+                Fact.DROPPED to "1",
+            )
+
+        val text = report(listOf(A_RUN.first(), old))
+
+        assertTrue(text.contains("  before the colors were known:"))
+        assertTrue(text.contains("5 counted, 1 dropped"))
+    }
+
+    @Test
+    fun `a crash before the first line is a run of its own`() {
+        // The run before lasted four minutes. The next start crashed
+        // after a quarter of a second, before it wrote its start. The
+        // start after that found the crash.
+        val early = A_CRASH.copy(time = START + 6 * MINUTE, sinceStart = 250)
+        val nextStart = event(7 * MINUTE, LogKind.START, Fact.BUILD to "car")
+        val text = report(A_RUN + early + nextStart, early)
+        val runs = text.substringAfter("Each run, newest first")
+
+        val lost = runs.indexOf("A run that crashed before it wrote")
+        val older = runs.indexOf("Run from 2027-01-01T16:34:24")
+        val ending = runs.indexOf("ended with: a crash")
+
+        assertTrue(lost in 0 until older)
+        assertTrue(ending in lost until older)
+        assertEquals(1, runs.split("ended with: a crash").size - 1)
     }
 
     @Test
@@ -239,7 +323,7 @@ class ReportTest {
 
     @Test
     fun `it says so when there was no crash`() {
-        assertTrue(report().contains("None in the last two weeks."))
+        assertTrue(report().contains("None that is still kept."))
     }
 
     @Test
@@ -250,7 +334,7 @@ class ReportTest {
         assertTrue(text.contains("why: The map had no style."))
         assertTrue(text.contains("where: MapStyle.kt, line 52"))
         assertTrue(text.contains("\n\tat MapStyle.kt:52"))
-        assertFalse(text.contains("None in the last two weeks."))
+        assertFalse(text.contains("None that is still kept."))
     }
 
     @Test

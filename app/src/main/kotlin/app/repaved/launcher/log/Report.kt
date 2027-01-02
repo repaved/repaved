@@ -12,19 +12,26 @@ import java.util.Locale
 
 private const val MOST = 0.95
 
+private const val STARTED_BEFORE_THE_LOG =
+    "A run that started before the log begins"
+
+private const val CRASHED_AT_ONCE =
+    "A run that crashed before it wrote its first line"
+
 private val WHAT_IT_HOLDS =
     listOf(
         "What this file holds",
         "",
         "- What the app and this unit are: versions, screen, memory.",
-        "- The log of the last two weeks: starts, first pictures,",
-        "  connections, errors and each problem that was marked.",
+        "- The log of about the last two weeks of driving: starts,",
+        "  first pictures, connections, errors and each problem that",
+        "  was marked.",
         "- Where the map was looking each time a problem was marked.",
         "  That is a place.",
         "- Map errors. One can hold the address of a map tile, and that",
         "  gives a place away too.",
         "- The numbers: frame times, touch to movement, memory, and the",
-        "  time to fill the map.",
+        "  time to fill the map, by day and by night.",
         "- Each crash, with the lines of code it passed through.",
         "",
         "It holds no name, no account and no route. The app sent none",
@@ -61,12 +68,11 @@ private fun timesFrom(text: String?): List<Long> =
         .mapNotNull { it.toLongOrNull() }
 
 /**
- * The numbers of one run of the app, from its start to the next
- * start, added up from the lines that the log wrote each minute.
+ * The map's numbers of one run in one set of colors, day or night,
+ * added up from the lines that the log wrote each minute. A night
+ * drive stresses the map differently, so the two are kept apart.
  */
-private class RunNumbers(
-    val start: LogEvent?,
-) {
+private class MapPart {
     val frames = mutableMapOf<String, Int>()
     val dropped = mutableMapOf<String, Int>()
     val frameTimes = mutableMapOf<String, Tally>()
@@ -74,19 +80,20 @@ private class RunNumbers(
     val touchFirst = Tally(TOUCH_LIMIT_MILLIS)
     val fills = mutableMapOf<FillFrom, MutableList<Long>>()
 
-    var firstPicture: String? = null
-    var firstFullMap: LogEvent? = null
+    var drawn = 0
+    var drawMillis = 0.0
     var drawWorst = 0.0
-    var heldMost = 0L
-    var marks = 0
-    var errors = 0
-    var ending: String? = null
 
-    private fun addFrames(event: LogEvent) {
+    fun addFrames(event: LogEvent) {
         val by = event.facts[Fact.BY] ?: return
         val counted = event.facts[Fact.FRAMES]?.toIntOrNull() ?: 0
         val missed = event.facts[Fact.DROPPED]?.toIntOrNull() ?: 0
+        val mean = event.facts[Fact.DRAW_MEAN]?.toDoubleOrNull() ?: 0.0
         val worst = event.facts[Fact.DRAW_WORST]?.toDoubleOrNull() ?: 0.0
+
+        // An older line does not say how many frames its mean is of.
+        // The frames it counted are close enough.
+        val drawnHere = event.facts[Fact.DRAWN]?.toIntOrNull() ?: counted
 
         frames[by] = (frames[by] ?: 0) + counted
         dropped[by] = (dropped[by] ?: 0) + missed
@@ -98,18 +105,47 @@ private class RunNumbers(
         touch.addWritten(event.facts[Fact.TOUCH_TIMES])
         touchFirst.addWritten(event.facts[Fact.TOUCH_FIRST_TIMES])
 
+        drawn += drawnHere
+        drawMillis += mean * drawnHere
+
         if (worst > drawWorst) {
             drawWorst = worst
         }
     }
 
-    private fun addFills(event: LogEvent) {
+    fun addFills(event: LogEvent) {
         for (from in FillFrom.entries) {
             fills
                 .getOrPut(from) { mutableListOf() }
                 .addAll(timesFrom(event.facts[from.code]))
         }
     }
+}
+
+/**
+ * The numbers of one run of the app, from its start to the next
+ * start. `start` is null for a run whose first line is not in the
+ * log.
+ */
+private class RunNumbers(
+    val start: LogEvent?,
+    val title: String,
+) {
+    // The map's numbers by colors, in the order the colors came up.
+    val parts = linkedMapOf<String, MapPart>()
+
+    var firstPicture: String? = null
+    var firstFullMap: LogEvent? = null
+    var heldMost = 0L
+    var marks = 0
+    var errors = 0
+    var ending: String? = null
+
+    // How long the run had been going at its newest line.
+    var latest = 0L
+
+    private fun partOf(event: LogEvent): MapPart =
+        parts.getOrPut(event.facts[Fact.COLORS].orEmpty()) { MapPart() }
 
     private fun addMemory(event: LogEvent) {
         val most = event.facts[Fact.HELD_MOST]?.toLongOrNull() ?: return
@@ -126,9 +162,15 @@ private class RunNumbers(
     }
 
     fun add(event: LogEvent) {
+        // The line about a run that ended with no record is written
+        // by the next start, so its time is not this run's.
+        if (event.kind != LogKind.ENDED && event.sinceStart > latest) {
+            latest = event.sinceStart
+        }
+
         when (event.kind) {
-            LogKind.FRAMES -> addFrames(event)
-            LogKind.FILLS -> addFills(event)
+            LogKind.FRAMES -> partOf(event).addFrames(event)
+            LogKind.FILLS -> partOf(event).addFills(event)
             LogKind.MEMORY -> addMemory(event)
             LogKind.AREA_FILLED -> addFilledArea(event)
             LogKind.FIRST_PICTURE -> firstPicture = event.facts[Fact.TOOK]
@@ -142,18 +184,56 @@ private class RunNumbers(
     }
 }
 
-private fun runsOf(events: List<LogEvent>): List<RunNumbers> {
+private fun titleOf(
+    start: LogEvent,
+    zone: ZoneId,
+): String =
+    "Run from ${stamp(start.time, zone)}, " +
+        "version ${start.facts.told(Fact.VERSION)} " +
+        "${start.facts.told(Fact.BUILD)}, " +
+        "commit ${start.facts.told(Fact.COMMIT)}, " +
+        "map cache ${start.facts.told(Fact.MAP_CACHE)} bytes"
+
+/**
+ * Whether a crash belongs to a run that wrote no line at all. A crash
+ * is the last thing a run does, so it cannot be earlier in its run
+ * than a line the run already has. If it is, the app crashed before
+ * its start was written, and the crash is a run of its own.
+ */
+private fun isCrashOfLostRun(
+    event: LogEvent,
+    run: RunNumbers?,
+): Boolean {
+    if (event.kind != LogKind.CRASH) {
+        return false
+    }
+
+    if (run == null) {
+        return false
+    }
+
+    return event.sinceStart < run.latest
+}
+
+private fun runsOf(
+    events: List<LogEvent>,
+    zone: ZoneId,
+): List<RunNumbers> {
     val runs = mutableListOf<RunNumbers>()
 
     for (event in events) {
         if (event.kind == LogKind.START) {
-            runs.add(RunNumbers(event))
+            runs.add(RunNumbers(event, titleOf(event, zone)))
             continue
+        }
+
+        if (isCrashOfLostRun(event, runs.lastOrNull())) {
+            runs.add(RunNumbers(null, CRASHED_AT_ONCE))
         }
 
         // Lines from before the oldest start that is still kept.
         if (runs.isEmpty()) {
-            runs.add(RunNumbers(null))
+            runs.add(RunNumbers(null, STARTED_BEFORE_THE_LOG))
         }
 
         runs.last().add(event)
@@ -169,17 +249,17 @@ private fun tallyLine(
     val middle = tally.middle() ?: return null
     val most = tally.atShare(MOST)
 
-    return "  $name: ${tally.total} timed, middle $middle ms, " +
+    return "    $name: ${tally.total} timed, middle $middle ms, " +
         "95 in 100 within $most ms, worst ${tally.worst} ms"
 }
 
 private fun framesLine(
-    run: RunNumbers,
+    part: MapPart,
     by: String,
     name: String,
 ): List<String> {
-    val counted = run.frames[by] ?: return emptyList()
-    val missed = run.dropped[by] ?: 0
+    val counted = part.frames[by] ?: return emptyList()
+    val missed = part.dropped[by] ?: 0
 
     if (counted == 0) {
         return emptyList()
@@ -190,27 +270,74 @@ private fun framesLine(
 
     val lines =
         mutableListOf(
-            "  frames while $name: $counted counted, $missed dropped, " +
+            "    frames while $name: $counted counted, $missed dropped, " +
                 "$dropped percent",
         )
 
-    val times = run.frameTimes[by] ?: return lines
+    val times = part.frameTimes[by] ?: return lines
 
     tallyLine("time from one frame to the next", times)?.let(lines::add)
 
     return lines
 }
 
+private fun drawLine(part: MapPart): String? {
+    if (part.drawn == 0) {
+        return null
+    }
+
+    val mean = "%.1f".format(Locale.ROOT, part.drawMillis / part.drawn)
+
+    return "    the map engine's own time for a frame: mean $mean ms, " +
+        "slowest ${part.drawWorst} ms, over ${part.drawn} frames"
+}
+
 private fun fillLine(
-    run: RunNumbers,
+    part: MapPart,
     from: FillFrom,
     name: String,
 ): String? {
-    val times = run.fills[from].orEmpty()
+    val times = part.fills[from].orEmpty()
     val middle = middleOf(times) ?: return null
 
-    return "  areas filled $name: ${times.size}, middle $middle ms, " +
+    return "    areas filled $name: ${times.size}, middle $middle ms, " +
         "worst ${times.max()} ms"
+}
+
+private fun colorsTitle(colors: String): String {
+    if (colors.isEmpty()) {
+        return "  before the colors were known:"
+    }
+
+    return "  in $colors colors:"
+}
+
+private fun partLines(
+    colors: String,
+    part: MapPart,
+): List<String> {
+    val lines = mutableListOf(colorsTitle(colors))
+
+    lines.addAll(framesLine(part, BY_TOUCH, "a finger moved the map"))
+    lines.addAll(framesLine(part, BY_APP, "the app or a key moved the map"))
+    drawLine(part)?.let(lines::add)
+
+    tallyLine("touch to movement", part.touch)?.let(lines::add)
+    tallyLine("touch to movement, first of a drag", part.touchFirst)
+        ?.let(lines::add)
+
+    fillLine(part, FillFrom.INTERNET, "from the internet, empty cache")
+        ?.let(lines::add)
+    fillLine(part, FillFrom.SAVED, "from the cache alone")?.let(lines::add)
+    fillLine(part, FillFrom.BOTH, "from both")?.let(lines::add)
+    fillLine(part, FillFrom.MEMORY, "with nothing to load")?.let(lines::add)
+
+    // A part with a title and nothing under it says nothing.
+    if (lines.size == 1) {
+        return emptyList()
+    }
+
+    return lines
 }
 
 private fun firstFullMapLine(event: LogEvent?): String? {
@@ -222,49 +349,21 @@ private fun firstFullMapLine(event: LogEvent?): String? {
         "${facts.told(Fact.FAILED)} failed"
 }
 
-private fun runLines(
-    run: RunNumbers,
-    zone: ZoneId,
-): List<String> {
-    val lines = mutableListOf<String>()
-    val start = run.start
-
-    if (start == null) {
-        lines.add("A run that started before the log begins")
-    }
-
-    if (start != null) {
-        lines.add(
-            "Run from ${stamp(start.time, zone)}, " +
-                "version ${start.facts.told(Fact.VERSION)} " +
-                "${start.facts.told(Fact.BUILD)}, " +
-                "commit ${start.facts.told(Fact.COMMIT)}, " +
-                "map cache ${start.facts.told(Fact.MAP_CACHE)} bytes",
-        )
-    }
+private fun runLines(run: RunNumbers): List<String> {
+    val lines = mutableListOf(run.title)
 
     run.firstPicture?.let { lines.add("  first picture: $it ms after start") }
     firstFullMapLine(run.firstFullMap)?.let(lines::add)
 
-    lines.addAll(framesLine(run, BY_TOUCH, "a finger moved the map"))
-    lines.addAll(framesLine(run, BY_APP, "the app or a key moved the map"))
-
-    if (run.drawWorst > 0) {
-        lines.add("  slowest frame, by the map engine: ${run.drawWorst} ms")
+    for ((colors, part) in run.parts) {
+        lines.addAll(partLines(colors, part))
     }
 
-    tallyLine("touch to movement", run.touch)?.let(lines::add)
-    tallyLine("touch to movement, first of a drag", run.touchFirst)
-        ?.let(lines::add)
-
-    fillLine(run, FillFrom.INTERNET, "from the internet, empty cache")
-        ?.let(lines::add)
-    fillLine(run, FillFrom.SAVED, "from the cache alone")?.let(lines::add)
-    fillLine(run, FillFrom.BOTH, "from both")?.let(lines::add)
-    fillLine(run, FillFrom.MEMORY, "with nothing to load")?.let(lines::add)
-
     if (run.heldMost > 0) {
-        lines.add("  most memory held: ${run.heldMost} bytes")
+        lines.add(
+            "  most memory held, shared memory included: " +
+                "${run.heldMost} bytes",
+        )
     }
 
     lines.add("  problems marked: ${run.marks}, errors: ${run.errors}")
@@ -287,7 +386,7 @@ private fun crashLines(
     zone: ZoneId,
 ): List<String> {
     if (crash == null) {
-        return listOf("Last crash", "", "None in the last two weeks.")
+        return listOf("Last crash", "", "None that is still kept.")
     }
 
     val facts = crash.facts
@@ -378,9 +477,9 @@ fun reportText(
     lines.add("")
     lines.add("Each run, newest first")
 
-    for (run in runsOf(events).reversed()) {
+    for (run in runsOf(events, zone).reversed()) {
         lines.add("")
-        lines.addAll(runLines(run, zone))
+        lines.addAll(runLines(run))
     }
 
     lines.add("")
