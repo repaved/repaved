@@ -391,11 +391,11 @@ class DriveRecorderTest {
             // same amount on every line.
             for (track in TEST_TRACKS) {
                 val drive = positionsOf(track)
-                val replay = Replay(drive, FASTER) { currentTime }
+                val replay = Replay(FASTER) { currentTime }
                 val recorder = recorder(replay, File(disk.root, track.name))
 
                 recorder.start()
-                replay.run()
+                replay.run(drive)
                 recorder.stop()
 
                 val recorded = positionsIn(recorder.recording.value.file!!)

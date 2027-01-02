@@ -12,11 +12,14 @@ import app.repaved.launcher.drive.DRIVE_FILE_ENDING
 import app.repaved.launcher.drive.Drive
 import app.repaved.launcher.drive.DriveRead
 import app.repaved.launcher.drive.Replay
+import app.repaved.launcher.drive.START_POSITION
 import app.repaved.launcher.drive.carPositionFrom
 import app.repaved.launcher.drive.driveFolder
 import app.repaved.launcher.drive.readDrive
 import app.repaved.launcher.drive.replaySpeedFrom
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -48,6 +51,9 @@ private const val EXTRA_REPLAY_SPEED = "speed"
 private const val DRIVER_ON_RIGHT = "right"
 
 private const val LOG_TAG = "Repaved"
+
+// How much of the name that was asked for a log line may repeat.
+private const val NAME_IN_LOG = 40
 
 /**
  * What a test build was asked for when it was started.
@@ -148,11 +154,37 @@ private fun readDriveNamed(
     return read
 }
 
+// What to play. A good drive is played as it is. When the drive is
+// missing or bad, the log says why in plain words, and the "drive"
+// is one position: the spot the app would have shown with no replay.
+// A typo in a command must not look like a crash.
+private fun positionsToPlay(
+    read: DriveRead,
+    name: String,
+    start: TestStart,
+): List<CarPosition> =
+    when (read) {
+        is Drive -> {
+            read.positions
+        }
+
+        is BadDrive -> {
+            val asked = name.take(NAME_IN_LOG)
+
+            Log.w(LOG_TAG, "Cannot replay \"$asked\". ${read.problem}")
+
+            listOf(start.position ?: START_POSITION)
+        }
+    }
+
 /**
- * The replay that a test build was asked for, already running. It is
- * null when none was asked for, and when the drive could not be read.
- * The reason then goes to the log in plain words, and the app carries
- * on as if no replay had been asked for.
+ * The replay that a test build was asked for. It is null when none
+ * was asked for.
+ *
+ * The drive is read off the main thread, because a long one takes a
+ * while. So the map gets the replay at once, with no position in it,
+ * and the first position follows when the drive has been read. For
+ * the made-up drives that is a blink.
  *
  * The replay ends with the activity.
  */
@@ -162,23 +194,17 @@ fun replayFor(
 ): CarPositionSource? {
     val name = start.replay ?: return null
 
-    val drive =
-        when (val read = readDriveNamed(activity, name)) {
-            is Drive -> {
-                read
+    val context = activity.applicationContext
+    val replay = Replay(start.replaySpeed)
+
+    activity.lifecycleScope.launch {
+        val read =
+            withContext(Dispatchers.IO) {
+                readDriveNamed(context, name)
             }
 
-            is BadDrive -> {
-                Log.w(LOG_TAG, "Cannot replay \"$name\". ${read.problem}")
-                return null
-            }
-        }
-
-    val replay = Replay(drive.positions, start.replaySpeed)
-
-    // This runs up to the first wait at once, so the first position
-    // is there before the map is drawn.
-    activity.lifecycleScope.launch { replay.run() }
+        replay.run(positionsToPlay(read, name, start))
+    }
 
     return replay
 }

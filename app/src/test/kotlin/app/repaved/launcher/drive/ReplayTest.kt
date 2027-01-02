@@ -22,6 +22,8 @@ private const val REPLAY_BEGAN = 7_000L
 
 private const val FASTER = 8.0
 
+private const val A_YEAR = 365L * 24 * 60 * 60 * 1_000
+
 private fun fix(
     elapsed: Long,
     latitude: Double,
@@ -58,7 +60,7 @@ private suspend fun TestScope.replayed(
     drive: List<CarPosition>,
     speed: Double,
 ): List<Seen> {
-    val replay = Replay(drive, speed) { currentTime }
+    val replay = Replay(speed) { currentTime }
     val seen = mutableListOf<Seen>()
 
     backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
@@ -68,7 +70,7 @@ private suspend fun TestScope.replayed(
     }
 
     delay(REPLAY_BEGAN)
-    replay.run()
+    replay.run(drive)
 
     return seen
 }
@@ -77,7 +79,7 @@ private suspend fun TestScope.replayed(
 class ReplayTest {
     @Test
     fun `has no position before it runs`() {
-        assertNull(Replay(DRIVE).positions.value)
+        assertNull(Replay().positions.value)
     }
 
     @Test
@@ -143,9 +145,9 @@ class ReplayTest {
     @Test
     fun `gives nothing new while the drive had no fixes`() =
         runTest {
-            val replay = Replay(DRIVE) { currentTime }
+            val replay = Replay { currentTime }
 
-            backgroundScope.launch { replay.run() }
+            backgroundScope.launch { replay.run(DRIVE) }
 
             // Ten seconds into the 20 with no signal.
             delay(12_000)
@@ -156,9 +158,9 @@ class ReplayTest {
     @Test
     fun `keeps the last position when the drive is over`() =
         runTest {
-            val replay = Replay(DRIVE) { currentTime }
+            val replay = Replay { currentTime }
 
-            replay.run()
+            replay.run(DRIVE)
             delay(60_000)
 
             assertEquals(52.3, replay.positions.value!!.latitude, 0.0)
@@ -171,7 +173,7 @@ class ReplayTest {
             // so the other three are all overdue at once. A listener
             // must still get each of them, not only the last.
             var busyFor = 0L
-            val replay = Replay(DRIVE) { currentTime + busyFor }
+            val replay = Replay { currentTime + busyFor }
             val seen = mutableListOf<Double>()
 
             backgroundScope.launch {
@@ -180,7 +182,7 @@ class ReplayTest {
                 }
             }
 
-            val running = launch { replay.run() }
+            val running = launch { replay.run(DRIVE) }
 
             runCurrent()
             busyFor = 60_000
@@ -191,11 +193,45 @@ class ReplayTest {
         }
 
     @Test
+    fun `a drive with an endless gap does not play all at once`() =
+        runTest {
+            // The largest time a file can hold, right after the
+            // first. The math for the wait must not wrap around.
+            val drive = listOf(fix(0, 52.0), fix(Long.MAX_VALUE, 52.1))
+            val replay = Replay(FASTER) { currentTime }
+
+            backgroundScope.launch { replay.run(drive) }
+
+            delay(A_YEAR)
+
+            assertEquals(52.0, replay.positions.value!!.latitude, 0.0)
+        }
+
+    @Test
+    fun `can be handed out to the map before its drive is there`() =
+        runTest {
+            // A test build reads the drive off the main thread. The
+            // map has the replay by then, and waits with no position.
+            val replay = Replay { currentTime }
+
+            assertNull(replay.positions.value)
+
+            delay(3_000)
+            backgroundScope.launch { replay.run(DRIVE) }
+            runCurrent()
+
+            val first = replay.positions.value!!
+
+            assertEquals(52.0, first.latitude, 0.0)
+            assertEquals(3_000L, first.elapsed)
+        }
+
+    @Test
     fun `an empty drive gives nothing and ends at once`() =
         runTest {
-            val replay = Replay(emptyList()) { currentTime }
+            val replay = Replay { currentTime }
 
-            replay.run()
+            replay.run(emptyList())
 
             assertNull(replay.positions.value)
             assertEquals(0L, currentTime)
@@ -232,7 +268,7 @@ class ReplayTest {
                 val drive = positionsOf(track)
                 val began = currentTime
 
-                Replay(drive) { currentTime }.run()
+                Replay { currentTime }.run(drive)
 
                 assertEquals(
                     track.name,
@@ -250,7 +286,7 @@ class ReplayTest {
                 val length = drive.last().elapsed - drive.first().elapsed
                 val began = currentTime
 
-                Replay(drive, FASTER) { currentTime }.run()
+                Replay(FASTER) { currentTime }.run(drive)
 
                 assertEquals(
                     track.name,

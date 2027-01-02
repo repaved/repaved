@@ -56,15 +56,32 @@ private suspend fun pause(
     yield()
 }
 
+// A moment that lies some milliseconds after another. A drive file
+// may claim a gap longer than a clock can count. The answer is then
+// the last moment there is, never a wrapped-around one in the past.
+private fun later(
+    moment: Long,
+    by: Long,
+): Long {
+    if (by > Long.MAX_VALUE - moment) {
+        return Long.MAX_VALUE
+    }
+
+    return moment + by
+}
+
 /**
  * A recorded drive, handed out again as if it were happening now. The
  * map reads it the way it reads GPS.
  *
- * Nothing happens until `run` is called. It gives the first position
- * at once and each later one when it is due. Where the drive had no
- * fixes for a while, the replay gives none either, and `positions`
- * keeps the last one, as GPS does. When the drive is over, the last
- * position stays.
+ * Nothing happens until `run` is called with a drive. Until then
+ * `positions` holds nothing, so a replay can be given to the map
+ * first and its drive read afterward, off the main thread.
+ *
+ * `run` gives the first position at once and each later one when it
+ * is due. Where the drive had no fixes for a while, the replay gives
+ * none either, and `positions` keeps the last one, as GPS does. When
+ * the drive is over, the last position stays.
  *
  * All timing comes from `elapsed`, never from the clock time.
  *
@@ -81,7 +98,6 @@ private suspend fun pause(
  * positions with each other, not with the clock.
  */
 class Replay(
-    private val drive: List<CarPosition>,
     speed: Double = NORMAL_SPEED,
     private val now: () -> Long = SystemClock::elapsedRealtime,
 ) : CarPositionSource {
@@ -92,25 +108,25 @@ class Replay(
     override val positions: StateFlow<CarPosition?> = newest
 
     /**
-     * Plays the drive from its first position to its last, then
+     * Plays a drive from its first position to its last, then
      * returns. Cancel it to stop early.
      */
-    suspend fun run() {
+    suspend fun run(drive: List<CarPosition>) {
         val first = drive.firstOrNull() ?: return
         val began = now()
 
         for (position in drive) {
             val intoDrive = position.elapsed - first.elapsed
+            val intoReplay = (intoDrive / speed).toLong()
 
             // Each wait is measured from the start of the replay, not
             // from the position before. Waits that are a little late
             // then do not add up over a long drive.
-            val due = began + (intoDrive / speed).toLong()
-            val wait = due - now()
+            val wait = intoReplay - (now() - began)
 
             pause(wait, isFirst = position === first)
 
-            newest.value = position.copy(elapsed = began + intoDrive)
+            newest.value = position.copy(elapsed = later(began, intoDrive))
         }
     }
 }
