@@ -40,7 +40,10 @@ jobs:
         # v7.1.0
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
-          node-version: lts/*
+          # Pinned, so a new Node release cannot change the build
+          # between two runs. This is the version the checks were
+          # last run with by hand.
+          node-version: 26.15.1
           cache: npm
           cache-dependency-path: site/package-lock.json
 
