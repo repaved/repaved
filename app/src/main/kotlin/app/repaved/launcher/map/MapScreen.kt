@@ -1,6 +1,5 @@
 package app.repaved.launcher.map
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.absolutePadding
@@ -40,9 +39,8 @@ private fun MapCreditInPlace(
 }
 
 /**
- * The map from edge to edge, in day or night colors to match the
- * system, with the credit on top. It draws the car wherever the source
- * says it is.
+ * The map from edge to edge, in day or night colors, with the credit
+ * on top. It draws the car wherever the source says it is.
  */
 @Composable
 fun MapScreen(
@@ -51,7 +49,7 @@ fun MapScreen(
     modifier: Modifier = Modifier,
 ) {
     val position by source.positions.collectAsState()
-    val night = isSystemInDarkTheme()
+    val night = mapIsNight()
 
     val creditCorner =
         if (driverOnRight) {
