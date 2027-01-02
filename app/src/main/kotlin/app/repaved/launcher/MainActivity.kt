@@ -20,8 +20,16 @@ class MainActivity : ComponentActivity() {
 
         val start = testStart(intent)
 
-        // Where the car is. GPS and replay take this place later.
-        val source = FixedSpot(start.position ?: START_POSITION)
+        // Where the car is. The first source on this list that exists
+        // is used. Each kind of source has a line of its own, so two
+        // people can each add one without a clash.
+        val source =
+            listOfNotNull(
+                // A replayed drive goes under this line.
+                start.position?.let { spot -> FixedSpot(spot) },
+                // GPS goes under this line.
+                FixedSpot(START_POSITION),
+            ).first()
 
         setContent {
             Screens(
