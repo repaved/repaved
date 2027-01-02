@@ -108,10 +108,20 @@ These are known and accepted for now.
 - No way to name the road you want, such as "take I-75 to I-4."
 - No region packs until 0.7, unless 0.2 needs them.
 - English only, and map names show only in the local language.
-- The map's font lacks most Vietnamese and Greek letters, and all
-  Arabic, Hebrew, Thai, Korean, Chinese and Japanese. Names in those
-  scripts lose letters or do not show. Step 6 of 0.1 has to fill that
-  in.
+- Names in most scripts are drawn with the device's own fonts. A
+  device that lacks one loses those letters. Only an Android 10
+  emulator has been checked, not the head unit and not a newer
+  Android.
+- Names in right-to-left scripts other than Arabic and Hebrew, such as
+  Thaana and Syriac, do not draw. Neither does traditional Mongolian.
+- A Vietnamese name mixes two fonts, letter by letter.
+- Only five countries have road signs of their own. Elsewhere the
+  number sits on a plain plate, and so do Australia's routes that have
+  only a number.
+- Only English and German street words are shortened.
+- The name of the street being driven can read up on one label and
+  down on the next. The map engine decides by a fraction of a pixel
+  when a street runs straight up the screen.
 - Weather warnings cover only the United States.
 - No folders, custom icons, icon packs or dragging in the app grid.
 - Night mode does not follow the headlights.
