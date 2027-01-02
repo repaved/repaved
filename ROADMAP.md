@@ -132,15 +132,28 @@ These are known and accepted for now.
   filter cannot spot a receiver that has lost its grip under a bridge,
   as Vela's can.
 - The motion sensor is not read. Whether the car stands is worked out
-  from its GPS fixes alone.
+  from its GPS fixes alone, and a fix proves it only by reporting a
+  speed near zero. So a parked car is followed, not held, when its
+  receiver reports a speed that is not there, or no speed at all. It
+  then drifts on the map. In 100 made-up rolls of two minutes each, it
+  got up to 10 meters from its spot with a false speed under 9 km/h,
+  and up to 43 meters with no speed and fixes that scatter by 10
+  meters. A false speed past 11 km/h, twice in a row with headings
+  that agree, turns the map too. GPS alone cannot tell that from a car
+  that drives.
 - Below about 11 km/h (7 mph) the map does not turn, so it can face
   the wrong way in a parking lot until the car speeds up.
-- A car that pulls away is held for two to three seconds, until its
-  fixes agree that it drives. Then the map catches up.
+- A car that pulls away moves on the map at the second fix that
+  reports its speed, one to two seconds late. Then the map catches up.
 - One fix that comes later than any of the last five leaves the map
   standing until it arrives.
-- A car that crawls under trees, with fixes wider than 20 meters, or
-  with a receiver that reports no speed, moves on the map in steps.
+- With a receiver that reports no speed, a car that crawls below
+  about 10 km/h moves on the map in steps. Each step comes once its
+  fixes are 15 meters from the held spot, or three times their
+  accuracy if that is more.
+- With fixes that claim 30 meters, the map runs up to 37 meters wide
+  of a corner taken at 43 km/h, for about three seconds. No real car
+  takes a corner that fast, and the made-up Berlin corner drive does.
 - Recorded drives are never deleted, and nothing copies one off the
   unit yet. By the length of a line, an hour of driving is roughly
   300 KB.
