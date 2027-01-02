@@ -6,6 +6,9 @@
 spot in day and night colors. That is steps 1 and 2 of 0.1. It is a
 plain app, not a home screen yet. Nothing has run on a head unit.
 
+It also keeps a log of itself, measures the map, writes down a crash,
+and has a Diagnostics screen. That is step 5. See "The log" below.
+
 ## Commands
 
 Run these from the top of the repo. GitHub runs the same ones on every
@@ -59,14 +62,14 @@ in `app/src/test/kotlin/` under the same package names.
 | File | What it does | Who changes it in 0.1 |
 | --- | --- | --- |
 | `MainActivity.kt` | Starts the app and lists where positions can come from | Steps 3 and 4 each add one line to that list, under the comment that names their source. |
-| `Screens.kt` | Everything the app shows. The map alone for now. | Step 5, for Diagnostics and the way to open it |
+| `Screens.kt` | Everything the app shows: the map, Diagnostics on top of it, and what a key does when no control used it | Step 5, for Diagnostics and the way to open it |
 | `TestStart.kt` | Reads a test build's start settings, below | Step 4, to start a replay |
-| `RepavedApp.kt` | Runs before any screen. Empty for now. | Step 5, for the crash record |
+| `RepavedApp.kt` | Runs before any screen. Starts the log, which catches crashes first. | Step 5, for the crash record |
 | `map/MapScreen.kt` | The map with the credit on top | Step 3, for zoom and Recenter |
 | `map/MapCanvas.kt` | Puts the map's parts together | Shared. One line for each new part, such as step 5's frame timer. |
 | `map/MapCameraEffect.kt` | Keeps the camera on the car | Step 3 |
 | `map/MapCamera.kt` | Zoom, tilt, scale, and the padding that places the car | Step 3 |
-| `map/MapNight.kt` | Picks day or night colors. Follows the system for now. | Step 5, for the switch |
+| `map/MapNight.kt` | Says whether the map wears night colors. It asks `look/ColorMode.kt`. | Step 5, for the switch |
 | `map/MapEngine.kt` | Makes MapLibre's view and sets its options | Step 6, for the letters that DINish lacks |
 | `map/MapStyle.kt` | Loads the style and its icons from the app's files | Step 6 |
 | `map/MapLifecycle.kt` | Tells the map when the screen starts and stops | Nobody |
@@ -75,6 +78,19 @@ in `app/src/test/kotlin/` under the same package names.
 | `drive/CarPositionSource.kt` | What the map reads positions from. It may have none yet. | Nobody. GPS and replay each implement it. |
 | `drive/FixedSpot.kt` | A source that never moves, the start spot, and the reader for a typed spot | Nobody |
 | `look/Palette.kt`, `Sizes.kt`, `Type.kt` | Colors, named sizes and text styles | Shared. Add, do not reorder. |
+| `look/ColorMode.kt` | The Day, Night and Follow system setting, and the palette for right now | Step 5 |
+| `look/FocusRing.kt`, `Buttons.kt`, `Arrows.kt` | The focus ring, two kinds of button, and which way an arrow key points | Shared. Use them. Do not draw a second ring. |
+| `look/UnitFormat.kt` | The one formatter for every number with a unit | Shared. Add a unit here, never on a screen. |
+| `log/AppLog.kt` | The log as the rest of the app uses it | Step 5 |
+| `log/LogEvent.kt`, `LogStore.kt`, `LogBook.kt` | One event, the files, and the thread that writes them | Step 5 |
+| `log/CrashRecord.kt`, `RunMark.kt` | The crash record, and the note that tells a run that ended with no record | Step 5 |
+| `log/MapLog.kt`, `MapWatch.kt` | Hooks the log up to the map, and counts what the map does | Step 5 |
+| `log/FrameMeter.kt`, `TouchMeter.kt`, `FillMeter.kt`, `Tally.kt` | Frame times, touch to movement, time to fill an area | Step 5 |
+| `log/Memory.kt`, `Internet.kt` | Memory held, and when a connection comes and goes | Step 5 |
+| `log/Report.kt`, `SaveReport.kt` | The report's text, and where it is saved | Step 5 |
+| `log/Diagnostics.kt` and its three parts, `LogWords.kt` | Screen 14, and the words for each event | Step 5. Step 4 adds its row where `DiagnosticsTools.kt` says. |
+| `log/DiagnosticsDoor.kt`, `CrashNotice.kt` | The button on the map that opens Diagnostics, and the note after a crash | Step 5 |
+| `log/LogTestStart.kt` | A test build's start settings for the log, below | Step 5 |
 
 - New work gets new files. GPS is step 3's, in `drive/`. Recording and
   replay are step 4's, in `drive/`. Everything in `log/` is step 5's.
@@ -193,10 +209,17 @@ were written for the same toolkit. Follow them. The short version:
   "α Ααα", and Seoul, Cairo and Tokyo show little more than digits and
   icons. Berlin, London, Sydney and Moscow draw right. Step 6 of 0.1
   decides what fills in. The gap is far wider than Tokyo.
-- The map takes focus at the first press of an arrow key, and the
-  arrows then move it. Android's stock focus highlight is switched off
-  for the map view in `map/MapEngine.kt`, because it laid a pale haze
-  over the whole map. The launcher's own focus ring is step 3's work.
+- The map is a place that focus steps into and out of. It fills the
+  screen, so no arrow points from a control "to the map," and once it
+  has focus it uses every arrow itself to move. So `Screens.kt` hands
+  focus to the map when an arrow has no control to go to, and Back
+  hands it to the Diagnostics button. Keys that a control or the map
+  used never reach that code. Step 3 owns the map's keys and may
+  replace this.
+- Android's stock focus highlight is switched off for the map view in
+  `map/MapEngine.kt`, because it laid a pale haze over the whole map.
+  So nothing shows that the map has focus. The launcher's own ring for
+  the map is step 3's work.
 - Icons are added from `assets/map/icons/` by file name. They are drawn
   at twice their size, and the style's `icon-size` scales them.
 - The `sky` setting does not exist on Android yet. Draw the far edge
@@ -204,6 +227,97 @@ were written for the same toolkit. Follow them. The short version:
 - The built-in cache starts at 50 MB and can be raised.
 - Credit "© OpenStreetMap contributors, OpenMapTiles, OpenFreeMap" on
   the map.
+
+## The log
+
+The app keeps its own log, because Android 10 keeps nothing and the
+owner will not read a computer's log in his car. It is what brings the
+numbers back from a test drive.
+
+- It is text files in the app's own storage, one a day, kept two
+  weeks, in the part that can be read before the unit is unlocked:
+  `/data/user_de/0/<app ID>/files/log/`. Nothing is sent anywhere.
+- Write to it from any thread. Before the app has started it, every
+  call does nothing, so a unit test needs no fake.
+
+```kotlin
+AppLog.write(LogKind.ERROR, mapOf(Fact.WHAT to "..."))
+AppLog.error("The weather did not load", reason.toString())
+AppLog.firstGps(accuracyInMeters)
+```
+
+- **`AppLog.firstGps` is the hook for step 3.** Call it for every GPS
+  fix. Only the first of a run is written, with how long it took.
+- **Never write for every frame or every GPS fix.** Count in memory
+  and let `AppLog` write once a minute, as `log/MapWatch.kt` does. One
+  frame costs the watch about 300 nanoseconds on a desktop. A frame
+  lasts 16.7 million.
+- **The log must never stop the app.** Storage that fails is dropped
+  without a word.
+- **No place goes in an event unless the driver asked for it.** "Mark
+  a problem now" writes where the map was looking. Nothing else does.
+  A map error can still hold a tile's address, so a saved report says
+  in plain words that it can show where the car was.
+- The words in the files, `LogKind.code` and the names in `Fact`,
+  never change. Old files on a unit still use them.
+- A new kind of event needs its words in `log/LogWords.kt` and in
+  `strings.xml`. A kind that is only numbers has `shown = false` and
+  appears in the report alone.
+
+### What is measured, and how
+
+| Number | How |
+| --- | --- |
+| Frame times | The time from one finished frame to the next, while the camera moves, whoever moves it. A move must last three frames. A gap over 0.7 seconds is a map at rest. |
+| Dropped frames | How many more frames the screen could have shown in the same time, at its own rate |
+| By touch, by app | A move that a finger started is counted apart. A key counts as the app. |
+| Touch to movement | From Android's time stamp on the finger move to the end of the frame that shows it. The screen's own delay is not in it. |
+| Time to fill an area | From the first frame with something missing to the next complete one, with how many pieces came from the internet and how many from the cache |
+| Memory | What Linux says the app holds, once a minute. It includes shared memory. Android's slower, exact count is taken only for a report. |
+
+- On the emulator, one drag measured this way and by Android's own
+  compositor agreed: 39 frames against 41 in 1.8 seconds, with middle
+  gaps of 47 and 50 milliseconds. The compositor's gaps come in whole
+  turns of the screen. Its command is
+  `dumpsys SurfaceFlinger --latency` with the name of the map's layer.
+- If the map is ever held to a lower frame rate on purpose, give that
+  rate to `MapWatch`. Dropped frames are counted against 60 a second,
+  or whatever the screen says.
+
+### Diagnostics
+
+- It is screen 14. It opens from the small button on the map, pressed
+  twice, until the bar and About exist.
+- The row "Record this drive" is left out until the recorder exists.
+  Its place is marked in `log/DiagnosticsTools.kt`.
+- Save report opens Android's own "save" screen, where a USB stick
+  shows up. A unit without that screen gets the file in Download.
+- A focus ring sticks out 8 dp. Anything that scrolls cuts it off, so
+  give a list that much padding inside, as `DiagnosticsEvents.kt`
+  does.
+
+### Read a crash from the car build
+
+The `car` and `release` builds are optimized. Their crash records name
+the classes, but not the files or the lines. The build that made them
+can give those back.
+
+1. Find `commit=` in the report. Check that commit out.
+2. Run `./gradlew :app:assembleCar`. It writes the table to
+   `app/build/outputs/mapping/car/mapping.txt`.
+3. The report's trace has `r8-map-id-` and a long number. The same
+   number must be at the top of the table, after `pg_map_id`. If it is
+   not, the build is not the one that crashed.
+4. Put the trace in a file and run R8's own tool on it. The jar is in
+   Gradle's cache, under `com.android.tools/r8/`.
+
+```bash
+java -cp r8.jar com.android.tools.r8.retrace.Retrace \
+  app/build/outputs/mapping/car/mapping.txt trace.txt
+```
+
+A commit that ends in `+changes` was built with work that was in no
+commit. Its table cannot be made again. Never hand out such a build.
 
 ## Android 10 traps
 
@@ -375,6 +489,19 @@ without a new build. The release build ignores this.
 no `turn`, the spot has no heading, and the map faces north. `driver`
 puts the controls on the right. The first command stops the app, so
 that it starts fresh.
+
+Two more settings are for the log. `--es show "diagnostics"` starts on
+Diagnostics. `--es crash "now"` crashes the app on purpose after three
+seconds, so that the next start shows the note about it.
+
+```bash
+# The log of a test build on your own emulator, as it is on disk.
+"$SDK/platform-tools/adb" -s emulator-5556 root
+"$SDK/platform-tools/adb" -s emulator-5556 shell \
+  'cat /data/user_de/0/app.repaved.launcher.debug/files/log/log-*.txt'
+```
+
+A log can name a place. Never paste one from a private spot.
 
 ## Done means
 
