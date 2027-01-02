@@ -16,7 +16,17 @@
 //   "lost its grip" is out.
 // - It also hands out the car's speed and course as the model sees
 //   them.
+// - A fix that is older than the newest one is never taken. Vela
+//   starts the model over on a fix more than a second old, which put
+//   the car back where that fix was.
+// - When the unit stops being at rest, the model lets the next fixes
+//   place it, as it does when the car comes to a stop.
 // - The code is laid out in this repo's style.
+//
+// Two numbers come from another file of Vela's at the same commit,
+// core/src/main/java/app/vela/core/location/Stillness.kt: a fix wider
+// than 30 meters from a car slower than 3 meters a second tells no
+// heading.
 
 package app.repaved.launcher.drive
 
@@ -100,10 +110,6 @@ private const val SEED_SPEED_SLACK = 1.0
 private const val GLITCH_ERRORS = 3
 
 private const val GLITCHES_BELIEVED = 2
-
-// A fix whose time is more than this many seconds before the last
-// one means that the clock was set back, and the model starts over.
-private const val CLOCK_SET_BACK = -1.0
 
 // How sure the model is that a car at rest has no speed.
 private const val AT_REST_SPEED_SIGMA = 0.05
@@ -194,6 +200,7 @@ class PositionFilter {
     private var rejected = 0
     private var speedRejected = 0
     private var wasStopped = false
+    private var wasStill = false
     private var started = false
 
     /** The model's speed, in meters a second. */
@@ -308,18 +315,14 @@ class PositionFilter {
 
     /**
      * Whether the model must start over from this fix: at the first
-     * fix, after a long gap, and when the clock ran backward.
+     * fix, and after a long gap.
      */
     private fun startsOver(gap: Double): Boolean {
         if (!started) {
             return true
         }
 
-        if (gap > RESEED_SECONDS) {
-            return true
-        }
-
-        return gap < CLOCK_SET_BACK
+        return gap > RESEED_SECONDS
     }
 
     /** Starts the model over from one fix. */
@@ -729,11 +732,21 @@ class PositionFilter {
             )
         }
 
+        // A fix that is no newer than the last one says nothing about
+        // where the car is now. The clock it is timed by never runs
+        // backward, so this is always a fix that arrived late.
         if (gap <= 0.0) {
             return result(taken = false)
         }
 
         lastSeconds = seconds
+
+        // The unit was at rest and no longer is.
+        val released =
+            wasStill &&
+                !still
+
+        wasStill = still
 
         // Stopped at both ends of the gap means that the car did not
         // move in it. The fix that first reads 0 closes the second in
@@ -768,6 +781,13 @@ class PositionFilter {
         // average of the stop's fixes, instead of creeping from
         // wherever the braking left the model.
         if (justStopped) {
+            widenPlace(placeVariance)
+        }
+
+        // The car just left its rest. While it stood, the model was
+        // sure of the place and took little from each fix. Let the
+        // next fixes place it, or the model trails the car.
+        if (released) {
             widenPlace(placeVariance)
         }
 
