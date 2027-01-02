@@ -165,6 +165,48 @@ its logo. *Agent, Jan. 1.*
 for the bar and the cards stays the same in dp, and the car keeps its
 share of the height. The drawings cover only 1280x480. *Agent, Jan. 1.*
 
+**Names are drawn in the local script, every script at one size.** The
+label font has Latin and Russian letters and little else. Chinese,
+Japanese and Korean come from the device's own font, which the map
+engine can draw by itself. Twenty-two more scripts, such as Greek,
+Thai, Hindi and the rest of Vietnamese, come from the fonts that
+Android keeps on every device, so they add nothing to the app. Only
+Arabic and Hebrew ship, from Noto Sans, because the engine can put
+right-to-left letters in order only from its own letter files. All of
+it added about 0.6 MB to a build of 69 MB. A device that lacks a
+script's font loses those letters, and the app logs it. *Agent,
+Jan. 1.* To undo: ship letter files for a script, and take it off the
+device list in `app/map/make.style.mjs`.
+
+**The label font ships as letter files, not font files.** The first
+build read two font files. On that path the map engine never wraps a
+long name, so place names ran wide where the drawing has two lines,
+and it took every letter, so the device's fonts were never asked.
+Letter files are the engine's older path and do not have those
+limits. This replaces the choice made in step 2 of 0.1. *Agent,
+Jan. 1.*
+
+**A road's country comes from where it is.** The map's tiles do not
+name the country, and the look of a number is not enough: France
+writes "A 13" the way Germany writes "A 100". The style holds rough
+shapes of five countries and asks whether a road lies inside one.
+They are good to about 2 kilometers (1 mile) where a neighbor writes
+numbers the same way, like the sign that changes 2 kilometers past a
+border, and to about 5 kilometers (3 miles) elsewhere. *Agent,
+Jan. 1.*
+
+**Five countries have road signs of their own:** the United States,
+Germany, the United Kingdom, Australia and Japan. Any other road
+number sits on a plain white plate, as written. The signs are simple
+takes on the real ones, with no words in the picture. *Agent, Jan. 1.*
+
+**English street words are shortened only in the United States, the
+United Kingdom and Australia. German ones are shortened anywhere.**
+French and Spanish names end in some of the same words as English
+ones, so English needs the place. No other language ends a name in
+"straße". Every other language is left as written until it has a list
+of its own. *Agent, Jan. 1.*
+
 ## Search and places
 
 These rules were tested on 34 searches in one city and on trips across
