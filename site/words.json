@@ -1,0 +1,50 @@
+{
+  "skip": "Skip to the page",
+  "mainMenu": "Main",
+  "guide": "Guide",
+  "docs": "Docs",
+  "github": "GitHub",
+  "docsName": "{name} docs",
+  "signs": "Signs",
+  "docsMenu": "Docs",
+  "onThisPage": "On this page",
+  "wrongOnPage": "Something wrong on this page?",
+  "fixOnGitHub": "Fix it on GitHub",
+  "table": "Table: {columns}",
+  "tableUnder": "Table under {heading}: {columns}",
+  "tour": {
+    "tabs": "Screens",
+    "play": "Play the tour",
+    "pause": "Pause the tour"
+  },
+  "copy": {
+    "ready": "Copy",
+    "done": "Copied",
+    "failed": "Select and copy"
+  },
+  "screen": "A drawing of Repaved with directions running. Next turn: {turn} in {distance}. Music and weather on the right.",
+  "crops": {
+    "music": "The music card with large album art.",
+    "search": "Gas stations listed from nearest to farthest.",
+    "focus": "A white ring around the pause button shows what is selected."
+  },
+  "homeApp": {
+    "label": "Android asks: Use Repaved as Home. The choices are Just once and Always. Always is ringed.",
+    "title": "Use Repaved as Home",
+    "app": "Repaved",
+    "once": "Just once",
+    "always": "Always"
+  },
+  "leftBar": "Three places on the left bar. A music app and a browser are pinned. The third place is empty.",
+  "swatches": {
+    "label": "Colors in each country",
+    "token": "Token"
+  },
+  "loader": "The loading icon",
+  "keys": {
+    "left": "Left arrow",
+    "right": "Right arrow",
+    "up": "Up arrow",
+    "down": "Down arrow"
+  }
+}
