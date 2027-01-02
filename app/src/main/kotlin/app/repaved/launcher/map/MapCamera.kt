@@ -2,6 +2,9 @@ package app.repaved.launcher.map
 
 import app.repaved.launcher.drive.START_POSITION
 import app.repaved.launcher.look.Sizes
+import kotlin.math.cos
+import kotlin.math.pow
+import kotlin.math.sin
 
 /** How close the map is. It comes from the map lab. */
 const val MAP_ZOOM = 17.1
@@ -25,6 +28,26 @@ const val MAP_SCALE = 0.67f
 // The car keeps the same share of the height on a taller screen, so
 // the road ahead gets the extra room.
 private const val TOP_PADDING_SHARE = 220.0 / 480.0
+
+// The camera floats behind the spot that it looks at, by more than
+// the height of the screen. A place behind the camera has no point
+// on the screen that means anything, and MapLibre may still hand one
+// out. The bottom edge of the screen is only about a third of a
+// height behind that spot. So a place that lies farther behind it
+// than this share of the height is not drawn. It would not be on
+// the screen anyway.
+private const val BEHIND_SHARE = 0.75
+
+// How many meters one of the map's own pixels covers at zoom 0, at
+// the equator. MapLibre's tiles are 512 pixels wide.
+private const val METERS_PER_PIXEL_AT_ZOOM_0 = 78_271.517
+
+// Each zoom level doubles the size of everything.
+private const val ZOOM_BASE = 2.0
+
+private const val METERS_PER_DEGREE_NORTH = 110_540.0
+
+private const val METERS_PER_DEGREE_EAST_AT_EQUATOR = 111_320.0
 
 // Recenter glides back to the car when the car is closer than this,
 // in meters. From farther away the map goes straight there, so it
@@ -140,4 +163,48 @@ fun closeEnoughToGlide(
         )
 
     return meters <= RETURN_GLIDE_METERS
+}
+
+/**
+ * How many meters one pixel of the screen covers, at the spot the
+ * camera looks at. `scale` is how many screen pixels one of the
+ * map's own pixels takes.
+ */
+fun metersPerScreenPixel(
+    view: CameraView,
+    scale: Float,
+): Double {
+    val atEquator = METERS_PER_PIXEL_AT_ZOOM_0 / ZOOM_BASE.pow(view.zoom)
+
+    return atEquator * cos(Math.toRadians(view.latitude)) / scale
+}
+
+/**
+ * Whether a place lies too far behind the spot that the camera looks
+ * at to be drawn. After a drag, the car can be anywhere, and this
+ * is asked before MapLibre is asked for its point on the screen. It
+ * is plain math, so it costs nothing on a frame.
+ */
+fun liesBehindCamera(
+    view: CameraView,
+    latitude: Double,
+    longitude: Double,
+    heightPixels: Float,
+    scale: Float,
+): Boolean {
+    val east =
+        (longitude - view.longitude) *
+            METERS_PER_DEGREE_EAST_AT_EQUATOR *
+            cos(Math.toRadians(view.latitude))
+
+    val north = (latitude - view.latitude) * METERS_PER_DEGREE_NORTH
+
+    // How far the place lies in the direction the camera faces.
+    val facing = Math.toRadians(view.bearing)
+    val ahead = east * sin(facing) + north * cos(facing)
+
+    val limit =
+        heightPixels * BEHIND_SHARE * metersPerScreenPixel(view, scale)
+
+    return ahead < -limit
 }
