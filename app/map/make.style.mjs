@@ -20,8 +20,12 @@ const CREDIT = "© OpenStreetMap contributors, OpenMapTiles, OpenFreeMap";
 
 const SOURCE = "openmaptiles";
 
-// The label font, and its two weights. These are the names of the
-// folders of letter files, and of the lists in "font-faces".
+// The letter files, which app/map/make.glyphs.sh makes. The engine
+// puts a name from "text-font" and a range of 256 letters in here.
+const GLYPHS = "asset://map/glyphs/{fontstack}/{range}.pbf";
+
+// The label font, and its two weights. Each pair is the name of a
+// folder of letter files.
 const FONT = "dinish";
 
 const NAME_WEIGHT = "500";
@@ -613,11 +617,7 @@ function makeStyle(time) {
       ...shieldLayers(),
     ],
     name: `Repaved ${time}`,
-    glyphs: "asset://fonts/{fontstack}/{range}.pbf",
-    "font-faces": {
-      [`${FONT}-${NAME_WEIGHT}`]: "asset://map/fonts/DINish-Medium.ttf",
-      [`${FONT}-${NUMBER_WEIGHT}`]: "asset://map/fonts/DINish-Bold.ttf",
-    },
+    glyphs: GLYPHS,
   };
 }
 

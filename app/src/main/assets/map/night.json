@@ -3398,9 +3398,5 @@
     }
   ],
   "name": "Repaved night",
-  "glyphs": "asset://fonts/{fontstack}/{range}.pbf",
-  "font-faces": {
-    "dinish-500": "asset://map/fonts/DINish-Medium.ttf",
-    "dinish-700": "asset://map/fonts/DINish-Bold.ttf"
-  }
+  "glyphs": "asset://map/glyphs/{fontstack}/{range}.pbf"
 }
