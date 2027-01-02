@@ -4,4 +4,107 @@
 
     <!-- The credit that the map's data sources ask for. -->
     <string name="map_credit">© OpenStreetMap contributors, OpenMapTiles, OpenFreeMap</string>
+    <!--
+        The words around a number. %1$s is the number. Every number
+        with a unit on a screen is put together from these, by the one
+        formatter in look/UnitFormat.kt.
+    -->
+    <string name="unit_milliseconds">%1$s ms</string>
+    <string name="unit_seconds">%1$s s</string>
+    <string name="unit_minutes">%1$s min</string>
+    <string name="unit_hours">%1$s h</string>
+    <string name="unit_megabytes">%1$s MB</string>
+    <string name="unit_percent">%1$s%%</string>
+    <string name="unit_feet">%1$s ft</string>
+    <string name="unit_miles">%1$s mi</string>
+    <string name="unit_meters">%1$s m</string>
+    <string name="unit_kilometers">%1$s km</string>
+    <!-- Diagnostics, and the button on the map that opens it. -->
+    <string name="diagnostics_open">Diagnostics</string>
+    <string name="diagnostics_open_hint">Press again to open
+        Diagnostics</string>
+    <string name="diagnostics_title">What happened</string>
+    <string name="diagnostics_stays">Stays on this device</string>
+    <string name="diagnostics_back">Back</string>
+    <string name="diagnostics_colors">Colors</string>
+    <string name="colors_day">Day</string>
+    <string name="colors_night">Night</string>
+    <string name="colors_follow_system">Follow system</string>
+    <string name="diagnostics_numbers">The numbers of this run</string>
+    <string name="diagnostics_dropped_frames">Dropped frames</string>
+    <string name="diagnostics_touch">Touch to movement</string>
+    <string name="diagnostics_memory">Memory, with shared parts</string>
+    <string name="diagnostics_last_crash">Last crash</string>
+    <string name="diagnostics_no_crash">None</string>
+    <string name="diagnostics_mark">Mark a problem now</string>
+    <string name="diagnostics_save">Save report</string>
+
+    <!-- What Diagnostics says before it saves a report. -->
+    <string name="report_holds_title">What a report holds</string>
+    <string name="report_holds_body">A report is a text file. It holds the
+        whole log, about two weeks of it, with all its numbers and every
+        crash. It names this device: its make, model, Android version and
+        language. It holds the place the map showed each time you marked a
+        problem, and a map error can name a place too. So it can show where
+        the car was. Nothing is sent. You pick where the file goes.</string>
+    <string name="report_save">Save</string>
+    <string name="report_cancel">Cancel</string>
+
+    <!-- The note on the map after a crash. %1$s is a time or a day. -->
+    <string name="crash_notice_title">Repaved stopped by itself</string>
+    <string name="crash_notice_when">Last crash: %1$s. The log has the
+        reason.</string>
+    <string name="crash_notice_see">See what happened</string>
+    <string name="crash_notice_close">Close</string>
+
+    <!--
+        The lines under "What happened". Each has a title and may have
+        a second line. %1$s is a number with its unit, such as 2.1 s.
+    -->
+    <string name="log_start">Repaved started</string>
+    <string name="log_start_detail">Version %1$s</string>
+    <string name="log_first_picture">Map drew its first picture</string>
+    <string name="log_after_start">%1$s after start</string>
+    <string name="log_first_gps">First GPS fix after %1$s</string>
+    <string name="log_accuracy">Accuracy %1$s</string>
+    <string name="log_wifi_up">Wi-Fi connected</string>
+    <string name="log_mobile_up">Mobile data connected</string>
+    <string name="log_cable_up">Network cable connected</string>
+    <string name="log_other_up">Internet connected</string>
+    <string name="log_after_drop">%1$s after it dropped</string>
+    <string name="log_internet_works">Internet is working</string>
+    <string name="log_internet_down">Internet connection lost</string>
+    <string name="log_first_full_map">Map was complete %1$s after start</string>
+    <string name="log_slow_fill">Map area took %1$s to fill</string>
+    <plurals name="log_pieces_internet">
+        <item quantity="one">%1$d piece of map, downloaded</item>
+        <item quantity="other">%1$d pieces of map, all downloaded</item>
+    </plurals>
+    <plurals name="log_pieces_saved">
+        <item quantity="one">%1$d piece of map, already on this device</item>
+        <item quantity="other">%1$d pieces of map, all already on this
+            device</item>
+    </plurals>
+    <string name="log_pieces_both">%1$d pieces of map downloaded, %2$d already
+        on this device</string>
+    <string name="log_pieces_none">Nothing new had to load</string>
+    <plurals name="log_pieces_failed">
+        <item quantity="one">%1$d piece of map did not load</item>
+        <item quantity="other">%1$d pieces of map did not load</item>
+    </plurals>
+    <string name="log_map_error">Map error</string>
+    <string name="log_render_failed">The map could not draw a frame</string>
+    <string name="log_error">Something failed</string>
+    <string name="log_mark">Problem marked</string>
+    <string name="log_mark_detail">This moment is flagged in the log</string>
+    <string name="log_crash">Repaved stopped by itself</string>
+    <string name="log_crash_detail">%1$s in %2$s, line %3$s</string>
+    <string name="log_ended">The last run ended without a record</string>
+    <string name="log_ended_detail">A power cut looks like this. So does a
+        crash inside the map engine.</string>
+    <string name="log_memory_low">Android ran short of memory</string>
+    <string name="log_memory_low_detail">Repaved held %1$s</string>
+    <string name="log_report_saved">Report saved</string>
+    <string name="log_report_in_downloads">In the Download folder: %1$s</string>
+    <string name="log_report_failed">The report was not saved</string>
 </resources>

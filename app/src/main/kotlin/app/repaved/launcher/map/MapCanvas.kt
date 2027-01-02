@@ -12,6 +12,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import app.repaved.launcher.drive.CarPosition
+import app.repaved.launcher.log.MapLog
 import org.maplibre.android.maps.MapLibreMap
 
 /**
@@ -49,4 +50,5 @@ fun MapCanvas(
 
     MapStyleEffect(map, night)
     MapCameraEffect(map, position, height, driverOnRight)
+    MapLog(mapView, map)
 }

@@ -352,6 +352,96 @@ Jan. 2.*
 44 KB in all, so a replay needs no file copied to the unit. The release
 build carries none. *Agent, Jan. 1.*
 
+**The log is plain text on the unit, one file for each run of the
+app.** It sits in the app's own storage, in the part that can be read
+before the unit is unlocked, so an early start can write to it. It
+needs no permission and is never sent. *Agent, Jan. 1.* It was one
+file a day until Jan. 2.
+
+**The log never deletes anything because of its date.** A head unit
+often starts with a wrong clock, years behind or ahead, until GPS
+sets it. The first version judged age by the date and could delete
+the first start of a test drive. Now runs are numbered in the order
+they happen, which no clock can change. The log keeps every run of
+the last 16 different days that its runs name, and never more than
+400 runs. For a car driven daily that is two weeks and two days to
+spare. A car driven once a week keeps 16 weeks. *Agent, Jan. 2.*
+
+**Diagnostics opens from one small button on the map, pressed twice.**
+The bar and the About screen that lead to it in the drawing arrive
+later. Two presses work the same by touch and with Enter, and a stray
+tap only shows "Press again to open Diagnostics." It is not a long
+hold, because nobody knows whether the car's knob can send one.
+*Agent, Jan. 1.* To undo: remove the button when About exists.
+
+**The map is a place that focus steps into and out of.** The map
+fills the screen, so no arrow points "to the map," and once it has
+focus it uses every arrow to move. An arrow with no control to go to
+hands focus to the map. Back hands it to the Diagnostics button.
+*Agent, Jan. 1.* Step 3 of 0.1 owns the map's keys and may replace
+this.
+
+**Save report opens Android's own "save" screen.** The driver picks a
+USB stick or a folder there, so the file leaves the unit without a
+computer, and the app needs no permission. A unit with no such screen
+gets the file in its Download folder. The drawing says "Save report to
+USB or Wi-Fi." The button says "Save report," because nothing sends
+over Wi-Fi yet. *Agent, Jan. 1.*
+
+**A report can show where the car was, and the screen says so before
+it is saved.** "Mark a problem now" writes down where the map was
+looking, because "it looked wrong here" is no use without the place.
+A map error can hold a tile's address too. *Agent, Jan. 1.*
+
+**A crash record is kept as long as the log holds the run that found
+it, and its note stays until someone closes it.** Neither looks at
+the clock, which can be wrong when the app crashes and when it starts
+again. *Agent, Jan. 2.*
+
+**The crash record covers our own code. The map engine's crashes only
+leave a gap.** Catching a crash in native code needs a build tool the
+project does not use. So the app also notes whether it was on screen,
+and says at the next start when a run "ended without a record." A
+power cut looks the same, and a car cuts the power every night, so
+that is a line in the log and not a notice. *Agent, Jan. 1.*
+
+**A crash in an optimized build is read with that build's own
+table. Every build knows its commit.** The optimizer merges classes,
+so a raw trace can name a class that had nothing to do with the
+crash. Only the table that the build wrote, `mapping.txt`, gives the
+real names, files and lines, and it is kept with every car build that
+is handed over. The builds also leave names unshortened, which keeps
+the kind of error readable and costs about 0.3 MB. It does not make a
+raw trace true. Keeping our own code whole would name our own
+methods rightly, for 0.13 MB more, but it stops the optimizer from
+working on that code, and nobody could measure what that costs in
+speed. So it is not done. *Agent, Jan. 2.* It said "optimized builds
+keep real names" until a checker found a trace that named the wrong
+classes. To undo the unshortened names: delete
+`app/proguard-rules.pro`.
+
+**Dropped frames are counted only while the map moves, against the
+screen's own rate.** A still map draws nothing. A move must last three
+frames to count. A map that waits for its next step, as between the
+20 steps a second of a held arrow key, is not dropping frames. A map
+that glides by itself, as when it follows the car, has nothing to
+wait for, so every gap in a glide counts in full. Touch
+to movement runs from Android's time stamp on the finger to the end
+of the first frame that began after it. Memory is the count
+Linux keeps, which includes shared memory and reads higher than
+Android's, because Android's own count is slow enough to cause the
+stutter it would then measure. *Agent, Jan. 1.*
+
+**Units follow the unit's region setting until the app knows the
+country.** Android knows which regions sign roads in miles, so the app
+keeps no list. From 0.3 the country comes from GPS and `signs/`. The
+12-hour clock shows no AM or PM, as in the drawings. *Agent, Jan. 1.*
+
+**The focus ring is white on night colors and near-black on day
+colors.** The drawing shows it only at night, and white cannot be seen
+on a light panel. The red of an error title is darker by day for the
+same reason. *Agent, Jan. 1.*
+
 ## Publishing
 
 **Our own F-Droid repo first,** at `fdroid.repaved.app`, on free GitHub

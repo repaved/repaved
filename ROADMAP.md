@@ -124,6 +124,12 @@ These are known and accepted for now.
 - Recorded drives are never deleted, and nothing copies one off the
   unit yet. By the length of a line, an hour of driving is roughly
   300 KB.
+- The crash record cannot see a crash inside the map engine. The log
+  only says that a run ended without a record.
+- A saved report goes to a USB stick or a folder. Nothing sends it
+  over Wi-Fi, as the drawing of Diagnostics says.
+- Diagnostics opens from a button on the map until the bar and About
+  exist.
 
 ## Ideas, not scheduled
 

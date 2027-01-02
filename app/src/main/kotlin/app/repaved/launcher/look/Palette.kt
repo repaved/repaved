@@ -17,6 +17,10 @@ data class Palette(
     val selected: Color,
     val selectedInk: Color,
     val line: Color,
+    // The title of something that went wrong.
+    val alert: Color,
+    // The ring around the control that has focus.
+    val focusRing: Color,
 )
 
 val DayPalette =
@@ -30,6 +34,8 @@ val DayPalette =
         selected = Color(0xFFD5E3FF),
         selectedInk = Color(0xFF12397A),
         line = Color(0xFFD5DBE2),
+        alert = Color(0xFFA3271B),
+        focusRing = Color(0xFF1C232B),
     )
 
 val NightPalette =
@@ -43,4 +49,6 @@ val NightPalette =
         selected = Color(0xFFC9DCFF),
         selectedInk = Color(0xFF12305F),
         line = Color(0xFF2F3842),
+        alert = Color(0xFFFFB4A8),
+        focusRing = Color(0xFFFFFFFF),
     )
