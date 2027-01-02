@@ -322,25 +322,63 @@ const ROADS = [
 // How much wider a road's edge is than the road, at the same zooms.
 const CASING = [0.8, 2, 9];
 
-// English street words and their short forms. A word is shortened
-// only at the very end of a name.
-const SHORT_WORDS = [
+// Rough shapes of the countries that the style treats in their own
+// way, from app/map/regions.json. Land borders are good to about
+// 2 kilometers (1 mile) where a neighbor writes road numbers the
+// same way, and to about 5 kilometers (3 miles) elsewhere. Coasts are
+// a few points out at sea.
+const REGIONS = JSON.parse(
+  readFileSync(new URL("regions.json", import.meta.url), "utf8"),
+);
+
+// Street words and their short forms, by language. A word is only
+// shortened as the last word of a name, or the last before a compass
+// point. A language with no list here is left as it is written.
+//
+// English is shortened only where it is the language of the streets,
+// because French and Spanish names end in some of the same words.
+const ENGLISH_REGIONS = ["us", "gb", "au"];
+
+const ENGLISH_WORDS = [
   ["Avenue", "Ave"],
-  ["Street", "St"],
   ["Boulevard", "Blvd"],
-  ["Highway", "Hwy"],
-  ["Road", "Rd"],
-  ["Drive", "Dr"],
-  ["Lane", "Ln"],
-  ["Court", "Ct"],
-  ["Place", "Pl"],
-  ["Parkway", "Pkwy"],
   ["Circle", "Cir"],
-  ["Trail North", "Trl N"],
+  ["Court", "Ct"],
+  ["Crescent", "Cres"],
+  ["Drive", "Dr"],
+  ["Expressway", "Expy"],
+  ["Freeway", "Fwy"],
+  ["Highway", "Hwy"],
+  ["Lane", "Ln"],
+  ["Parkway", "Pkwy"],
+  ["Place", "Pl"],
+  ["Road", "Rd"],
+  ["Square", "Sq"],
+  ["Street", "St"],
   ["Trail", "Trl"],
-  ["Road North", "Rd N"],
-  ["Avenue North", "Ave N"],
-  ["Street North", "St N"],
+];
+
+// A compass point after a street word, as in "1st Avenue South". The
+// longer ones come first, so that "Northeast" is not read as "east".
+const ENGLISH_POINTS = [
+  ["Northeast", "NE"],
+  ["Northwest", "NW"],
+  ["Southeast", "SE"],
+  ["Southwest", "SW"],
+  ["North", "N"],
+  ["South", "S"],
+  ["East", "E"],
+  ["West", "W"],
+];
+
+// German is shortened anywhere, because no other language ends a
+// name in these words. They may be a word of their own or the end of
+// a longer one, as in "Friedrichstraße".
+const GERMAN_ENDINGS = [
+  ["straße", "str."],
+  ["Straße", "Str."],
+  ["strasse", "str."],
+  ["Strasse", "Str."],
 ];
 
 const EMPTY = { type: "FeatureCollection", features: [] };
@@ -496,20 +534,111 @@ function widthByZoom([far, middle, near]) {
   return [...curve, ...flat, 12, far, 15, middle, 18.5, near];
 }
 
-// A name with its last word shortened, when that word is on the list.
-function shortName() {
+function isIn(...regions) {
+  const shapes = [];
+
+  for (const region of regions) {
+    const shape = REGIONS[region];
+    const isOne = shape.type === "Polygon";
+
+    shapes.push(...(isOne ? [shape.coordinates] : shape.coordinates));
+  }
+
+  return ["within", { type: "MultiPolygon", coordinates: shapes }];
+}
+
+// The length of a piece of text, as the map engine counts it. Some
+// versions of the engine count bytes and some count letters, and "ß"
+// is one letter but two bytes. Asking the engine keeps the sums right
+// on both.
+function lengthOf(text) {
+  return ["length", text];
+}
+
+function endsWith(text, ending) {
+  const start = ["max", 0, ["-", ["length", text], lengthOf(ending)]];
+
+  return ["==", ["slice", text, start], ending];
+}
+
+function without(text, ending) {
+  return ["slice", text, 0, ["-", ["length", text], lengthOf(ending)]];
+}
+
+// A name in English with its street word shortened, or nothing when
+// the name does not end in one. "1st Avenue South" is "1st Ave S".
+function englishShort() {
+  const name = ["var", "n"];
+  const street = ["var", "street"];
+  const point = ["var", "point"];
+  const streets = [];
+  const points = [];
+  const words = [];
+
+  // First set a compass point aside, then look at what is left.
+  for (const [long, short] of ENGLISH_POINTS) {
+    streets.push(endsWith(name, ` ${long}`), without(name, ` ${long}`));
+    points.push(endsWith(name, ` ${long}`), ` ${short}`);
+  }
+
+  for (const [long, short] of ENGLISH_WORDS) {
+    words.push(endsWith(street, ` ${long}`));
+    words.push(["concat", without(street, long), short, point]);
+  }
+
+  return [
+    "let",
+    "street",
+    ["case", ...streets, name],
+    "point",
+    ["case", ...points, ""],
+    ["case", ...words, ""],
+  ];
+}
+
+// A name in German with its last word shortened, or nothing.
+function germanShort() {
   const name = ["var", "n"];
   const cases = [];
 
-  for (const [long, short] of SHORT_WORDS) {
-    const start = ["max", 0, ["-", ["length", name], long.length + 1]];
-    const keep = ["-", ["length", name], long.length];
-
-    cases.push(["==", ["slice", name, start], ` ${long}`]);
-    cases.push(["concat", ["slice", name, 0, keep], short]);
+  for (const [long, short] of GERMAN_ENDINGS) {
+    cases.push(endsWith(name, long));
+    cases.push(["concat", without(name, long), short]);
   }
 
-  return ["let", "n", ["to-string", ["get", "name"]], ["case", ...cases, name]];
+  return ["case", ...cases, ""];
+}
+
+// A road's name, shortened by the rules of its language. The place
+// is only looked up when the words say it is worth it, because that
+// is the slow part.
+function shortName() {
+  const name = ["var", "n"];
+  const english = ["var", "english"];
+  const german = ["var", "german"];
+  const isEnglish = ["!=", english, ""];
+  const isGerman = ["!=", german, ""];
+
+  return [
+    "let",
+    "n",
+    ["to-string", ["get", "name"]],
+    [
+      "let",
+      "english",
+      englishShort(),
+      "german",
+      germanShort(),
+      [
+        "case",
+        ["all", isEnglish, isIn(...ENGLISH_REGIONS)],
+        english,
+        isGerman,
+        german,
+        name,
+      ],
+    ],
+  ];
 }
 
 // ---- Layers -------------------------------------------------------------
@@ -931,6 +1060,24 @@ function makeStyle(time) {
 
 // ---- Writing --------------------------------------------------------------
 
+// The style as text. A list of plain numbers stays on one line, and
+// so does a border, which is a list of such lists. Otherwise each of
+// a border's hundreds of points would take four lines.
+function asText(style) {
+  const number = "-?[\\d.e+-]+";
+  const pair = `\\[${number}(?:, ${number})*\\]`;
+  const numbers = new RegExp(`\\[\\s*${number}(?:,\\s*${number})*\\s*\\]`, "g");
+  const pairs = new RegExp(`\\[\\s*${pair}(?:,\\s*${pair})*\\s*\\]`, "g");
+  const trimEdge = (edge) => edge.trim();
+  const onOneLine = (list) =>
+    list.replace(/\s+/g, " ").replace(/\[ | \]/g, trimEdge);
+
+  const spread = JSON.stringify(style, null, 2);
+  const tidy = spread.replace(numbers, onOneLine).replace(pairs, onOneLine);
+
+  return `${tidy}\n`;
+}
+
 function isStale(file, text) {
   try {
     return readFileSync(file, "utf8") !== text;
@@ -945,7 +1092,7 @@ function main() {
 
   for (const time of Object.keys(PALETTES)) {
     const file = new URL(`${time}.json`, OUT);
-    const text = `${JSON.stringify(makeStyle(time), null, 2)}\n`;
+    const text = asText(makeStyle(time));
 
     if (!isStale(file, text)) {
       continue;

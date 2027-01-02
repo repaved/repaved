@@ -89,10 +89,7 @@
           3,
           1.6
         ],
-        "line-dasharray": [
-          3,
-          2
-        ]
+        "line-dasharray": [3, 2]
       }
     },
     {
@@ -1247,10 +1244,7 @@
         "text-size": 23,
         "text-max-width": 8,
         "text-anchor": "top",
-        "text-offset": [
-          0,
-          0.95
-        ],
+        "text-offset": [0, 0.95],
         "text-padding": 14,
         "icon-padding": 14,
         "symbol-sort-key": [
@@ -1315,10 +1309,7 @@
         "text-size": 23,
         "text-max-width": 8,
         "text-anchor": "top",
-        "text-offset": [
-          0,
-          0.95
-        ],
+        "text-offset": [0, 0.95],
         "text-padding": 14,
         "icon-padding": 14,
         "symbol-sort-key": [
@@ -1379,10 +1370,7 @@
         "text-size": 23,
         "text-max-width": 8,
         "text-anchor": "top",
-        "text-offset": [
-          0,
-          0.95
-        ],
+        "text-offset": [0, 0.95],
         "text-padding": 14,
         "icon-padding": 14,
         "symbol-sort-key": [
@@ -1444,10 +1432,7 @@
         "text-size": 23,
         "text-max-width": 8,
         "text-anchor": "top",
-        "text-offset": [
-          0,
-          0.95
-        ],
+        "text-offset": [0, 0.95],
         "text-padding": 14,
         "icon-padding": 14,
         "symbol-sort-key": [
@@ -1508,10 +1493,7 @@
         "text-size": 23,
         "text-max-width": 8,
         "text-anchor": "top",
-        "text-offset": [
-          0,
-          0.95
-        ],
+        "text-offset": [0, 0.95],
         "text-padding": 14,
         "icon-padding": 14,
         "symbol-sort-key": [
@@ -1572,10 +1554,7 @@
         "text-size": 23,
         "text-max-width": 8,
         "text-anchor": "top",
-        "text-offset": [
-          0,
-          0.95
-        ],
+        "text-offset": [0, 0.95],
         "text-padding": 14,
         "icon-padding": 14,
         "symbol-sort-key": [
@@ -1623,17 +1602,48 @@
             ]
           ],
           [
-            "case",
+            "let",
+            "english",
             [
-              "==",
+              "let",
+              "street",
               [
-                "slice",
+                "case",
                 [
-                  "var",
-                  "n"
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "n"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "n"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Northeast"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Northeast"
                 ],
                 [
-                  "max",
+                  "slice",
+                  [
+                    "var",
+                    "n"
+                  ],
                   0,
                   [
                     "-",
@@ -1644,45 +1654,47 @@
                         "n"
                       ]
                     ],
-                    7
+                    [
+                      "length",
+                      " Northeast"
+                    ]
                   ]
-                ]
-              ],
-              " Avenue"
-            ],
-            [
-              "concat",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
                 ],
-                0,
                 [
-                  "-",
+                  "==",
                   [
-                    "length",
+                    "slice",
                     [
                       "var",
                       "n"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "n"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Northwest"
+                        ]
+                      ]
                     ]
                   ],
-                  6
-                ]
-              ],
-              "Ave"
-            ],
-            [
-              "==",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
+                  " Northwest"
                 ],
                 [
-                  "max",
+                  "slice",
+                  [
+                    "var",
+                    "n"
+                  ],
                   0,
                   [
                     "-",
@@ -1693,45 +1705,47 @@
                         "n"
                       ]
                     ],
-                    7
+                    [
+                      "length",
+                      " Northwest"
+                    ]
                   ]
-                ]
-              ],
-              " Street"
-            ],
-            [
-              "concat",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
                 ],
-                0,
                 [
-                  "-",
+                  "==",
                   [
-                    "length",
+                    "slice",
                     [
                       "var",
                       "n"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "n"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Southeast"
+                        ]
+                      ]
                     ]
                   ],
-                  6
-                ]
-              ],
-              "St"
-            ],
-            [
-              "==",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
+                  " Southeast"
                 ],
                 [
-                  "max",
+                  "slice",
+                  [
+                    "var",
+                    "n"
+                  ],
                   0,
                   [
                     "-",
@@ -1742,45 +1756,47 @@
                         "n"
                       ]
                     ],
-                    10
+                    [
+                      "length",
+                      " Southeast"
+                    ]
                   ]
-                ]
-              ],
-              " Boulevard"
-            ],
-            [
-              "concat",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
                 ],
-                0,
                 [
-                  "-",
+                  "==",
                   [
-                    "length",
+                    "slice",
                     [
                       "var",
                       "n"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "n"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Southwest"
+                        ]
+                      ]
                     ]
                   ],
-                  9
-                ]
-              ],
-              "Blvd"
-            ],
-            [
-              "==",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
+                  " Southwest"
                 ],
                 [
-                  "max",
+                  "slice",
+                  [
+                    "var",
+                    "n"
+                  ],
                   0,
                   [
                     "-",
@@ -1791,45 +1807,47 @@
                         "n"
                       ]
                     ],
-                    8
+                    [
+                      "length",
+                      " Southwest"
+                    ]
                   ]
-                ]
-              ],
-              " Highway"
-            ],
-            [
-              "concat",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
                 ],
-                0,
                 [
-                  "-",
+                  "==",
                   [
-                    "length",
+                    "slice",
                     [
                       "var",
                       "n"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "n"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " North"
+                        ]
+                      ]
                     ]
                   ],
-                  7
-                ]
-              ],
-              "Hwy"
-            ],
-            [
-              "==",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
+                  " North"
                 ],
                 [
-                  "max",
+                  "slice",
+                  [
+                    "var",
+                    "n"
+                  ],
                   0,
                   [
                     "-",
@@ -1840,45 +1858,47 @@
                         "n"
                       ]
                     ],
-                    5
+                    [
+                      "length",
+                      " North"
+                    ]
                   ]
-                ]
-              ],
-              " Road"
-            ],
-            [
-              "concat",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
                 ],
-                0,
                 [
-                  "-",
+                  "==",
                   [
-                    "length",
+                    "slice",
                     [
                       "var",
                       "n"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "n"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " South"
+                        ]
+                      ]
                     ]
                   ],
-                  4
-                ]
-              ],
-              "Rd"
-            ],
-            [
-              "==",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
+                  " South"
                 ],
                 [
-                  "max",
+                  "slice",
+                  [
+                    "var",
+                    "n"
+                  ],
                   0,
                   [
                     "-",
@@ -1889,45 +1909,47 @@
                         "n"
                       ]
                     ],
-                    6
+                    [
+                      "length",
+                      " South"
+                    ]
                   ]
-                ]
-              ],
-              " Drive"
-            ],
-            [
-              "concat",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
                 ],
-                0,
                 [
-                  "-",
+                  "==",
                   [
-                    "length",
+                    "slice",
                     [
                       "var",
                       "n"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "n"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " East"
+                        ]
+                      ]
                     ]
                   ],
-                  5
-                ]
-              ],
-              "Dr"
-            ],
-            [
-              "==",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
+                  " East"
                 ],
                 [
-                  "max",
+                  "slice",
+                  [
+                    "var",
+                    "n"
+                  ],
                   0,
                   [
                     "-",
@@ -1938,45 +1960,47 @@
                         "n"
                       ]
                     ],
-                    5
+                    [
+                      "length",
+                      " East"
+                    ]
                   ]
-                ]
-              ],
-              " Lane"
-            ],
-            [
-              "concat",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
                 ],
-                0,
                 [
-                  "-",
+                  "==",
                   [
-                    "length",
+                    "slice",
                     [
                       "var",
                       "n"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "n"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " West"
+                        ]
+                      ]
                     ]
                   ],
-                  4
-                ]
-              ],
-              "Ln"
-            ],
-            [
-              "==",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
+                  " West"
                 ],
                 [
-                  "max",
+                  "slice",
+                  [
+                    "var",
+                    "n"
+                  ],
                   0,
                   [
                     "-",
@@ -1987,45 +2011,1251 @@
                         "n"
                       ]
                     ],
-                    6
+                    [
+                      "length",
+                      " West"
+                    ]
                   ]
-                ]
-              ],
-              " Court"
-            ],
-            [
-              "concat",
-              [
-                "slice",
+                ],
                 [
                   "var",
                   "n"
-                ],
-                0,
+                ]
+              ],
+              "point",
+              [
+                "case",
                 [
-                  "-",
+                  "==",
                   [
-                    "length",
+                    "slice",
                     [
                       "var",
                       "n"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "n"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Northeast"
+                        ]
+                      ]
                     ]
                   ],
-                  5
-                ]
-              ],
-              "Ct"
-            ],
-            [
-              "==",
-              [
-                "slice",
+                  " Northeast"
+                ],
+                " NE",
                 [
-                  "var",
-                  "n"
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "n"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "n"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Northwest"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Northwest"
+                ],
+                " NW",
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "n"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "n"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Southeast"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Southeast"
+                ],
+                " SE",
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "n"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "n"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Southwest"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Southwest"
+                ],
+                " SW",
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "n"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "n"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " North"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " North"
+                ],
+                " N",
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "n"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "n"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " South"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " South"
+                ],
+                " S",
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "n"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "n"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " East"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " East"
+                ],
+                " E",
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "n"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "n"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " West"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " West"
+                ],
+                " W",
+                ""
+              ],
+              [
+                "case",
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "street"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Avenue"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Avenue"
                 ],
                 [
-                  "max",
+                  "concat",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "street"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Avenue"
+                      ]
+                    ]
+                  ],
+                  "Ave",
+                  [
+                    "var",
+                    "point"
+                  ]
+                ],
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "street"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Boulevard"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Boulevard"
+                ],
+                [
+                  "concat",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "street"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Boulevard"
+                      ]
+                    ]
+                  ],
+                  "Blvd",
+                  [
+                    "var",
+                    "point"
+                  ]
+                ],
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "street"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Circle"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Circle"
+                ],
+                [
+                  "concat",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "street"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Circle"
+                      ]
+                    ]
+                  ],
+                  "Cir",
+                  [
+                    "var",
+                    "point"
+                  ]
+                ],
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "street"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Court"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Court"
+                ],
+                [
+                  "concat",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "street"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Court"
+                      ]
+                    ]
+                  ],
+                  "Ct",
+                  [
+                    "var",
+                    "point"
+                  ]
+                ],
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "street"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Crescent"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Crescent"
+                ],
+                [
+                  "concat",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "street"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Crescent"
+                      ]
+                    ]
+                  ],
+                  "Cres",
+                  [
+                    "var",
+                    "point"
+                  ]
+                ],
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "street"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Drive"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Drive"
+                ],
+                [
+                  "concat",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "street"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Drive"
+                      ]
+                    ]
+                  ],
+                  "Dr",
+                  [
+                    "var",
+                    "point"
+                  ]
+                ],
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "street"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Expressway"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Expressway"
+                ],
+                [
+                  "concat",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "street"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Expressway"
+                      ]
+                    ]
+                  ],
+                  "Expy",
+                  [
+                    "var",
+                    "point"
+                  ]
+                ],
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "street"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Freeway"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Freeway"
+                ],
+                [
+                  "concat",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "street"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Freeway"
+                      ]
+                    ]
+                  ],
+                  "Fwy",
+                  [
+                    "var",
+                    "point"
+                  ]
+                ],
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "street"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Highway"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Highway"
+                ],
+                [
+                  "concat",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "street"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Highway"
+                      ]
+                    ]
+                  ],
+                  "Hwy",
+                  [
+                    "var",
+                    "point"
+                  ]
+                ],
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "street"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Lane"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Lane"
+                ],
+                [
+                  "concat",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "street"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Lane"
+                      ]
+                    ]
+                  ],
+                  "Ln",
+                  [
+                    "var",
+                    "point"
+                  ]
+                ],
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "street"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Parkway"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Parkway"
+                ],
+                [
+                  "concat",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "street"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Parkway"
+                      ]
+                    ]
+                  ],
+                  "Pkwy",
+                  [
+                    "var",
+                    "point"
+                  ]
+                ],
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "street"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Place"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Place"
+                ],
+                [
+                  "concat",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "street"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Place"
+                      ]
+                    ]
+                  ],
+                  "Pl",
+                  [
+                    "var",
+                    "point"
+                  ]
+                ],
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "street"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Road"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Road"
+                ],
+                [
+                  "concat",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "street"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Road"
+                      ]
+                    ]
+                  ],
+                  "Rd",
+                  [
+                    "var",
+                    "point"
+                  ]
+                ],
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "street"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Square"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Square"
+                ],
+                [
+                  "concat",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "street"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Square"
+                      ]
+                    ]
+                  ],
+                  "Sq",
+                  [
+                    "var",
+                    "point"
+                  ]
+                ],
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "street"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Street"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Street"
+                ],
+                [
+                  "concat",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "street"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Street"
+                      ]
+                    ]
+                  ],
+                  "St",
+                  [
+                    "var",
+                    "point"
+                  ]
+                ],
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "street"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Trail"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Trail"
+                ],
+                [
+                  "concat",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "street"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Trail"
+                      ]
+                    ]
+                  ],
+                  "Trl",
+                  [
+                    "var",
+                    "point"
+                  ]
+                ],
+                ""
+              ]
+            ],
+            "german",
+            [
+              "case",
+              [
+                "==",
+                [
+                  "slice",
+                  [
+                    "var",
+                    "n"
+                  ],
+                  [
+                    "max",
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "n"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "straße"
+                      ]
+                    ]
+                  ]
+                ],
+                "straße"
+              ],
+              [
+                "concat",
+                [
+                  "slice",
+                  [
+                    "var",
+                    "n"
+                  ],
                   0,
                   [
                     "-",
@@ -2036,45 +3266,51 @@
                         "n"
                       ]
                     ],
-                    6
-                  ]
-                ]
-              ],
-              " Place"
-            ],
-            [
-              "concat",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
-                ],
-                0,
-                [
-                  "-",
-                  [
-                    "length",
                     [
-                      "var",
-                      "n"
+                      "length",
+                      "straße"
                     ]
-                  ],
-                  5
-                ]
-              ],
-              "Pl"
-            ],
-            [
-              "==",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
+                  ]
                 ],
+                "str."
+              ],
+              [
+                "==",
                 [
-                  "max",
+                  "slice",
+                  [
+                    "var",
+                    "n"
+                  ],
+                  [
+                    "max",
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "n"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Straße"
+                      ]
+                    ]
+                  ]
+                ],
+                "Straße"
+              ],
+              [
+                "concat",
+                [
+                  "slice",
+                  [
+                    "var",
+                    "n"
+                  ],
                   0,
                   [
                     "-",
@@ -2085,45 +3321,51 @@
                         "n"
                       ]
                     ],
-                    8
-                  ]
-                ]
-              ],
-              " Parkway"
-            ],
-            [
-              "concat",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
-                ],
-                0,
-                [
-                  "-",
-                  [
-                    "length",
                     [
-                      "var",
-                      "n"
+                      "length",
+                      "Straße"
                     ]
-                  ],
-                  7
-                ]
-              ],
-              "Pkwy"
-            ],
-            [
-              "==",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
+                  ]
                 ],
+                "Str."
+              ],
+              [
+                "==",
                 [
-                  "max",
+                  "slice",
+                  [
+                    "var",
+                    "n"
+                  ],
+                  [
+                    "max",
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "n"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "strasse"
+                      ]
+                    ]
+                  ]
+                ],
+                "strasse"
+              ],
+              [
+                "concat",
+                [
+                  "slice",
+                  [
+                    "var",
+                    "n"
+                  ],
                   0,
                   [
                     "-",
@@ -2134,45 +3376,51 @@
                         "n"
                       ]
                     ],
-                    7
-                  ]
-                ]
-              ],
-              " Circle"
-            ],
-            [
-              "concat",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
-                ],
-                0,
-                [
-                  "-",
-                  [
-                    "length",
                     [
-                      "var",
-                      "n"
+                      "length",
+                      "strasse"
                     ]
-                  ],
-                  6
-                ]
-              ],
-              "Cir"
-            ],
-            [
-              "==",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
+                  ]
                 ],
+                "str."
+              ],
+              [
+                "==",
                 [
-                  "max",
+                  "slice",
+                  [
+                    "var",
+                    "n"
+                  ],
+                  [
+                    "max",
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "n"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Strasse"
+                      ]
+                    ]
+                  ]
+                ],
+                "Strasse"
+              ],
+              [
+                "concat",
+                [
+                  "slice",
+                  [
+                    "var",
+                    "n"
+                  ],
                   0,
                   [
                     "-",
@@ -2183,234 +3431,72 @@
                         "n"
                       ]
                     ],
-                    12
-                  ]
-                ]
-              ],
-              " Trail North"
-            ],
-            [
-              "concat",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
-                ],
-                0,
-                [
-                  "-",
-                  [
-                    "length",
-                    [
-                      "var",
-                      "n"
-                    ]
-                  ],
-                  11
-                ]
-              ],
-              "Trl N"
-            ],
-            [
-              "==",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
-                ],
-                [
-                  "max",
-                  0,
-                  [
-                    "-",
                     [
                       "length",
-                      [
-                        "var",
-                        "n"
-                      ]
-                    ],
-                    6
-                  ]
-                ]
-              ],
-              " Trail"
-            ],
-            [
-              "concat",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
-                ],
-                0,
-                [
-                  "-",
-                  [
-                    "length",
-                    [
-                      "var",
-                      "n"
+                      "Strasse"
                     ]
-                  ],
-                  5
-                ]
-              ],
-              "Trl"
-            ],
-            [
-              "==",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
-                ],
-                [
-                  "max",
-                  0,
-                  [
-                    "-",
-                    [
-                      "length",
-                      [
-                        "var",
-                        "n"
-                      ]
-                    ],
-                    11
                   ]
-                ]
+                ],
+                "Str."
               ],
-              " Road North"
+              ""
             ],
             [
-              "concat",
+              "case",
               [
-                "slice",
+                "all",
                 [
-                  "var",
-                  "n"
-                ],
-                0,
-                [
-                  "-",
+                  "!=",
                   [
-                    "length",
-                    [
-                      "var",
-                      "n"
-                    ]
+                    "var",
+                    "english"
                   ],
-                  10
-                ]
-              ],
-              "Rd N"
-            ],
-            [
-              "==",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
+                  ""
                 ],
                 [
-                  "max",
-                  0,
-                  [
-                    "-",
-                    [
-                      "length",
+                  "within",
+                  {
+                    "type": "MultiPolygon",
+                    "coordinates": [
                       [
-                        "var",
-                        "n"
-                      ]
-                    ],
-                    13
-                  ]
-                ]
-              ],
-              " Avenue North"
-            ],
-            [
-              "concat",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
-                ],
-                0,
-                [
-                  "-",
-                  [
-                    "length",
-                    [
-                      "var",
-                      "n"
-                    ]
-                  ],
-                  12
-                ]
-              ],
-              "Ave N"
-            ],
-            [
-              "==",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
-                ],
-                [
-                  "max",
-                  0,
-                  [
-                    "-",
-                    [
-                      "length",
+                        [[-122.753, 48.993], [-95.177, 48.993], [-95.161, 49.369], [-94.839, 49.309], [-94.711, 48.808], [-94.593, 48.726], [-93.875, 48.636], [-93.757, 48.517], [-93.492, 48.542], [-93.386, 48.615], [-92.98, 48.618], [-92.649, 48.536], [-92.719, 48.46], [-92.491, 48.433], [-92.372, 48.223], [-92.291, 48.25], [-92.282, 48.332], [-92.07, 48.347], [-91.975, 48.237], [-91.744, 48.18], [-91.575, 48.048], [-91.276, 48.065], [-90.874, 48.234], [-90.75, 48.084], [-90.12, 48.115], [-89.92, 47.987], [-89.364, 47.98], [-88.376, 48.305], [-84.879, 46.898], [-84.773, 46.633], [-84.567, 46.461], [-84.11, 46.526], [-84.159, 46.433], [-84.097, 46.225], [-83.965, 46.063], [-83.614, 46.116], [-83.463, 46.008], [-83.637, 45.774], [-83.484, 45.772], [-82.548, 45.335], [-82.146, 43.576], [-82.411, 43.051], [-82.526, 42.62], [-82.833, 42.398], [-83.08, 42.305], [-83.159, 42.046], [-83.068, 41.848], [-82.667, 41.669], [-82.425, 41.677], [-81.277, 42.209], [-80.247, 42.365], [-79.019, 42.803], [-78.909, 42.93], [-79.032, 43.013], [-79.058, 43.278], [-79.174, 43.465], [-78.751, 43.617], [-76.842, 43.626], [-76.328, 44.181], [-75.87, 44.409], [-75.27, 44.864], [-74.904, 45.005], [-71.504, 45.014], [-71.407, 45.205], [-71.449, 45.227], [-71.334, 45.289], [-71.16, 45.246], [-70.993, 45.348], [-70.892, 45.235], [-70.813, 45.423], [-70.641, 45.408], [-70.732, 45.492], [-70.687, 45.573], [-70.419, 45.717], [-70.415, 45.804], [-70.263, 45.923], [-70.316, 45.983], [-70.244, 46.141], [-70.281, 46.212], [-70.074, 46.42], [-70.008, 46.704], [-69.237, 47.459], [-69.07, 47.432], [-69.057, 47.269], [-68.906, 47.19], [-68.3, 47.368], [-67.814, 47.082], [-67.758, 45.919], [-67.807, 45.713], [-67.431, 45.598], [-67.493, 45.493], [-67.429, 45.387], [-67.471, 45.266], [-67.319, 45.154], [-67.176, 45.179], [-67.15, 45.15], [-67.05, 45], [-66.96, 44.92], [-66.965, 44.86], [-66.93, 44.8], [-67.05, 44.45], [-66.5, 43], [-66, 40.5], [-73, 33], [-79.75, 27], [-79.75, 24.2], [-81, 24], [-83.5, 24], [-97.139, 25.966], [-97.266, 25.961], [-97.351, 25.918], [-97.346, 25.852], [-97.425, 25.855], [-97.66, 26.031], [-98.223, 26.075], [-98.429, 26.218], [-98.654, 26.244], [-98.801, 26.372], [-99.106, 26.423], [-99.091, 26.484], [-99.165, 26.54], [-99.248, 26.827], [-99.462, 27.057], [-99.432, 27.208], [-99.521, 27.311], [-99.473, 27.427], [-99.515, 27.589], [-99.7, 27.659], [-99.833, 27.777], [-100.056, 28.138], [-100.275, 28.277], [-100.356, 28.478], [-100.323, 28.51], [-100.384, 28.537], [-100.624, 28.925], [-100.669, 29.116], [-100.763, 29.174], [-100.796, 29.258], [-101.008, 29.381], [-101.038, 29.46], [-101.213, 29.532], [-101.234, 29.623], [-101.312, 29.598], [-101.301, 29.65], [-101.358, 29.667], [-101.405, 29.778], [-101.543, 29.771], [-101.546, 29.82], [-101.632, 29.776], [-102.109, 29.802], [-102.321, 29.894], [-102.406, 29.777], [-102.691, 29.737], [-102.839, 29.452], [-102.838, 29.366], [-102.883, 29.344], [-102.9, 29.264], [-102.859, 29.229], [-102.988, 29.177], [-103.123, 28.996], [-103.387, 29.029], [-103.55, 29.155], [-103.771, 29.23], [-103.784, 29.275], [-104.057, 29.339], [-104.267, 29.527], [-104.338, 29.524], [-104.517, 29.654], [-104.68, 29.942], [-104.682, 30.193], [-104.853, 30.412], [-104.934, 30.611], [-105.205, 30.802], [-105.364, 30.85], [-105.961, 31.371], [-106.209, 31.477], [-106.358, 31.718], [-106.429, 31.758], [-108.215, 31.778], [-108.215, 31.327], [-111.006, 31.327], [-114.822, 32.5], [-114.724, 32.713], [-117.125, 32.532], [-117.5, 32.53], [-118, 32.5], [-122, 32.5], [-126, 40], [-125.5, 48.3], [-124.7, 48.5], [-124, 48.3], [-123.55, 48.22], [-123.2, 48.28], [-123.25, 48.55], [-123.27, 48.69], [-123.01, 48.83], [-123.32, 49], [-122.753, 48.993]]
+                      ],
                       [
-                        "var",
-                        "n"
+                        [[-141.006, 69.651], [-140.995, 60.304], [-140.016, 60.187], [-139.68, 60.327], [-139.079, 60.341], [-139.182, 60.073], [-137.611, 59.239], [-137.487, 58.9], [-136.569, 59.172], [-136.468, 59.462], [-136.245, 59.528], [-136.35, 59.592], [-135.465, 59.79], [-135.019, 59.559], [-135.096, 59.419], [-134.958, 59.281], [-134.692, 59.235], [-133.392, 58.404], [-132.231, 57.197], [-132.341, 57.08], [-132.032, 57.028], [-132.107, 56.859], [-131.872, 56.793], [-131.826, 56.593], [-130.094, 56.101], [-130.02, 55.908], [-130.2, 55.3], [-130.6, 54.72], [-131.5, 54.5], [-134.5, 54.5], [-140, 54.5], [-170, 50], [-180, 50], [-180, 60.5], [-173, 63.9], [-169, 65.75], [-168.97, 68], [-165, 72], [-141.006, 72], [-141.006, 69.651]]
+                      ],
+                      [
+                        [[-160.6, 18.7], [-154.5, 18.7], [-154.5, 22.5], [-160.6, 22.5], [-160.6, 18.7]]
+                      ],
+                      [
+                        [[-6.27, 54.098], [-6.355, 54.111], [-6.378, 54.063], [-6.631, 54.042], [-6.673, 54.068], [-6.64, 54.168], [-6.788, 54.203], [-6.882, 54.277], [-6.857, 54.293], [-6.88, 54.342], [-7.018, 54.413], [-7.192, 54.335], [-7.209, 54.293], [-7.146, 54.252], [-7.153, 54.224], [-7.249, 54.197], [-7.28, 54.126], [-7.296, 54.165], [-7.333, 54.149], [-7.31, 54.115], [-7.415, 54.146], [-7.609, 54.14], [-7.705, 54.2], [-7.856, 54.211], [-7.88, 54.287], [-7.951, 54.301], [-8.156, 54.439], [-8.174, 54.462], [-8.072, 54.487], [-8.002, 54.543], [-7.887, 54.532], [-7.708, 54.604], [-7.846, 54.631], [-7.93, 54.697], [-7.846, 54.731], [-7.771, 54.706], [-7.543, 54.742], [-7.543, 54.793], [-7.455, 54.863], [-7.405, 55.004], [-7.247, 55.069], [-7.15, 55.09], [-7.05, 55.15], [-6.972, 55.196], [-6.9, 55.27], [-6.75, 55.45], [-8.5, 57], [-9, 58], [-7.5, 59.5], [-2, 61.1], [0, 61], [2.2, 53], [2, 52.5], [1.62, 51.2], [1.25, 50.8], [-0.5, 50.2], [-2, 49.95], [-5, 49.6], [-6.8, 49.7], [-7, 50.5], [-5.85, 52], [-5.35, 53.4], [-5.5, 54], [-5.9, 53.98], [-6.08, 54.01], [-6.17, 54.055], [-6.27, 54.098]]
+                      ],
+                      [
+                        [[112, -44.5], [155.5, -44.5], [155.5, -12], [144.5, -12], [144.5, -9.5], [141, -9.5], [141, -10.9], [124.5, -10.9], [124.5, -11.5], [112, -11.5], [112, -44.5]]
                       ]
-                    ],
-                    13
-                  ]
+                    ]
+                  }
                 ]
               ],
-              " Street North"
-            ],
-            [
-              "concat",
               [
-                "slice",
+                "var",
+                "english"
+              ],
+              [
+                "!=",
                 [
                   "var",
-                  "n"
+                  "german"
                 ],
-                0,
-                [
-                  "-",
-                  [
-                    "length",
-                    [
-                      "var",
-                      "n"
-                    ]
-                  ],
-                  12
-                ]
+                ""
               ],
-              "St N"
-            ],
-            [
-              "var",
-              "n"
+              [
+                "var",
+                "german"
+              ],
+              [
+                "var",
+                "n"
+              ]
             ]
           ]
         ],
@@ -2464,17 +3550,48 @@
             ]
           ],
           [
-            "case",
+            "let",
+            "english",
             [
-              "==",
+              "let",
+              "street",
               [
-                "slice",
+                "case",
                 [
-                  "var",
-                  "n"
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "n"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "n"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Northeast"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Northeast"
                 ],
                 [
-                  "max",
+                  "slice",
+                  [
+                    "var",
+                    "n"
+                  ],
                   0,
                   [
                     "-",
@@ -2485,45 +3602,47 @@
                         "n"
                       ]
                     ],
-                    7
+                    [
+                      "length",
+                      " Northeast"
+                    ]
                   ]
-                ]
-              ],
-              " Avenue"
-            ],
-            [
-              "concat",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
                 ],
-                0,
                 [
-                  "-",
+                  "==",
                   [
-                    "length",
+                    "slice",
                     [
                       "var",
                       "n"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "n"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Northwest"
+                        ]
+                      ]
                     ]
                   ],
-                  6
-                ]
-              ],
-              "Ave"
-            ],
-            [
-              "==",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
+                  " Northwest"
                 ],
                 [
-                  "max",
+                  "slice",
+                  [
+                    "var",
+                    "n"
+                  ],
                   0,
                   [
                     "-",
@@ -2534,45 +3653,47 @@
                         "n"
                       ]
                     ],
-                    7
+                    [
+                      "length",
+                      " Northwest"
+                    ]
                   ]
-                ]
-              ],
-              " Street"
-            ],
-            [
-              "concat",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
                 ],
-                0,
                 [
-                  "-",
+                  "==",
                   [
-                    "length",
+                    "slice",
                     [
                       "var",
                       "n"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "n"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Southeast"
+                        ]
+                      ]
                     ]
                   ],
-                  6
-                ]
-              ],
-              "St"
-            ],
-            [
-              "==",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
+                  " Southeast"
                 ],
                 [
-                  "max",
+                  "slice",
+                  [
+                    "var",
+                    "n"
+                  ],
                   0,
                   [
                     "-",
@@ -2583,45 +3704,47 @@
                         "n"
                       ]
                     ],
-                    10
+                    [
+                      "length",
+                      " Southeast"
+                    ]
                   ]
-                ]
-              ],
-              " Boulevard"
-            ],
-            [
-              "concat",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
                 ],
-                0,
                 [
-                  "-",
+                  "==",
                   [
-                    "length",
+                    "slice",
                     [
                       "var",
                       "n"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "n"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Southwest"
+                        ]
+                      ]
                     ]
                   ],
-                  9
-                ]
-              ],
-              "Blvd"
-            ],
-            [
-              "==",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
+                  " Southwest"
                 ],
                 [
-                  "max",
+                  "slice",
+                  [
+                    "var",
+                    "n"
+                  ],
                   0,
                   [
                     "-",
@@ -2632,45 +3755,47 @@
                         "n"
                       ]
                     ],
-                    8
+                    [
+                      "length",
+                      " Southwest"
+                    ]
                   ]
-                ]
-              ],
-              " Highway"
-            ],
-            [
-              "concat",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
                 ],
-                0,
                 [
-                  "-",
+                  "==",
                   [
-                    "length",
+                    "slice",
                     [
                       "var",
                       "n"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "n"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " North"
+                        ]
+                      ]
                     ]
                   ],
-                  7
-                ]
-              ],
-              "Hwy"
-            ],
-            [
-              "==",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
+                  " North"
                 ],
                 [
-                  "max",
+                  "slice",
+                  [
+                    "var",
+                    "n"
+                  ],
                   0,
                   [
                     "-",
@@ -2681,45 +3806,47 @@
                         "n"
                       ]
                     ],
-                    5
+                    [
+                      "length",
+                      " North"
+                    ]
                   ]
-                ]
-              ],
-              " Road"
-            ],
-            [
-              "concat",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
                 ],
-                0,
                 [
-                  "-",
+                  "==",
                   [
-                    "length",
+                    "slice",
                     [
                       "var",
                       "n"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "n"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " South"
+                        ]
+                      ]
                     ]
                   ],
-                  4
-                ]
-              ],
-              "Rd"
-            ],
-            [
-              "==",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
+                  " South"
                 ],
                 [
-                  "max",
+                  "slice",
+                  [
+                    "var",
+                    "n"
+                  ],
                   0,
                   [
                     "-",
@@ -2730,45 +3857,47 @@
                         "n"
                       ]
                     ],
-                    6
+                    [
+                      "length",
+                      " South"
+                    ]
                   ]
-                ]
-              ],
-              " Drive"
-            ],
-            [
-              "concat",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
                 ],
-                0,
                 [
-                  "-",
+                  "==",
                   [
-                    "length",
+                    "slice",
                     [
                       "var",
                       "n"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "n"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " East"
+                        ]
+                      ]
                     ]
                   ],
-                  5
-                ]
-              ],
-              "Dr"
-            ],
-            [
-              "==",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
+                  " East"
                 ],
                 [
-                  "max",
+                  "slice",
+                  [
+                    "var",
+                    "n"
+                  ],
                   0,
                   [
                     "-",
@@ -2779,45 +3908,47 @@
                         "n"
                       ]
                     ],
-                    5
+                    [
+                      "length",
+                      " East"
+                    ]
                   ]
-                ]
-              ],
-              " Lane"
-            ],
-            [
-              "concat",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
                 ],
-                0,
                 [
-                  "-",
+                  "==",
                   [
-                    "length",
+                    "slice",
                     [
                       "var",
                       "n"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "n"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " West"
+                        ]
+                      ]
                     ]
                   ],
-                  4
-                ]
-              ],
-              "Ln"
-            ],
-            [
-              "==",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
+                  " West"
                 ],
                 [
-                  "max",
+                  "slice",
+                  [
+                    "var",
+                    "n"
+                  ],
                   0,
                   [
                     "-",
@@ -2828,45 +3959,1251 @@
                         "n"
                       ]
                     ],
-                    6
+                    [
+                      "length",
+                      " West"
+                    ]
                   ]
-                ]
-              ],
-              " Court"
-            ],
-            [
-              "concat",
-              [
-                "slice",
+                ],
                 [
                   "var",
                   "n"
-                ],
-                0,
+                ]
+              ],
+              "point",
+              [
+                "case",
                 [
-                  "-",
+                  "==",
                   [
-                    "length",
+                    "slice",
                     [
                       "var",
                       "n"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "n"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Northeast"
+                        ]
+                      ]
                     ]
                   ],
-                  5
-                ]
-              ],
-              "Ct"
-            ],
-            [
-              "==",
-              [
-                "slice",
+                  " Northeast"
+                ],
+                " NE",
                 [
-                  "var",
-                  "n"
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "n"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "n"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Northwest"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Northwest"
+                ],
+                " NW",
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "n"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "n"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Southeast"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Southeast"
+                ],
+                " SE",
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "n"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "n"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Southwest"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Southwest"
+                ],
+                " SW",
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "n"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "n"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " North"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " North"
+                ],
+                " N",
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "n"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "n"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " South"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " South"
+                ],
+                " S",
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "n"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "n"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " East"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " East"
+                ],
+                " E",
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "n"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "n"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " West"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " West"
+                ],
+                " W",
+                ""
+              ],
+              [
+                "case",
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "street"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Avenue"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Avenue"
                 ],
                 [
-                  "max",
+                  "concat",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "street"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Avenue"
+                      ]
+                    ]
+                  ],
+                  "Ave",
+                  [
+                    "var",
+                    "point"
+                  ]
+                ],
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "street"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Boulevard"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Boulevard"
+                ],
+                [
+                  "concat",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "street"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Boulevard"
+                      ]
+                    ]
+                  ],
+                  "Blvd",
+                  [
+                    "var",
+                    "point"
+                  ]
+                ],
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "street"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Circle"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Circle"
+                ],
+                [
+                  "concat",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "street"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Circle"
+                      ]
+                    ]
+                  ],
+                  "Cir",
+                  [
+                    "var",
+                    "point"
+                  ]
+                ],
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "street"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Court"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Court"
+                ],
+                [
+                  "concat",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "street"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Court"
+                      ]
+                    ]
+                  ],
+                  "Ct",
+                  [
+                    "var",
+                    "point"
+                  ]
+                ],
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "street"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Crescent"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Crescent"
+                ],
+                [
+                  "concat",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "street"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Crescent"
+                      ]
+                    ]
+                  ],
+                  "Cres",
+                  [
+                    "var",
+                    "point"
+                  ]
+                ],
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "street"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Drive"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Drive"
+                ],
+                [
+                  "concat",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "street"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Drive"
+                      ]
+                    ]
+                  ],
+                  "Dr",
+                  [
+                    "var",
+                    "point"
+                  ]
+                ],
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "street"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Expressway"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Expressway"
+                ],
+                [
+                  "concat",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "street"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Expressway"
+                      ]
+                    ]
+                  ],
+                  "Expy",
+                  [
+                    "var",
+                    "point"
+                  ]
+                ],
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "street"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Freeway"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Freeway"
+                ],
+                [
+                  "concat",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "street"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Freeway"
+                      ]
+                    ]
+                  ],
+                  "Fwy",
+                  [
+                    "var",
+                    "point"
+                  ]
+                ],
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "street"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Highway"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Highway"
+                ],
+                [
+                  "concat",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "street"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Highway"
+                      ]
+                    ]
+                  ],
+                  "Hwy",
+                  [
+                    "var",
+                    "point"
+                  ]
+                ],
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "street"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Lane"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Lane"
+                ],
+                [
+                  "concat",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "street"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Lane"
+                      ]
+                    ]
+                  ],
+                  "Ln",
+                  [
+                    "var",
+                    "point"
+                  ]
+                ],
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "street"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Parkway"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Parkway"
+                ],
+                [
+                  "concat",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "street"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Parkway"
+                      ]
+                    ]
+                  ],
+                  "Pkwy",
+                  [
+                    "var",
+                    "point"
+                  ]
+                ],
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "street"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Place"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Place"
+                ],
+                [
+                  "concat",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "street"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Place"
+                      ]
+                    ]
+                  ],
+                  "Pl",
+                  [
+                    "var",
+                    "point"
+                  ]
+                ],
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "street"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Road"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Road"
+                ],
+                [
+                  "concat",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "street"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Road"
+                      ]
+                    ]
+                  ],
+                  "Rd",
+                  [
+                    "var",
+                    "point"
+                  ]
+                ],
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "street"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Square"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Square"
+                ],
+                [
+                  "concat",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "street"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Square"
+                      ]
+                    ]
+                  ],
+                  "Sq",
+                  [
+                    "var",
+                    "point"
+                  ]
+                ],
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "street"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Street"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Street"
+                ],
+                [
+                  "concat",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "street"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Street"
+                      ]
+                    ]
+                  ],
+                  "St",
+                  [
+                    "var",
+                    "point"
+                  ]
+                ],
+                [
+                  "==",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    [
+                      "max",
+                      0,
+                      [
+                        "-",
+                        [
+                          "length",
+                          [
+                            "var",
+                            "street"
+                          ]
+                        ],
+                        [
+                          "length",
+                          " Trail"
+                        ]
+                      ]
+                    ]
+                  ],
+                  " Trail"
+                ],
+                [
+                  "concat",
+                  [
+                    "slice",
+                    [
+                      "var",
+                      "street"
+                    ],
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "street"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Trail"
+                      ]
+                    ]
+                  ],
+                  "Trl",
+                  [
+                    "var",
+                    "point"
+                  ]
+                ],
+                ""
+              ]
+            ],
+            "german",
+            [
+              "case",
+              [
+                "==",
+                [
+                  "slice",
+                  [
+                    "var",
+                    "n"
+                  ],
+                  [
+                    "max",
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "n"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "straße"
+                      ]
+                    ]
+                  ]
+                ],
+                "straße"
+              ],
+              [
+                "concat",
+                [
+                  "slice",
+                  [
+                    "var",
+                    "n"
+                  ],
                   0,
                   [
                     "-",
@@ -2877,45 +5214,51 @@
                         "n"
                       ]
                     ],
-                    6
-                  ]
-                ]
-              ],
-              " Place"
-            ],
-            [
-              "concat",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
-                ],
-                0,
-                [
-                  "-",
-                  [
-                    "length",
                     [
-                      "var",
-                      "n"
+                      "length",
+                      "straße"
                     ]
-                  ],
-                  5
-                ]
-              ],
-              "Pl"
-            ],
-            [
-              "==",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
+                  ]
                 ],
+                "str."
+              ],
+              [
+                "==",
                 [
-                  "max",
+                  "slice",
+                  [
+                    "var",
+                    "n"
+                  ],
+                  [
+                    "max",
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "n"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Straße"
+                      ]
+                    ]
+                  ]
+                ],
+                "Straße"
+              ],
+              [
+                "concat",
+                [
+                  "slice",
+                  [
+                    "var",
+                    "n"
+                  ],
                   0,
                   [
                     "-",
@@ -2926,45 +5269,51 @@
                         "n"
                       ]
                     ],
-                    8
-                  ]
-                ]
-              ],
-              " Parkway"
-            ],
-            [
-              "concat",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
-                ],
-                0,
-                [
-                  "-",
-                  [
-                    "length",
                     [
-                      "var",
-                      "n"
+                      "length",
+                      "Straße"
                     ]
-                  ],
-                  7
-                ]
-              ],
-              "Pkwy"
-            ],
-            [
-              "==",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
+                  ]
                 ],
+                "Str."
+              ],
+              [
+                "==",
                 [
-                  "max",
+                  "slice",
+                  [
+                    "var",
+                    "n"
+                  ],
+                  [
+                    "max",
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "n"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "strasse"
+                      ]
+                    ]
+                  ]
+                ],
+                "strasse"
+              ],
+              [
+                "concat",
+                [
+                  "slice",
+                  [
+                    "var",
+                    "n"
+                  ],
                   0,
                   [
                     "-",
@@ -2975,45 +5324,51 @@
                         "n"
                       ]
                     ],
-                    7
-                  ]
-                ]
-              ],
-              " Circle"
-            ],
-            [
-              "concat",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
-                ],
-                0,
-                [
-                  "-",
-                  [
-                    "length",
                     [
-                      "var",
-                      "n"
+                      "length",
+                      "strasse"
                     ]
-                  ],
-                  6
-                ]
-              ],
-              "Cir"
-            ],
-            [
-              "==",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
+                  ]
                 ],
+                "str."
+              ],
+              [
+                "==",
                 [
-                  "max",
+                  "slice",
+                  [
+                    "var",
+                    "n"
+                  ],
+                  [
+                    "max",
+                    0,
+                    [
+                      "-",
+                      [
+                        "length",
+                        [
+                          "var",
+                          "n"
+                        ]
+                      ],
+                      [
+                        "length",
+                        "Strasse"
+                      ]
+                    ]
+                  ]
+                ],
+                "Strasse"
+              ],
+              [
+                "concat",
+                [
+                  "slice",
+                  [
+                    "var",
+                    "n"
+                  ],
                   0,
                   [
                     "-",
@@ -3024,234 +5379,72 @@
                         "n"
                       ]
                     ],
-                    12
-                  ]
-                ]
-              ],
-              " Trail North"
-            ],
-            [
-              "concat",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
-                ],
-                0,
-                [
-                  "-",
-                  [
-                    "length",
-                    [
-                      "var",
-                      "n"
-                    ]
-                  ],
-                  11
-                ]
-              ],
-              "Trl N"
-            ],
-            [
-              "==",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
-                ],
-                [
-                  "max",
-                  0,
-                  [
-                    "-",
                     [
                       "length",
-                      [
-                        "var",
-                        "n"
-                      ]
-                    ],
-                    6
-                  ]
-                ]
-              ],
-              " Trail"
-            ],
-            [
-              "concat",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
-                ],
-                0,
-                [
-                  "-",
-                  [
-                    "length",
-                    [
-                      "var",
-                      "n"
+                      "Strasse"
                     ]
-                  ],
-                  5
-                ]
-              ],
-              "Trl"
-            ],
-            [
-              "==",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
-                ],
-                [
-                  "max",
-                  0,
-                  [
-                    "-",
-                    [
-                      "length",
-                      [
-                        "var",
-                        "n"
-                      ]
-                    ],
-                    11
                   ]
-                ]
+                ],
+                "Str."
               ],
-              " Road North"
+              ""
             ],
             [
-              "concat",
+              "case",
               [
-                "slice",
+                "all",
                 [
-                  "var",
-                  "n"
-                ],
-                0,
-                [
-                  "-",
+                  "!=",
                   [
-                    "length",
-                    [
-                      "var",
-                      "n"
-                    ]
+                    "var",
+                    "english"
                   ],
-                  10
-                ]
-              ],
-              "Rd N"
-            ],
-            [
-              "==",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
+                  ""
                 ],
                 [
-                  "max",
-                  0,
-                  [
-                    "-",
-                    [
-                      "length",
+                  "within",
+                  {
+                    "type": "MultiPolygon",
+                    "coordinates": [
                       [
-                        "var",
-                        "n"
-                      ]
-                    ],
-                    13
-                  ]
-                ]
-              ],
-              " Avenue North"
-            ],
-            [
-              "concat",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
-                ],
-                0,
-                [
-                  "-",
-                  [
-                    "length",
-                    [
-                      "var",
-                      "n"
-                    ]
-                  ],
-                  12
-                ]
-              ],
-              "Ave N"
-            ],
-            [
-              "==",
-              [
-                "slice",
-                [
-                  "var",
-                  "n"
-                ],
-                [
-                  "max",
-                  0,
-                  [
-                    "-",
-                    [
-                      "length",
+                        [[-122.753, 48.993], [-95.177, 48.993], [-95.161, 49.369], [-94.839, 49.309], [-94.711, 48.808], [-94.593, 48.726], [-93.875, 48.636], [-93.757, 48.517], [-93.492, 48.542], [-93.386, 48.615], [-92.98, 48.618], [-92.649, 48.536], [-92.719, 48.46], [-92.491, 48.433], [-92.372, 48.223], [-92.291, 48.25], [-92.282, 48.332], [-92.07, 48.347], [-91.975, 48.237], [-91.744, 48.18], [-91.575, 48.048], [-91.276, 48.065], [-90.874, 48.234], [-90.75, 48.084], [-90.12, 48.115], [-89.92, 47.987], [-89.364, 47.98], [-88.376, 48.305], [-84.879, 46.898], [-84.773, 46.633], [-84.567, 46.461], [-84.11, 46.526], [-84.159, 46.433], [-84.097, 46.225], [-83.965, 46.063], [-83.614, 46.116], [-83.463, 46.008], [-83.637, 45.774], [-83.484, 45.772], [-82.548, 45.335], [-82.146, 43.576], [-82.411, 43.051], [-82.526, 42.62], [-82.833, 42.398], [-83.08, 42.305], [-83.159, 42.046], [-83.068, 41.848], [-82.667, 41.669], [-82.425, 41.677], [-81.277, 42.209], [-80.247, 42.365], [-79.019, 42.803], [-78.909, 42.93], [-79.032, 43.013], [-79.058, 43.278], [-79.174, 43.465], [-78.751, 43.617], [-76.842, 43.626], [-76.328, 44.181], [-75.87, 44.409], [-75.27, 44.864], [-74.904, 45.005], [-71.504, 45.014], [-71.407, 45.205], [-71.449, 45.227], [-71.334, 45.289], [-71.16, 45.246], [-70.993, 45.348], [-70.892, 45.235], [-70.813, 45.423], [-70.641, 45.408], [-70.732, 45.492], [-70.687, 45.573], [-70.419, 45.717], [-70.415, 45.804], [-70.263, 45.923], [-70.316, 45.983], [-70.244, 46.141], [-70.281, 46.212], [-70.074, 46.42], [-70.008, 46.704], [-69.237, 47.459], [-69.07, 47.432], [-69.057, 47.269], [-68.906, 47.19], [-68.3, 47.368], [-67.814, 47.082], [-67.758, 45.919], [-67.807, 45.713], [-67.431, 45.598], [-67.493, 45.493], [-67.429, 45.387], [-67.471, 45.266], [-67.319, 45.154], [-67.176, 45.179], [-67.15, 45.15], [-67.05, 45], [-66.96, 44.92], [-66.965, 44.86], [-66.93, 44.8], [-67.05, 44.45], [-66.5, 43], [-66, 40.5], [-73, 33], [-79.75, 27], [-79.75, 24.2], [-81, 24], [-83.5, 24], [-97.139, 25.966], [-97.266, 25.961], [-97.351, 25.918], [-97.346, 25.852], [-97.425, 25.855], [-97.66, 26.031], [-98.223, 26.075], [-98.429, 26.218], [-98.654, 26.244], [-98.801, 26.372], [-99.106, 26.423], [-99.091, 26.484], [-99.165, 26.54], [-99.248, 26.827], [-99.462, 27.057], [-99.432, 27.208], [-99.521, 27.311], [-99.473, 27.427], [-99.515, 27.589], [-99.7, 27.659], [-99.833, 27.777], [-100.056, 28.138], [-100.275, 28.277], [-100.356, 28.478], [-100.323, 28.51], [-100.384, 28.537], [-100.624, 28.925], [-100.669, 29.116], [-100.763, 29.174], [-100.796, 29.258], [-101.008, 29.381], [-101.038, 29.46], [-101.213, 29.532], [-101.234, 29.623], [-101.312, 29.598], [-101.301, 29.65], [-101.358, 29.667], [-101.405, 29.778], [-101.543, 29.771], [-101.546, 29.82], [-101.632, 29.776], [-102.109, 29.802], [-102.321, 29.894], [-102.406, 29.777], [-102.691, 29.737], [-102.839, 29.452], [-102.838, 29.366], [-102.883, 29.344], [-102.9, 29.264], [-102.859, 29.229], [-102.988, 29.177], [-103.123, 28.996], [-103.387, 29.029], [-103.55, 29.155], [-103.771, 29.23], [-103.784, 29.275], [-104.057, 29.339], [-104.267, 29.527], [-104.338, 29.524], [-104.517, 29.654], [-104.68, 29.942], [-104.682, 30.193], [-104.853, 30.412], [-104.934, 30.611], [-105.205, 30.802], [-105.364, 30.85], [-105.961, 31.371], [-106.209, 31.477], [-106.358, 31.718], [-106.429, 31.758], [-108.215, 31.778], [-108.215, 31.327], [-111.006, 31.327], [-114.822, 32.5], [-114.724, 32.713], [-117.125, 32.532], [-117.5, 32.53], [-118, 32.5], [-122, 32.5], [-126, 40], [-125.5, 48.3], [-124.7, 48.5], [-124, 48.3], [-123.55, 48.22], [-123.2, 48.28], [-123.25, 48.55], [-123.27, 48.69], [-123.01, 48.83], [-123.32, 49], [-122.753, 48.993]]
+                      ],
                       [
-                        "var",
-                        "n"
+                        [[-141.006, 69.651], [-140.995, 60.304], [-140.016, 60.187], [-139.68, 60.327], [-139.079, 60.341], [-139.182, 60.073], [-137.611, 59.239], [-137.487, 58.9], [-136.569, 59.172], [-136.468, 59.462], [-136.245, 59.528], [-136.35, 59.592], [-135.465, 59.79], [-135.019, 59.559], [-135.096, 59.419], [-134.958, 59.281], [-134.692, 59.235], [-133.392, 58.404], [-132.231, 57.197], [-132.341, 57.08], [-132.032, 57.028], [-132.107, 56.859], [-131.872, 56.793], [-131.826, 56.593], [-130.094, 56.101], [-130.02, 55.908], [-130.2, 55.3], [-130.6, 54.72], [-131.5, 54.5], [-134.5, 54.5], [-140, 54.5], [-170, 50], [-180, 50], [-180, 60.5], [-173, 63.9], [-169, 65.75], [-168.97, 68], [-165, 72], [-141.006, 72], [-141.006, 69.651]]
+                      ],
+                      [
+                        [[-160.6, 18.7], [-154.5, 18.7], [-154.5, 22.5], [-160.6, 22.5], [-160.6, 18.7]]
+                      ],
+                      [
+                        [[-6.27, 54.098], [-6.355, 54.111], [-6.378, 54.063], [-6.631, 54.042], [-6.673, 54.068], [-6.64, 54.168], [-6.788, 54.203], [-6.882, 54.277], [-6.857, 54.293], [-6.88, 54.342], [-7.018, 54.413], [-7.192, 54.335], [-7.209, 54.293], [-7.146, 54.252], [-7.153, 54.224], [-7.249, 54.197], [-7.28, 54.126], [-7.296, 54.165], [-7.333, 54.149], [-7.31, 54.115], [-7.415, 54.146], [-7.609, 54.14], [-7.705, 54.2], [-7.856, 54.211], [-7.88, 54.287], [-7.951, 54.301], [-8.156, 54.439], [-8.174, 54.462], [-8.072, 54.487], [-8.002, 54.543], [-7.887, 54.532], [-7.708, 54.604], [-7.846, 54.631], [-7.93, 54.697], [-7.846, 54.731], [-7.771, 54.706], [-7.543, 54.742], [-7.543, 54.793], [-7.455, 54.863], [-7.405, 55.004], [-7.247, 55.069], [-7.15, 55.09], [-7.05, 55.15], [-6.972, 55.196], [-6.9, 55.27], [-6.75, 55.45], [-8.5, 57], [-9, 58], [-7.5, 59.5], [-2, 61.1], [0, 61], [2.2, 53], [2, 52.5], [1.62, 51.2], [1.25, 50.8], [-0.5, 50.2], [-2, 49.95], [-5, 49.6], [-6.8, 49.7], [-7, 50.5], [-5.85, 52], [-5.35, 53.4], [-5.5, 54], [-5.9, 53.98], [-6.08, 54.01], [-6.17, 54.055], [-6.27, 54.098]]
+                      ],
+                      [
+                        [[112, -44.5], [155.5, -44.5], [155.5, -12], [144.5, -12], [144.5, -9.5], [141, -9.5], [141, -10.9], [124.5, -10.9], [124.5, -11.5], [112, -11.5], [112, -44.5]]
                       ]
-                    ],
-                    13
-                  ]
+                    ]
+                  }
                 ]
               ],
-              " Street North"
-            ],
-            [
-              "concat",
               [
-                "slice",
+                "var",
+                "english"
+              ],
+              [
+                "!=",
                 [
                   "var",
-                  "n"
+                  "german"
                 ],
-                0,
-                [
-                  "-",
-                  [
-                    "length",
-                    [
-                      "var",
-                      "n"
-                    ]
-                  ],
-                  12
-                ]
+                ""
               ],
-              "St N"
-            ],
-            [
-              "var",
-              "n"
+              [
+                "var",
+                "german"
+              ],
+              [
+                "var",
+                "n"
+              ]
             ]
           ]
         ],
