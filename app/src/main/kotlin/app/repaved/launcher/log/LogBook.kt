@@ -44,10 +44,15 @@ class LogBook(
         inOrder {
             val now = clock()
 
-            store.dropOldDays(now)
+            // Each step stands alone, so that one that fails does not
+            // take the list on the screen down with it.
+            runCatching { store.dropOldDays(now) }
+            runCatching { store.mendLastLine() }
 
-            for (event in runBefore()) {
-                store.add(event, now)
+            runCatching {
+                for (event in runBefore()) {
+                    store.add(event, now)
+                }
             }
 
             shown.value = store.readNewest(EVENTS_SHOWN) { it.kind.shown }
