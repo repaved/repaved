@@ -25,8 +25,10 @@ import { pathToFileURL } from "node:url";
 import ejs from "ejs";
 import commentBlocks from "markdown-it-comment-blocks";
 
+import { screenTemplates, drawScreen } from "./components/screens.js";
 import mdLinks, { folderOf, rootOf } from "./plugins/md-links.js";
 import mdMarks from "./plugins/md-marks.js";
+import mdScreens from "./plugins/md-screens.js";
 import {
   allSigns,
   countrySigns,
@@ -303,6 +305,11 @@ export default async function (eleventyConfig) {
         .map((glob) => glob.replace(ANYWHERE, "")),
     });
     md.use(mdMarks, { words });
+    md.use(mdScreens, {
+      signs: countries,
+      follow: DEFAULT_SIGN,
+      draw: drawScreen,
+    });
   });
 
   for (const path of PASSTHROUGH) {
@@ -347,6 +354,9 @@ export default async function (eleventyConfig) {
     section: (data) => sectionOf(data.page.inputPath),
     source: (data) => sourceOf(data.page.inputPath),
     themeCss: (data) => themeCss(signs, rootOf(data.page.inputPath)),
+    screens: (data) => {
+      return screenTemplates(countries, rootOf(data.page.inputPath));
+    },
   });
 
   return {
