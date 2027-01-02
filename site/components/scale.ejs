@@ -1,3 +1,8 @@
+<%#
+  One bar or one corner per token, sized by the token itself. The
+  data comes from scale.js. Adapted from site/components/scale.ejs in
+  hermes-onsite, at commit 9e305ce.
+-%>
 <ul class="scale scale-<%= shows %>">
 <% for (const step of steps) { -%>
   <li class="scale__step">
