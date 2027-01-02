@@ -326,7 +326,8 @@ const CASING = [0.8, 2, 9];
 // way, from app/map/regions.json. Land borders are good to about
 // 2 kilometers (1 mile) where a neighbor writes road numbers the
 // same way, and to about 5 kilometers (3 miles) elsewhere. Coasts are
-// a few points out at sea.
+// a few points out at sea. A country's "core" is a list of plain
+// boxes, each west, south, east, north, that lie wholly inside it.
 const REGIONS = JSON.parse(
   readFileSync(new URL("regions.json", import.meta.url), "utf8"),
 );
@@ -551,17 +552,44 @@ function widthByZoom([far, middle, near]) {
   return [...curve, ...flat, 12, far, 15, middle, 18.5, near];
 }
 
+// A box as a shape: west, south, east and north become four corners.
+function boxShape([west, south, east, north]) {
+  const corners = [
+    [west, south],
+    [east, south],
+    [east, north],
+    [west, north],
+    [west, south],
+  ];
+
+  return [corners];
+}
+
+// Whether a road lies in one of these countries. The engine walks
+// every point of a shape each time it asks, so it is asked about each
+// country's plain boxes first. Most roads are in one, and a box has
+// five points where a border has hundreds.
 function isIn(...regions) {
+  const boxes = [];
   const shapes = [];
 
   for (const region of regions) {
-    const shape = REGIONS[region];
+    const { core, shape } = REGIONS[region];
     const isOne = shape.type === "Polygon";
 
+    boxes.push(...core.map(boxShape));
     shapes.push(...(isOne ? [shape.coordinates] : shape.coordinates));
   }
 
-  return ["within", { type: "MultiPolygon", coordinates: shapes }];
+  const inShape = ["within", { type: "MultiPolygon", coordinates: shapes }];
+
+  if (boxes.length === 0) {
+    return inShape;
+  }
+
+  const inBox = ["within", { type: "MultiPolygon", coordinates: boxes }];
+
+  return ["any", inBox, inShape];
 }
 
 // The length of a piece of text, as the map engine counts it. Some
