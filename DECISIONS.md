@@ -193,7 +193,10 @@ instead. The brief names screen 5 for following the car, and only the
 arrow has a gray form. By day the blue is the deeper one from the lab,
 because the pale blue of the night drawings is weak on a light map.
 The app draws the arrow over the map. It is not a layer of the map
-style. *Agent, Jan. 1.*
+style. *Agent, Jan. 1.* To undo: while the map is dragged, the arrow
+and the map are drawn by two threads, and the arrow can run ahead of
+the map's picture. If that shows in the car, make the arrow a layer
+of the style.
 
 **The map turns only when the car moves faster than 3 meters a
 second,** about 11 km/h (7 mph). Slower than that, a GPS heading is
