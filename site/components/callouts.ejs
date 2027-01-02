@@ -1,0 +1,23 @@
+<div class="callouts">
+  <div class="callouts__shot">
+    <div class="callouts__screen">
+<%- media %>
+    </div>
+<% for (const note of notes) { -%>
+    <span
+      class="marker callouts__pin"
+      aria-hidden="true"
+      style="left: <%= note.left %>%; top: <%= note.top %>%"
+    ><%= note.number %></span>
+<% } -%>
+  </div>
+  <ol class="callouts__list">
+<% for (const note of notes) { -%>
+    <li class="callouts__note">
+      <span class="marker marker-small" aria-hidden="true"
+        ><%= note.number %></span>
+      <span><%- note.html %></span>
+    </li>
+<% } -%>
+  </ol>
+</div>

@@ -1,0 +1,79 @@
+<%#
+  The head every layout shares: viewport, share tags, icons, the
+  country colors, and the site's one stylesheet and one script. Links
+  to the site's own files are relative, through `root`, so they work
+  under any base path. Share tags must be absolute, so they use
+  `canonical` and `siteUrl`. Nothing here loads from another site.
+
+  The one <style> holds a rule of colors per file in signs/. It is
+  built by site/themes.js, so the stylesheet never repeats a
+  country's color.
+
+  The short script picks the country before the page paints, so a
+  visitor never sees another country's colors flash by. A saved
+  choice comes first, then the browser's time zone, then the default.
+  Nothing is sent anywhere. It also marks the page as having a
+  script, which the stylesheet reads as `.js`. The storage key is
+  repeated in site/static/repaved.js.
+
+  Adapted from the file of the same name in hermes-onsite, at commit
+  9e305ce.
+-%>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="<%= summary %>">
+<link rel="icon" href="<%= root %>favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml"
+  href="<%= root %>docs/brand/icons/<%= defaultSign %>.svg">
+<link rel="apple-touch-icon" href="<%= root %>apple-touch-icon.png">
+<link rel="manifest" href="<%= root %>site.webmanifest">
+<link rel="canonical" href="<%= canonical %>">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="<%= siteName %>">
+<meta property="og:title" content="<%= title %>">
+<meta property="og:description" content="<%= summary %>">
+<meta property="og:url" content="<%= canonical %>">
+<meta property="og:image" content="<%= siteUrl %><%= sharePicture %>">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="<%= shareAlt %>">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="font" type="font/woff2" crossorigin
+  href="<%= root %>fonts/overpass.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin
+  href="<%= root %>fonts/figtree.woff2">
+<style>
+<%- themeCss %>
+</style>
+<link rel="stylesheet" href="<%= root %>repaved.css">
+<script>
+  (function () {
+    var page = document.documentElement;
+    var zones = <%- JSON.stringify(zones) %>;
+    var ids = <%- JSON.stringify(countries.map((one) => one.id)) %>;
+    var picked = null;
+    var chosen = "<%= defaultSign %>";
+
+    page.classList.add("js");
+
+    try {
+      picked = localStorage.getItem("repaved-signs");
+    } catch (error) {
+      // No storage: guess from the time zone.
+    }
+
+    if (ids.indexOf(picked) === -1) {
+      try {
+        picked = zones[Intl.DateTimeFormat().resolvedOptions().timeZone];
+      } catch (error) {
+        // No time zone: use the default.
+      }
+    }
+
+    if (ids.indexOf(picked) !== -1) {
+      chosen = picked;
+    }
+
+    page.dataset.theme = chosen;
+  })();
+</script>
+<script src="<%= root %>repaved.js" defer></script>

@@ -1,0 +1,20 @@
+<%#
+  The yellow diamond warning, around a paragraph that opens with a
+  bold sentence saying what to do. Only for something that can go
+  wrong. The diamond stays yellow in every country.
+
+    <!-- repaved:advice -->
+
+    **Do this parked.** Nothing here can wait for a red light.
+
+    <!-- /repaved:advice -->
+-%>
+<div class="advice">
+  <svg class="advice__sign" viewBox="0 0 44 44" aria-hidden="true">
+    <path class="advice__plate" d="M22 2L42 22L22 42L2 22Z"></path>
+    <path class="advice__mark" d="M22 12v12M22 30v.5"></path>
+  </svg>
+  <div class="advice__text">
+<%- html %>
+  </div>
+</div>

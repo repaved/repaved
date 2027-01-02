@@ -1,0 +1,67 @@
+{
+  "us": {
+    "clock": "4:35",
+    "dist": "0.4 mi",
+    "len": "6.2 mi",
+    "unit": "mph",
+    "speed": "36",
+    "limit": "40",
+    "eta": "4:52",
+    "temp": "74°",
+    "rain": "Rain after 6 PM",
+    "turn": "Left on Bay St",
+    "then": "1st Ave"
+  },
+  "uk": {
+    "clock": "16:35",
+    "dist": "0.4 mi",
+    "len": "6.2 mi",
+    "unit": "mph",
+    "speed": "36",
+    "limit": "40",
+    "eta": "16:52",
+    "temp": "14°",
+    "rain": "Rain after 18:00",
+    "turn": "Left on Bay Road",
+    "then": "Mill Lane"
+  },
+  "de": {
+    "clock": "16:35",
+    "dist": "600 m",
+    "len": "10 km",
+    "unit": "km/h",
+    "speed": "46",
+    "limit": "50",
+    "eta": "16:52",
+    "temp": "23°",
+    "rain": "Rain after 18:00",
+    "turn": "Left on Hafenstraße",
+    "then": "Marktplatz"
+  },
+  "au": {
+    "clock": "4:35",
+    "dist": "600 m",
+    "len": "10 km",
+    "unit": "km/h",
+    "speed": "46",
+    "limit": "50",
+    "eta": "4:52",
+    "temp": "23°",
+    "rain": "Rain after 6 PM",
+    "turn": "Left on Bay Street",
+    "then": "First Ave"
+  },
+  "jp": {
+    "clock": "16:35",
+    "dist": "600 m",
+    "len": "10 km",
+    "unit": "km/h",
+    "speed": "37",
+    "limit": "40",
+    "eta": "16:52",
+    "temp": "23°",
+    "rain": "Rain after 18:00",
+    "turn": "Left on Minato-dori",
+    "then": "Ekimae-dori"
+  }
+}
