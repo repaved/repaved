@@ -60,11 +60,17 @@
     // A band that opens with a paragraph puts it beside the heading.
     const opening = section.body.match(/^<p>[\s\S]*?<\/p>/);
 
+    const kind = kindOf(section, index);
+    const lead = opening ? opening[0] : "";
+
+    // A band on paper is a "row" when it has that opening paragraph.
+    const shape = lead ? "row" : "plain";
+
     return {
       ...section,
-      kind: kindOf(section, index),
-      lead: opening ? opening[0] : "",
-      after: opening ? section.body.replace(opening[0], "").trim() : "",
+      kind: kind === "paper" ? `paper-${shape}` : kind,
+      lead,
+      after: section.body.replace(lead, "").trim(),
     };
   });
 -%>
@@ -103,7 +109,7 @@
     </div>
   </section>
 <% } -%>
-<% if (band.kind === "paper" && band.lead) { -%>
+<% if (band.kind === "paper-row") { -%>
 
   <section class="band band-paper band-row" aria-labelledby="<%= band.id %>">
     <div class="band__inner wrap prose">
@@ -117,7 +123,7 @@
     </div>
   </section>
 <% } -%>
-<% if (band.kind === "paper" && !band.lead) { -%>
+<% if (band.kind === "paper-plain") { -%>
 
   <section class="band band-paper" aria-labelledby="<%= band.id %>">
     <div class="band__inner wrap prose">
