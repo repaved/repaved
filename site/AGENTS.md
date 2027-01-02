@@ -43,7 +43,8 @@ npm run serve
   after changing a sign file.
 - `./app-icons.sh` remakes `favicon.ico` and the PNG icons in
   `static/` from the United States icon. It needs `rsvg-convert` and
-  ImageMagick. Run it only when that sign changes.
+  ImageMagick. Run it only when that sign changes. `npm test` fails
+  until you do, because the script records which icon it drew from.
 
 Pull requests run the tests and the build in
 `.github/workflows/pages.yml`. A push to `main` deploys the site.
@@ -57,6 +58,11 @@ reader's browser.
 
 - Layouts, components, styles, scripts and packages live here. Page
   text lives in `README.md` and `docs/`.
+- The site's own words live in `words.json`: menus, buttons, labels
+  for screen readers and what each drawing shows. No layout, component
+  or script holds a word of its own. The words inside the drawn
+  driving screen are in `components/screens/drive-words.json`, because
+  they change with the country.
 - `README.md` is the front page. Niko owns its wording.
 - Country colors, shapes and units come from `signs/*.json`. Never
   repeat one in the stylesheet.
@@ -70,7 +76,9 @@ reader's browser.
 | `eleventy.config.js` | Layouts, addresses, titles and what is copied or skipped |
 | `build.sh` | Runs Eleventy from the repo's root |
 | `themes.js` | Turns `signs/` into each page's colors and time zones |
+| `words.json`, `words.js` | The site's own words, and the helper that fills their blanks |
 | `icons.js` | Draws `docs/brand/icons/` from `signs/` |
+| `app-icons.sh`, `app-icons.sha256` | Makes the PNG icons, and records the icon they were made from |
 | `plugins/md-links.js` | Links between pages, and out to GitHub |
 | `plugins/md-marks.js` | Anchors, the status box, tables and code blocks |
 | `plugins/md-screens.js` | Swaps a `drive-` picture for the live screen |
@@ -114,7 +122,7 @@ GitHub.
 | --- | --- |
 | Any heading | The same anchor GitHub gives it |
 | A paragraph that opens with a bold "Status:" | The status box |
-| A table | A table that scrolls sideways on a phone |
+| A table | A table that scrolls sideways on a phone, labeled with its heading and its columns |
 | A fenced code block | A framed block |
 | A `bash` block | The same, with a Copy button |
 | A picture named `drive-<country>.webp`, alone in its paragraph | The live driving screen |
@@ -141,7 +149,7 @@ file lists its options at the top.
 | `milestones` | The version table | Stops along a dashed road |
 | `callouts` | A picture, then a numbered list | The picture with numbered markers. `at` holds each marker's `[left, top]` in percent |
 | `steps` | `###` headings with text | Numbered steps with an aside on the right. `asides` names a drawing by step number |
-| `keys` | A table of keys | Key caps with what each does |
+| `keys` | A table of keys | Key caps with what each does. An arrow key's arrow is drawn. |
 | `advice` | A paragraph | The yellow diamond warning |
 | `faq` | `###` headings with text | Items that open and close, the first one open |
 | `swatches`, `specimen`, `scale`, `sample` | Tables and short samples | Live samples, for `docs/design.md` only |
@@ -174,15 +182,18 @@ block itself.
 - a sign file lacks a field, or two files claim one time zone;
 - a country has no words in `components/screens/drive-words.json`;
 - a file in `docs/brand/icons/` differs from what `icons.js` draws;
-- a table of countries in a page does not match `signs/`;
+- the United States icon has changed since `./app-icons.sh` last ran;
+- a table of countries in a page does not match `signs/`, inside a
+  `signs` block or not, or the README has no such table;
 - a token in the stylesheet is missing from `docs/design.md`, or a
   color there differs from the stylesheet;
 - a relative link or picture in the Markdown points at nothing;
 - `docs/README.md` leaves out a page, or lists one that is not there;
 - the built site has a page that did not come from `README.md` or
   `docs/`, such as an `AGENTS.md`;
-- a built page loads a file from another site, or links to a page of
-  the site that is not there.
+- a built page or the stylesheet loads a file from another site, or
+  either script has a way to reach one;
+- a built page links to a page of the site that is not there.
 
 What it cannot check is how a page looks. After a change to a layout,
 a component or the stylesheet, open every page at 1440 and 390 pixels
