@@ -34,12 +34,13 @@ private fun moveCamera(
 /**
  * Keeps the camera on the car: tilted, turned the way the car points,
  * with the car at its place on the screen. It waits until the map is
- * ready and has a size.
+ * ready and has a size. While there is no position, it leaves the
+ * camera where it is.
  */
 @Composable
 internal fun MapCameraEffect(
     map: MapLibreMap?,
-    position: CarPosition,
+    position: CarPosition?,
     heightPixels: Int,
     driverOnRight: Boolean,
 ) {
@@ -47,6 +48,7 @@ internal fun MapCameraEffect(
 
     LaunchedEffect(map, position, heightPixels, driverOnRight) {
         val ready = map ?: return@LaunchedEffect
+        val car = position ?: return@LaunchedEffect
 
         if (heightPixels == 0) {
             return@LaunchedEffect
@@ -54,7 +56,7 @@ internal fun MapCameraEffect(
 
         moveCamera(
             ready,
-            position,
+            car,
             mapPadding(heightPixels, density, driverOnRight),
         )
     }

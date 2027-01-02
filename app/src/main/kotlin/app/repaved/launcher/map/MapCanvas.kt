@@ -24,7 +24,7 @@ import org.maplibre.android.maps.MapLibreMap
  */
 @Composable
 fun MapCanvas(
-    position: CarPosition,
+    position: CarPosition?,
     night: Boolean,
     driverOnRight: Boolean,
     modifier: Modifier = Modifier,

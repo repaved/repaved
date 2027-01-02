@@ -92,5 +92,5 @@ fun carPositionFrom(
 class FixedSpot(
     spot: CarPosition,
 ) : CarPositionSource {
-    override val positions: StateFlow<CarPosition> = MutableStateFlow(spot)
+    override val positions: StateFlow<CarPosition?> = MutableStateFlow(spot)
 }

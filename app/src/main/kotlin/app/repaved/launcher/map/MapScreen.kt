@@ -40,7 +40,8 @@ private fun MapCreditInPlace(
 
 /**
  * The map from edge to edge, in day or night colors, with the credit
- * on top. It draws the car wherever the source says it is.
+ * on top. It draws the car wherever the source says it is, once the
+ * source has a position.
  */
 @Composable
 fun MapScreen(
