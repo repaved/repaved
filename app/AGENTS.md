@@ -468,6 +468,14 @@ FIX
 - Several emulators on one computer slow each other down. The same
   drag drew between 1 and 15 frames a second while four were running.
   Never compare two ways of drawing unless the computer is quiet.
+- A busy computer also brings the flat gray start far more often
+  than 1 in 27. With four emulators running, a build of `main` from
+  before step 3 showed it in 4 of 30 starts.
+- A fresh install asks for location before it reads GPS. A script
+  that wants no card grants it first, with `pm grant` and
+  `android.permission.ACCESS_FINE_LOCATION`. A test build started at
+  a typed spot reads no GPS, so it never asks. It does show the car's
+  arrow at that spot.
 
 ### Another spot, from a computer
 
