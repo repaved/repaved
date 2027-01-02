@@ -336,6 +336,18 @@ the same drive at any speed. The cost: in a faster replay, a position's
 elapsed time runs ahead of the unit's clock. *Agent, Jan. 1.* To undo:
 squeeze the elapsed times instead, and scale the speeds to match.
 
+**A value from a receiver that makes no sense is recorded as "not
+measured,"** and the fix is kept. A speed below zero is an example. A
+fix is left out whole only when it is nowhere on Earth, or older than
+the fix before it. One bad value must not make a whole recording
+unreadable, and the writer never writes a line that the reader
+refuses. *Agent, Jan. 2.*
+
+**A drive file may hold 16 MB,** about two days of driving without a
+stop. The reader refuses more, so no file can use up the unit's
+memory, and a recording ends by itself when it gets there. *Agent,
+Jan. 2.*
+
 **Both test builds carry the made-up drives** from `scenarios/drives/`,
 44 KB in all, so a replay needs no file copied to the unit. The release
 build carries none. *Agent, Jan. 1.*
