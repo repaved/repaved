@@ -15,6 +15,11 @@ val testKeyAlias = "test"
 // Both test builds wear the orange icon, which is kept in one place.
 val testBuildsResources = "src/test-builds/res"
 
+// Files that the unit tests read straight from their folders: the
+// map's style, pictures and letter files, and the country shapes.
+val mapFilesForTests = "src/main/assets/map"
+val mapShapesForTests = "map/regions.json"
+
 // The numbers come from gradle/libs.versions.toml, like every other
 // version in the build.
 val sdk = libs.versions.sdk
@@ -119,4 +124,20 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+}
+
+// Gradle runs a test again only when something it knows the test
+// uses has changed. The map's tests read files that are not code, so
+// Gradle has to be told. Without this, a broken style file passed as
+// "up to date", and a fresh clone took a pass from the build cache.
+tasks.withType<Test>().configureEach {
+    inputs
+        .dir(mapFilesForTests)
+        .withPropertyName("mapFiles")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+
+    inputs
+        .file(mapShapesForTests)
+        .withPropertyName("mapShapes")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
 }
