@@ -16,6 +16,16 @@ import java.math.BigDecimal
 const val DRIVE_HEADER =
     "elapsed,time,latitude,longitude,heading,speed,accuracy"
 
+/**
+ * The most a drive file may hold, in bytes. At one fix a second that
+ * is about two days of driving without a stop. A file past it is not
+ * read, and the recorder ends a recording before it gets there.
+ */
+const val DRIVE_FILE_LIMIT = 16L * 1024 * 1024
+
+private const val TOO_BIG =
+    "The file is larger than 16 MB. That is too big to be a drive."
+
 private const val COMMENT_MARK = "#"
 
 private const val SEPARATOR = ","
@@ -211,30 +221,39 @@ private data class NumberedLine(
     val text: String,
 )
 
-// Blank lines and comments do not count.
-private fun linesThatCount(text: String): List<NumberedLine> =
-    text
-        .removePrefix(BYTE_ORDER_MARK)
-        .lineSequence()
-        .mapIndexed { index, line -> NumberedLine(index + 1, line.trim()) }
+// The text of one line, ready to be read. Only the very first line
+// of a file can start with the unseen mark.
+private fun numbered(
+    index: Int,
+    line: String,
+): NumberedLine {
+    if (index == 0) {
+        return NumberedLine(1, line.removePrefix(BYTE_ORDER_MARK).trim())
+    }
+
+    return NumberedLine(index + 1, line.trim())
+}
+
+// Blank lines and comments do not count. The lines are looked at one
+// at a time, so a long file is never held in memory as a whole.
+private fun linesThatCount(lines: Sequence<String>): Iterator<NumberedLine> =
+    lines
+        .mapIndexed(::numbered)
         .filter { it.text.isNotEmpty() }
         .filter { !it.text.startsWith(COMMENT_MARK) }
-        .toList()
+        .iterator()
 
-/**
- * Reads a drive from the text of a drive file. It never throws. A file
- * that breaks a rule gives a BadDrive that names the line and says
- * what is wrong with it.
- */
-fun readDrive(text: String): DriveRead {
-    val lines = linesThatCount(text)
+private fun driveFrom(lines: Sequence<String>): DriveRead {
+    val counted = linesThatCount(lines)
 
-    val header =
-        lines.firstOrNull()
-            ?: return BadDrive(
-                "The file has no line that names the columns, as " +
-                    "\"$DRIVE_HEADER\".",
-            )
+    if (!counted.hasNext()) {
+        return BadDrive(
+            "The file has no line that names the columns, as " +
+                "\"$DRIVE_HEADER\".",
+        )
+    }
+
+    val header = counted.next()
 
     if (header.text != DRIVE_HEADER) {
         return BadDrive(
@@ -245,7 +264,7 @@ fun readDrive(text: String): DriveRead {
 
     val positions = mutableListOf<CarPosition>()
 
-    for (line in lines.drop(1)) {
+    for (line in counted) {
         val position =
             try {
                 positionFrom(line.text)
@@ -269,19 +288,84 @@ fun readDrive(text: String): DriveRead {
 }
 
 /**
- * Reads a drive from an open file, and closes it. It never throws. A
- * file that cannot be read to its end gives a BadDrive too.
+ * Reads a drive from the text of a drive file. It never throws. A file
+ * that breaks a rule gives a BadDrive that names the line and says
+ * what is wrong with it. So does a text past `DRIVE_FILE_LIMIT`.
  */
-fun readDrive(stream: InputStream): DriveRead {
-    val text =
-        try {
-            stream.use { it.readBytes().toString(Charsets.UTF_8) }
-        } catch (failure: IOException) {
-            return BadDrive("The file could not be read: ${failure.message}.")
+fun readDrive(text: String): DriveRead {
+    if (text.length > DRIVE_FILE_LIMIT) {
+        return BadDrive(TOO_BIG)
+    }
+
+    return driveFrom(text.lineSequence())
+}
+
+// Says that a file went past the limit while it was being read.
+private class TooBig : IOException()
+
+// Hands on what a file holds, up to the limit, and not one byte more.
+// Without it, a file of any size would be read into memory, and a big
+// enough one would end the app.
+private class UpToLimit(
+    private val stream: InputStream,
+) : InputStream() {
+    private var left = DRIVE_FILE_LIMIT
+
+    private fun count(bytes: Int) {
+        left -= bytes
+
+        if (left < 0) {
+            throw TooBig()
+        }
+    }
+
+    override fun read(): Int {
+        val byte = stream.read()
+
+        if (byte >= 0) {
+            count(1)
         }
 
-    return readDrive(text)
+        return byte
+    }
+
+    override fun read(
+        buffer: ByteArray,
+        offset: Int,
+        length: Int,
+    ): Int {
+        val bytes = stream.read(buffer, offset, length)
+
+        if (bytes > 0) {
+            count(bytes)
+        }
+
+        return bytes
+    }
+
+    override fun close() {
+        stream.close()
+    }
 }
+
+/**
+ * Reads a drive from an open file, and closes it. It never throws. A
+ * file that cannot be read to its end gives a BadDrive, and so does
+ * one past `DRIVE_FILE_LIMIT`. Reading a long drive takes a while, so
+ * keep it off the main thread.
+ */
+fun readDrive(stream: InputStream): DriveRead =
+    try {
+        UpToLimit(stream).bufferedReader().use { reader ->
+            driveFrom(reader.lineSequence())
+        }
+    } catch (big: TooBig) {
+        BadDrive(TOO_BIG)
+    } catch (failure: IOException) {
+        val reason = quoted(failure.message ?: "no reason was given")
+
+        BadDrive("The file could not be read: $reason.")
+    }
 
 // Whether a latitude or a longitude is a real one.
 private fun onEarth(
