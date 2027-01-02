@@ -14,6 +14,7 @@ commit that brings it in.
 | [Gson](https://github.com/google/gson) | Apache-2.0 | Reads map data for the map engine, as a library that it brings in | Inside the app |
 | [Timber](https://github.com/JakeWharton/timber) | Apache-2.0 | Logging for the map engine, as a library that it brings in | Inside the app |
 | [Gradle wrapper](https://github.com/gradle/gradle) | Apache-2.0 | The small program that fetches Gradle. It builds the app and does not ship in it. | `gradlew`, `gradlew.bat`, `gradle/wrapper/` |
+| [sdf_font_tools](https://github.com/stadiamaps/sdf_font_tools), `build_pbf_glyphs` 1.5.1 | BSD-3-Clause | Nothing is copied. It turns the map's fonts into letter files, and does not ship. | `app/map/make.glyphs.sh` runs it |
 
 ## Data and services
 
