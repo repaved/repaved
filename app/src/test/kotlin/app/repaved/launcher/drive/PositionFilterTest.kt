@@ -33,7 +33,7 @@ private const val FULL_TURN = 360.0
 private const val GOOD_ACCURACY = 5.0
 
 /** A place in meters east and north of the origin. */
-private class Spot(
+private class TrackSpot(
     val east: Double,
     val north: Double,
 ) {
@@ -49,7 +49,7 @@ private fun northOf(place: FilteredPlace): Double =
 
 private fun metersBetween(
     place: FilteredPlace,
-    spot: Spot,
+    spot: TrackSpot,
 ): Double {
     val east = eastOf(place) - spot.east
     val north = northOf(place) - spot.north
@@ -58,7 +58,7 @@ private fun metersBetween(
 }
 
 private fun PositionFilter.fix(
-    spot: Spot,
+    spot: TrackSpot,
     seconds: Int,
     speed: Double?,
     heading: Double?,
@@ -77,10 +77,10 @@ private fun PositionFilter.fix(
 
 /** Drives north at town speed for `seconds`, one fix a second. */
 private fun PositionFilter.driveNorth(seconds: Int): FilteredPlace {
-    var place = fix(Spot(0.0, 0.0), 0, TOWN_SPEED, NORTH)
+    var place = fix(TrackSpot(0.0, 0.0), 0, TOWN_SPEED, NORTH)
 
     for (second in 1..seconds) {
-        val spot = Spot(0.0, TOWN_SPEED * second)
+        val spot = TrackSpot(0.0, TOWN_SPEED * second)
 
         place = fix(spot, second, TOWN_SPEED, NORTH)
     }
@@ -100,10 +100,10 @@ class PositionFilterTest {
         var counted = 0
 
         for (second in 0..120) {
-            val truth = Spot(0.0, TOWN_SPEED * second)
+            val truth = TrackSpot(0.0, TOWN_SPEED * second)
 
             val noisy =
-                Spot(
+                TrackSpot(
                     chance.nextGaussian() * 3,
                     TOWN_SPEED * second + chance.nextGaussian() * 3,
                 )
@@ -145,12 +145,12 @@ class PositionFilterTest {
 
         filter.driveNorth(19)
 
-        val leap = filter.fix(Spot(40.0, 300.0), 20, TOWN_SPEED, NORTH)
+        val leap = filter.fix(TrackSpot(40.0, 300.0), 20, TOWN_SPEED, NORTH)
 
         assertFalse(leap.taken)
-        assertTrue(metersBetween(leap, Spot(0.0, 300.0)) < 3.0)
+        assertTrue(metersBetween(leap, TrackSpot(0.0, 300.0)) < 3.0)
 
-        val next = filter.fix(Spot(0.0, 315.0), 21, TOWN_SPEED, NORTH)
+        val next = filter.fix(TrackSpot(0.0, 315.0), 21, TOWN_SPEED, NORTH)
 
         assertTrue(next.taken)
     }
@@ -161,14 +161,14 @@ class PositionFilterTest {
 
         filter.driveNorth(19)
 
-        val first = filter.fix(Spot(40.0, 300.0), 20, TOWN_SPEED, NORTH)
-        val second = filter.fix(Spot(40.0, 315.0), 21, TOWN_SPEED, NORTH)
-        val third = filter.fix(Spot(40.0, 330.0), 22, TOWN_SPEED, NORTH)
+        val first = filter.fix(TrackSpot(40.0, 300.0), 20, TOWN_SPEED, NORTH)
+        val second = filter.fix(TrackSpot(40.0, 315.0), 21, TOWN_SPEED, NORTH)
+        val third = filter.fix(TrackSpot(40.0, 330.0), 22, TOWN_SPEED, NORTH)
 
         assertFalse(first.taken)
         assertFalse(second.taken)
         assertTrue(third.taken)
-        assertTrue(metersBetween(third, Spot(40.0, 330.0)) < 1.0)
+        assertTrue(metersBetween(third, TrackSpot(40.0, 330.0)) < 1.0)
     }
 
     @Test
@@ -182,7 +182,7 @@ class PositionFilterTest {
         // Thirty seconds at a red light, with the usual scatter.
         repeat(30) {
             val scattered =
-                Spot(
+                TrackSpot(
                     chance.nextGaussian() * 2,
                     285.0 + chance.nextGaussian() * 2,
                 )
@@ -193,14 +193,14 @@ class PositionFilterTest {
 
         // A reflection puts the fix 60 meters to the side.
         repeat(10) {
-            val leap = filter.fix(Spot(60.0, 285.0), second, 0.0, null)
+            val leap = filter.fix(TrackSpot(60.0, 285.0), second, 0.0, null)
 
             assertFalse(leap.taken)
-            assertTrue(metersBetween(leap, Spot(0.0, 285.0)) < 5.0)
+            assertTrue(metersBetween(leap, TrackSpot(0.0, 285.0)) < 5.0)
             second += 1
         }
 
-        val back = filter.fix(Spot(1.0, 285.0), second, 0.0, null)
+        val back = filter.fix(TrackSpot(1.0, 285.0), second, 0.0, null)
 
         assertTrue(back.taken)
     }
@@ -213,14 +213,14 @@ class PositionFilterTest {
         filter.driveNorth(19)
 
         repeat(30) {
-            filter.fix(Spot(0.0, 285.0), second, 0.0, null, still = true)
+            filter.fix(TrackSpot(0.0, 285.0), second, 0.0, null, still = true)
             second += 1
         }
 
         repeat(60) {
             val leap =
                 filter.fix(
-                    Spot(60.0, 285.0),
+                    TrackSpot(60.0, 285.0),
                     second,
                     0.0,
                     null,
@@ -239,10 +239,10 @@ class PositionFilterTest {
         filter.driveNorth(19)
 
         // Forty seconds with no fix. The road bent east inside.
-        val out = filter.fix(Spot(350.0, 700.0), 60, TOWN_SPEED, 90.0)
+        val out = filter.fix(TrackSpot(350.0, 700.0), 60, TOWN_SPEED, 90.0)
 
         assertTrue(out.taken)
-        assertTrue(metersBetween(out, Spot(350.0, 700.0)) < 10.0)
+        assertTrue(metersBetween(out, TrackSpot(350.0, 700.0)) < 10.0)
     }
 
     @Test
@@ -251,7 +251,7 @@ class PositionFilterTest {
 
         filter.driveNorth(19)
 
-        val far = Spot(5_000.0, 5_000.0)
+        val far = TrackSpot(5_000.0, 5_000.0)
         val out = filter.fix(far, 200, 0.0, null)
 
         assertTrue(out.taken)
@@ -264,7 +264,7 @@ class PositionFilterTest {
 
         filter.driveNorth(19)
 
-        val late = filter.fix(Spot(0.0, 0.0), 19, TOWN_SPEED, NORTH)
+        val late = filter.fix(TrackSpot(0.0, 0.0), 19, TOWN_SPEED, NORTH)
 
         assertFalse(late.taken)
     }
@@ -276,17 +276,17 @@ class PositionFilterTest {
         val newest = filter.driveNorth(19)
 
         // The fix for second 16 arrives after the one for second 19.
-        val late = filter.fix(Spot(0.0, 240.0), 16, TOWN_SPEED, NORTH)
+        val late = filter.fix(TrackSpot(0.0, 240.0), 16, TOWN_SPEED, NORTH)
 
         assertFalse(late.taken)
         assertEquals(newest.latitude, late.latitude, 0.0)
         assertEquals(newest.longitude, late.longitude, 0.0)
 
         // The drive goes on from where it was, not from the late fix.
-        val next = filter.fix(Spot(0.0, 300.0), 20, TOWN_SPEED, NORTH)
+        val next = filter.fix(TrackSpot(0.0, 300.0), 20, TOWN_SPEED, NORTH)
 
         assertTrue(next.taken)
-        assertTrue(metersBetween(next, Spot(0.0, 300.0)) < 1.0)
+        assertTrue(metersBetween(next, TrackSpot(0.0, 300.0)) < 1.0)
     }
 
     @Test
@@ -298,17 +298,17 @@ class PositionFilterTest {
 
         // A minute at rest. The model becomes sure of the place.
         repeat(60) {
-            filter.fix(Spot(0.0, 285.0), second, 0.0, null, still = true)
+            filter.fix(TrackSpot(0.0, 285.0), second, 0.0, null, still = true)
             second += 1
         }
 
         // The car pulls away: 6, 12 and 19 meters on.
-        filter.fix(Spot(0.0, 291.0), second, 4.0, NORTH)
-        filter.fix(Spot(0.0, 297.0), second + 1, 6.0, NORTH)
+        filter.fix(TrackSpot(0.0, 291.0), second, 4.0, NORTH)
+        filter.fix(TrackSpot(0.0, 297.0), second + 1, 6.0, NORTH)
 
-        val third = filter.fix(Spot(0.0, 304.0), second + 2, 7.0, NORTH)
+        val third = filter.fix(TrackSpot(0.0, 304.0), second + 2, 7.0, NORTH)
 
-        assertTrue(metersBetween(third, Spot(0.0, 304.0)) < 2.0)
+        assertTrue(metersBetween(third, TrackSpot(0.0, 304.0)) < 2.0)
     }
 
     @Test
@@ -319,7 +319,7 @@ class PositionFilterTest {
         for (second in 0..20) {
             val along = 10.0 * second
 
-            filter.fix(Spot(along, along), second, null, null)
+            filter.fix(TrackSpot(along, along), second, null, null)
         }
 
         val course = filter.course
@@ -337,7 +337,7 @@ class PositionFilterTest {
         filter.driveNorth(19)
 
         repeat(10) {
-            filter.fix(Spot(0.0, 285.0), second, 0.0, null)
+            filter.fix(TrackSpot(0.0, 285.0), second, 0.0, null)
             second += 1
         }
 
