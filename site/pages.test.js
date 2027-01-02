@@ -3,7 +3,9 @@
 //
 // - Every relative link and picture in the Markdown points at a file
 //   that exists, and every #fragment at a heading that exists.
-// - Every table of countries matches the files in signs/.
+// - Every table of countries matches the files in signs/, and the
+//   README has one. A table of countries is any table with the
+//   columns "Sign" and "Country", inside a comment block or not.
 // - The built site holds only pages that came from README.md and
 //   docs/. No AGENTS.md and no notes for builders.
 // - No built page loads anything from another site, and every link
@@ -19,7 +21,6 @@ import { fileURLToPath } from "node:url";
 
 import Eleventy from "@11ty/eleventy";
 import MarkdownIt from "markdown-it";
-import commentBlocks, { parseBlocks } from "markdown-it-comment-blocks";
 
 import { slugOf } from "./plugins/md-marks.js";
 import { countrySigns } from "./themes.js";
@@ -34,16 +35,13 @@ const DOCS_DIR = "docs";
 
 const STATIC_DIR = "site/static";
 
-const COMPONENTS_DIR = "site/components";
-
 // Folders that are copied to the site as they are.
 const COPIED = ["docs/brand/", "docs/screens/"];
 
 const NOT_A_PAGE = "AGENTS.md";
 
-const NAMESPACE = "repaved";
-
-const SIGNS_BLOCK = "signs";
+// The columns that make a table a table of countries.
+const COUNTRY_COLUMNS = ["Sign", "Country"];
 
 const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
 
@@ -115,32 +113,48 @@ function addressesOf(path) {
   return found;
 }
 
-// Every component by name, each drawing nothing. Reading a page's
-// blocks needs the names and never calls one.
-function componentNames() {
-  const names = {};
+// Every table in a Markdown file: its columns, its rows as objects
+// keyed by column, and the line it starts on. Each cell is the
+// Markdown as written.
+function tablesOf(path) {
+  const md = new MarkdownIt({ html: true });
+  const tokens = md.parse(readFileSync(path, "utf8"), {});
+  const tables = [];
+  let table = null;
+  let row = null;
 
-  for (const file of readdirSync(COMPONENTS_DIR)) {
-    if (file.endsWith(".ejs")) {
-      names[file.replace(/\.ejs$/, "")] = () => "";
+  tokens.forEach((token, index) => {
+    if (token.type === "table_open") {
+      table = { line: token.map[0] + 1, columns: [], rows: [] };
+      tables.push(table);
     }
-  }
 
-  return names;
+    if (token.type === "tr_open") {
+      row = [];
+    }
+
+    if (token.type === "th_open") {
+      table.columns.push(tokens[index + 1].content.trim());
+    }
+
+    if (token.type === "td_open") {
+      row.push(tokens[index + 1].content.trim());
+    }
+
+    if (token.type === "tr_close" && row.length > 0) {
+      const cells = row;
+
+      table.rows.push(Object.fromEntries(
+        table.columns.map((column, at) => [column, cells[at] ?? ""]),
+      ));
+    }
+  });
+
+  return tables;
 }
 
-// The comment blocks in a Markdown file, with none of them drawn.
-function blocksOf(path) {
-  const md = new MarkdownIt({ html: true });
-
-  md.use(commentBlocks, {
-    namespace: NAMESPACE,
-    components: componentNames(),
-  });
-
-  return parseBlocks(md, readFileSync(path, "utf8"), {
-    page: { inputPath: `./${path}` },
-  });
+function isCountryTable(table) {
+  return COUNTRY_COLUMNS.every((column) => table.columns.includes(column));
 }
 
 function isFile(path) {
@@ -242,25 +256,28 @@ function byId(one, other) {
   return one.id.localeCompare(other.id);
 }
 
+const expectedRows = rowsFor(countrySigns()).sort(byId);
+
+function countryTablesOf(path) {
+  return tablesOf(path).filter(isCountryTable);
+}
+
+test("the README has a table of countries", () => {
+  assert.ok(
+    countryTablesOf(HOME_PAGE).length > 0,
+    `${HOME_PAGE} has no table with the columns Sign and Country`,
+  );
+});
+
 test("every table of countries matches the files in signs/", () => {
   const signs = countrySigns();
-  const expected = rowsFor(signs).sort(byId);
-  let tables = 0;
 
   for (const path of pages) {
-    for (const block of blocksOf(path)) {
-      if (block.name !== SIGNS_BLOCK) {
-        continue;
-      }
-
-      tables += 1;
-
-      assert.deepEqual(rowsIn(block.table, signs).sort(byId), expected,
-        `${path}, line ${block.line}`);
+    for (const table of countryTablesOf(path)) {
+      assert.deepEqual(rowsIn(table, signs).sort(byId), expectedRows,
+        `${path}, line ${table.line}`);
     }
   }
-
-  assert.ok(tables > 0, "no page has a table of countries");
 });
 
 // ---- The built site ---------------------------------------------------
