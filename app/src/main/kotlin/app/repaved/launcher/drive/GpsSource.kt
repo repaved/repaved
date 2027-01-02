@@ -74,13 +74,24 @@ private fun carPositionFrom(location: Location): CarPosition =
  * Android has none. Nothing it reads is sent anywhere.
  *
  * `positions` is steadied for the map. `fixes` holds the same fixes
- * as the receiver gave them, for a recording.
+ * as the receiver gave them, for a recording. Both get one value for
+ * each fix, on the main thread.
+ *
+ * On a unit with no GPS receiver, it never listens and never has a
+ * position. The map then shows no car, because nobody knows where
+ * the car is. `hasReceiver` says which kind of unit this is.
  */
 class GpsSource internal constructor(
     private val app: Application,
-    private val manager: LocationManager,
+    private val manager: LocationManager?,
 ) : CarPositionSource,
     CarPositionAge {
+    /** False on a unit that has no GPS receiver at all. */
+    val hasReceiver: Boolean =
+        manager
+            ?.allProviders
+            ?.contains(LocationManager.GPS_PROVIDER) == true
+
     private val steady = MutableStateFlow<CarPosition?>(null)
     private val raw = MutableStateFlow<CarPosition?>(null)
     private val gray = MutableStateFlow(true)
@@ -146,13 +157,13 @@ class GpsSource internal constructor(
      * right town before the first fix. It stays marked old.
      */
     @SuppressLint("MissingPermission")
-    private fun showLastKnown() {
+    private fun showLastKnown(receiver: LocationManager) {
         if (steady.value != null) {
             return
         }
 
         val last =
-            manager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
+            receiver.getLastKnownLocation(LocationManager.GPS_PROVIDER)
                 ?: return
 
         steady.value = carPositionFrom(last).copy(heading = null)
@@ -170,13 +181,19 @@ class GpsSource internal constructor(
             return
         }
 
+        if (!hasReceiver) {
+            return
+        }
+
         if (!allowed()) {
             return
         }
 
-        showLastKnown()
+        val receiver = manager ?: return
 
-        manager.requestLocationUpdates(
+        showLastKnown(receiver)
+
+        receiver.requestLocationUpdates(
             LocationManager.GPS_PROVIDER,
             FIX_EVERY,
             FIX_EVERY_METERS,
@@ -193,7 +210,7 @@ class GpsSource internal constructor(
             return
         }
 
-        manager.removeUpdates(listener)
+        manager?.removeUpdates(listener)
         handler.removeCallbacks(goOld)
 
         gray.value = true
@@ -244,10 +261,11 @@ private class GpsWatcher(
 }
 
 /**
- * The GPS source, or null when the unit has no GPS receiver. There
- * is one for the whole app, however often this is called.
+ * The GPS source. There is one for the whole app, however often this
+ * is called. A unit with no GPS receiver gets one too. It never has
+ * a position, so the map shows no car there.
  */
-fun gpsSource(context: Context): GpsSource? {
+fun gpsSource(context: Context): GpsSource {
     val existing = shared
 
     if (existing != null) {
@@ -255,15 +273,7 @@ fun gpsSource(context: Context): GpsSource? {
     }
 
     val app = context.applicationContext as Application
-
-    val manager =
-        app.getSystemService(LocationManager::class.java)
-            ?: return null
-
-    if (!manager.allProviders.contains(LocationManager.GPS_PROVIDER)) {
-        return null
-    }
-
+    val manager = app.getSystemService(LocationManager::class.java)
     val source = GpsSource(app, manager)
 
     app.registerActivityLifecycleCallbacks(GpsWatcher(source))
