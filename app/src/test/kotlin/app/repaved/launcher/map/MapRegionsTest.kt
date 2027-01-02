@@ -20,9 +20,12 @@ private class Town(
     val longitude: Double,
 )
 
-// Towns near each border that the shapes must get right. A town that
-// sits on the line itself is left out: the shapes are only good to a
-// few kilometers.
+// Towns that the shapes must get right. A border is nudged out a
+// little, so a town that sits on the line itself is in, and so is the
+// town across the bridge from it. Along France and Luxembourg the
+// German border is nudged in, because those two write motorway
+// numbers the way Germany does. There a German town on the line,
+// such as Kehl, is out.
 private val INSIDE =
     mapOf(
         "us" to
@@ -30,35 +33,86 @@ private val INSIDE =
                 Town("Naples, Florida", 26.142, -81.795),
                 Town("Key West", 24.555, -81.780),
                 Town("Seattle", 47.606, -122.332),
-                Town("San Diego", 32.716, -117.161),
                 Town("Buffalo", 42.886, -78.878),
-                Town("Las Cruces", 32.320, -106.760),
-                Town("McAllen", 26.203, -98.230),
-                Town("Machias, Maine", 44.715, -67.461),
                 Town("Anchorage", 61.218, -149.900),
                 Town("Juneau", 58.302, -134.420),
                 Town("Honolulu", 21.307, -157.858),
+                // On the line with Mexico.
+                Town("San Ysidro", 32.552, -117.043),
+                Town("Calexico", 32.679, -115.499),
+                Town("Nogales, Arizona", 31.340, -110.934),
+                Town("Douglas", 31.345, -109.545),
+                Town("El Paso", 31.759, -106.487),
+                Town("Del Rio", 29.363, -100.897),
+                Town("Eagle Pass", 28.709, -100.499),
+                Town("Laredo", 27.506, -99.507),
+                Town("Brownsville", 25.930, -97.484),
+                // On the line with Canada.
+                Town("Blaine", 48.994, -122.747),
+                Town("Point Roberts", 48.985, -123.070),
+                Town("Sweetgrass", 48.998, -111.960),
+                Town("Pembina", 48.966, -97.244),
+                Town("International Falls", 48.601, -93.411),
+                Town("Sault Ste. Marie, Michigan", 46.495, -84.345),
+                Town("Port Huron", 42.971, -82.425),
+                Town("Detroit", 42.331, -83.046),
+                Town("Niagara Falls, New York", 43.094, -79.057),
+                Town("Ogdensburg", 44.694, -75.486),
+                Town("Derby Line", 45.005, -72.099),
+                Town("Madawaska", 47.355, -68.322),
+                Town("Houlton", 46.126, -67.840),
+                Town("Calais, Maine", 45.189, -67.279),
+                Town("Eastport", 44.906, -66.990),
+                Town("Hyder", 55.917, -130.024),
+                Town("Skagway", 59.458, -135.314),
             ),
-        "gb" to
+        "uk" to
             listOf(
                 Town("London", 51.507, -0.128),
                 Town("Dover", 51.128, 1.313),
                 Town("Belfast", 54.597, -5.930),
-                Town("Enniskillen", 54.344, -7.632),
                 Town("Lerwick", 60.155, -1.145),
                 Town("Penzance", 50.118, -5.537),
+                // On the line with Ireland.
+                Town("Derry", 54.996, -7.309),
+                Town("Strabane", 54.827, -7.463),
+                Town("Belleek", 54.479, -8.093),
+                Town("Enniskillen", 54.344, -7.632),
+                Town("Aughnacloy", 54.413, -6.979),
+                Town("Armagh", 54.350, -6.655),
+                Town("Newry", 54.175, -6.339),
+                Town("Warrenpoint", 54.100, -6.250),
             ),
         "de" to
             listOf(
                 Town("Berlin", 52.517, 13.389),
-                Town("Aachen", 50.776, 6.084),
-                Town("Offenburg", 48.473, 7.944),
-                Town("Freiburg", 47.999, 7.842),
-                Town("Trier", 49.750, 6.637),
-                Town("Passau", 48.567, 13.431),
-                Town("Bautzen", 51.181, 14.424),
                 Town("Kiel", 54.323, 10.123),
                 Town("Bergen on Rügen", 54.418, 13.433),
+                // On the line with its other neighbors.
+                Town("Flensburg", 54.793, 9.447),
+                Town("Emden", 53.367, 7.206),
+                Town("Gronau", 52.210, 7.020),
+                Town("Kleve", 51.790, 6.140),
+                Town("Herzogenrath", 50.870, 6.090),
+                Town("Aachen", 50.776, 6.084),
+                Town("Konstanz", 47.678, 9.173),
+                Town("Lindau", 47.550, 9.690),
+                Town("Garmisch-Partenkirchen", 47.492, 11.096),
+                Town("Bad Reichenhall", 47.720, 12.880),
+                Town("Passau", 48.567, 13.431),
+                Town("Furth im Wald", 49.310, 12.840),
+                Town("Zittau", 50.897, 14.807),
+                Town("Görlitz", 51.153, 14.987),
+                Town("Frankfurt (Oder)", 52.347, 14.551),
+                // A few kilometers in from France and Luxembourg.
+                Town("Trier", 49.750, 6.637),
+                Town("Saarbrücken", 49.234, 6.997),
+                Town("Zweibrücken", 49.247, 7.369),
+                Town("Pirmasens", 49.200, 7.600),
+                Town("Karlsruhe", 49.009, 8.404),
+                Town("Rastatt", 48.858, 8.203),
+                Town("Offenburg", 48.473, 7.944),
+                Town("Freiburg", 47.999, 7.842),
             ),
         "au" to
             listOf(
@@ -85,33 +139,59 @@ private val OUTSIDE =
         "us" to
             listOf(
                 Town("Toronto", 43.653, -79.383),
+                Town("London, Ontario", 42.984, -81.246),
                 Town("Vancouver", 49.283, -123.121),
                 Town("Victoria", 48.428, -123.366),
+                Town("Winnipeg", 49.895, -97.138),
                 Town("Montreal", 45.502, -73.567),
+                Town("Fredericton", 45.964, -66.643),
+                Town("Whitehorse", 60.720, -135.057),
+                Town("Ensenada", 31.866, -116.596),
+                Town("Hermosillo", 29.073, -110.956),
+                Town("Chihuahua", 28.633, -106.069),
+                Town("Monterrey", 25.686, -100.316),
                 Town("Nassau", 25.047, -77.355),
                 Town("Havana", 23.113, -82.366),
-                Town("Whitehorse", 60.720, -135.057),
                 Town("San Juan, Puerto Rico", 18.466, -66.106),
             ),
-        "gb" to
+        "uk" to
             listOf(
                 Town("Dublin", 53.350, -6.260),
+                Town("Drogheda", 53.718, -6.348),
                 Town("Dundalk", 54.000, -6.405),
-                Town("Letterkenny", 54.950, -7.734),
+                Town("Monaghan", 54.249, -6.968),
+                Town("Cavan", 53.990, -7.360),
                 Town("Sligo", 54.270, -8.470),
+                Town("Donegal", 54.654, -8.110),
+                Town("Letterkenny", 54.950, -7.734),
                 Town("Calais", 50.951, 1.859),
                 Town("St. Helier", 49.186, -2.106),
             ),
         "de" to
             listOf(
-                Town("Strasbourg", 48.573, 7.752),
+                // France and Luxembourg, right up to the line.
+                Town("Saint-Louis", 47.590, 7.562),
                 Town("Mulhouse", 47.750, 7.335),
+                Town("Strasbourg", 48.573, 7.752),
                 Town("Haguenau", 48.816, 7.790),
+                Town("Lauterbourg", 48.975, 8.178),
+                Town("Wissembourg", 49.037, 7.945),
+                Town("Sarreguemines", 49.110, 7.068),
+                Town("Forbach", 49.188, 6.900),
                 Town("Metz", 49.119, 6.176),
+                Town("Schengen", 49.470, 6.366),
+                Town("Remich", 49.545, 6.367),
+                Town("Grevenmacher", 49.680, 6.440),
+                Town("Wasserbillig", 49.715, 6.500),
                 Town("Luxembourg", 49.611, 6.130),
-                Town("Venlo", 51.370, 6.172),
-                Town("Szczecin", 53.428, 14.553),
+                // Its other neighbors, well past the line.
                 Town("Liège", 50.633, 5.567),
+                Town("Eindhoven", 51.440, 5.470),
+                Town("Szczecin", 53.428, 14.553),
+                Town("Poznań", 52.410, 16.930),
+                Town("Prague", 50.080, 14.440),
+                Town("Innsbruck", 47.270, 11.390),
+                Town("Zurich", 47.377, 8.542),
             ),
         "au" to
             listOf(

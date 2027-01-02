@@ -338,7 +338,7 @@ const REGIONS = JSON.parse(
 //
 // English is shortened only where it is the language of the streets,
 // because French and Spanish names end in some of the same words.
-const ENGLISH_REGIONS = ["us", "gb", "au"];
+const ENGLISH_REGIONS = ["us", "uk", "au"];
 
 const ENGLISH_WORDS = [
   ["Avenue", "Ave"],
@@ -1143,8 +1143,8 @@ function britishShield() {
   const kind = ["get", "class"];
 
   return shieldLayer({
-    id: "shield-gb",
-    filter: withNumber(["all", ["has", "ref"], isShort, isIn("gb")]),
+    id: "shield-uk",
+    filter: withNumber(["all", ["has", "ref"], isShort, isIn("uk")]),
     text: withNumber(number),
     icon: withNumber([
       "match",
@@ -1241,7 +1241,7 @@ function plainShield() {
     isCountyRoad(),
     isGermanNumber(),
     isAustralianNumber(),
-    isIn("gb"),
+    isIn("uk"),
     isIn("jp"),
   ];
   const isShort = fits(number, LONGEST_NUMBER);
