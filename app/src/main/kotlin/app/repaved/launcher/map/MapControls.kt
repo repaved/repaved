@@ -42,6 +42,12 @@ private const val ZOOM_STEP = 1.0
 // share of the height on a taller screen.
 private const val ZOOM_DOWN_BIAS = 285.5f / 480f * 2f - 1f
 
+// How far across the screen something is placed: hard against the
+// left edge, or hard against the right.
+private const val AT_LEFT = -1f
+
+private const val AT_RIGHT = 1f
+
 // A plus or minus sign fills this much of its square.
 private const val SIGN_INSET = 5f / 24f
 
@@ -158,7 +164,7 @@ internal fun MapControls(
 
     // With the driver on the left, the cards and the zoom buttons
     // are on the right and Recenter is on the left.
-    val zoomBias = if (driverOnRight) -1f else 1f
+    val zoomBias = if (driverOnRight) AT_LEFT else AT_RIGHT
 
     val zoomPlace = BiasAbsoluteAlignment(zoomBias, ZOOM_DOWN_BIAS)
 
