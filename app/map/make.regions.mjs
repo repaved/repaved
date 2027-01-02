@@ -167,6 +167,32 @@ const HAWAII = [
   [-160.6, 22.5],
 ];
 
+// The island of Ireland, for street words only. English is a street
+// language on both sides of its one border, so the whole island is
+// one shape, and Northern Ireland is in this one and in the United
+// Kingdom's.
+const IRELAND = [
+  [-11.0, 51.2],
+  [-5.9, 51.2],
+  [-5.85, 52.0],
+  [-5.35, 53.4],
+  [-5.2, 54.3],
+  [-5.33, 54.85],
+  [-5.9, 55.27],
+  [-6.3, 55.45],
+  [-7.0, 55.6],
+  [-9.0, 55.6],
+  [-11.0, 54.5],
+];
+
+// New Zealand, for street words only.
+const NEW_ZEALAND = [
+  [165.5, -48.0],
+  [179.5, -48.0],
+  [179.5, -33.5],
+  [165.5, -33.5],
+];
+
 // Australia and Japan have no land border, so each is sea points
 // alone.
 const AUSTRALIA = [
@@ -231,7 +257,9 @@ const BOXES = {
     [8.5, 48.0, 12.0, 53.8],
     [12.0, 51.2, 14.0, 53.8],
   ],
+  ie: [],
   au: [],
+  nz: [],
   jp: [],
 };
 
@@ -576,8 +604,10 @@ function main() {
   const shapes = {
     us: unitedStates(),
     uk: unitedKingdom(),
+    ie: { type: "Polygon", coordinates: [closed(IRELAND)] },
     de: germany(),
     au: { type: "Polygon", coordinates: [closed(AUSTRALIA)] },
+    nz: { type: "Polygon", coordinates: [closed(NEW_ZEALAND)] },
     jp: { type: "Polygon", coordinates: [closed(JAPAN)] },
   };
   const regions = {};

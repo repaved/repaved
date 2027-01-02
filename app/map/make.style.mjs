@@ -347,7 +347,10 @@ const REGIONS = JSON.parse(
 //
 // English is shortened only where it is the language of the streets,
 // because French and Spanish names end in some of the same words.
-const ENGLISH_REGIONS = ["us", "uk", "au"];
+// The list is the countries with a shape so far. It leaves out
+// others where English is on the street signs, such as Canada, whose
+// shape would have to leave out Quebec.
+const ENGLISH_REGIONS = ["us", "uk", "ie", "au", "nz"];
 
 const ENGLISH_WORDS = [
   ["Avenue", "Ave"],

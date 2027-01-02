@@ -18,6 +18,12 @@ private val LONDON = 51.5074 to -0.1278
 
 private val SYDNEY = -33.8688 to 151.2093
 
+private val DUBLIN = 53.3498 to -6.2603
+
+private val AUCKLAND = -36.8485 to 174.7633
+
+private val TORONTO = 43.6532 to -79.3832
+
 private val BERLIN = 52.5170 to 13.3889
 
 private val VIENNA = 48.2082 to 16.3738
@@ -64,6 +70,20 @@ class MapWordsTest {
         assertEquals("Yurong Pkwy", drawn("Yurong Parkway", SYDNEY))
         assertEquals("Speer Blvd", drawn("Speer Boulevard", DENVER))
         assertEquals("Lake Shore Dr", drawn("Lake Shore Drive", CHICAGO))
+    }
+
+    @Test
+    fun `English is shortened in Ireland and New Zealand too`() {
+        assertEquals("Parnell St", drawn("Parnell Street", DUBLIN))
+        assertEquals("Cathedral St", drawn("Cathedral Street", DUBLIN))
+        assertEquals("Queen St", drawn("Queen Street", AUCKLAND))
+    }
+
+    @Test
+    fun `English is left long where the style has no shape yet`() {
+        // Canada's shape would have to leave out Quebec, where a name
+        // can end in "Avenue" or "Place" and be French.
+        assertEquals("Yonge Street", drawn("Yonge Street", TORONTO))
     }
 
     @Test

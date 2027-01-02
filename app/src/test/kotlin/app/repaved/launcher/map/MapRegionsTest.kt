@@ -83,6 +83,23 @@ private val INSIDE =
                 Town("Newry", 54.175, -6.339),
                 Town("Warrenpoint", 54.100, -6.250),
             ),
+        "ie" to
+            listOf(
+                Town("Dublin", 53.350, -6.260),
+                Town("Cork", 51.898, -8.476),
+                Town("Galway", 53.271, -9.049),
+                Town("Letterkenny", 54.950, -7.734),
+                Town("Wexford", 52.336, -6.463),
+                // The whole island is one shape for street words.
+                Town("Belfast", 54.597, -5.930),
+            ),
+        "nz" to
+            listOf(
+                Town("Auckland", -36.848, 174.763),
+                Town("Wellington", -41.287, 174.776),
+                Town("Christchurch", -43.532, 172.636),
+                Town("Invercargill", -46.413, 168.354),
+            ),
         "de" to
             listOf(
                 Town("Berlin", 52.517, 13.389),
@@ -166,6 +183,22 @@ private val OUTSIDE =
                 Town("Letterkenny", 54.950, -7.734),
                 Town("Calais", 50.951, 1.859),
                 Town("St. Helier", 49.186, -2.106),
+            ),
+        "ie" to
+            listOf(
+                Town("Holyhead", 53.309, -4.633),
+                Town("Fishguard", 51.994, -4.976),
+                Town("Douglas, Isle of Man", 54.150, -4.482),
+                Town("Stranraer", 54.903, -5.027),
+                Town("Campbeltown", 55.425, -5.605),
+                Town("Port Ellen", 55.628, -6.190),
+            ),
+        "nz" to
+            listOf(
+                Town("Sydney", -33.869, 151.209),
+                Town("Hobart", -42.882, 147.327),
+                Town("Nouméa", -22.275, 166.458),
+                Town("Suva", -18.142, 178.442),
             ),
         "de" to
             listOf(
