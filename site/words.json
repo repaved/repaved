@@ -10,7 +10,8 @@
   "onThisPage": "On this page",
   "wrongOnPage": "Something wrong on this page?",
   "fixOnGitHub": "Fix it on GitHub",
-  "table": "Table",
+  "table": "Table: {columns}",
+  "tableUnder": "Table under {heading}: {columns}",
   "tour": {
     "tabs": "Screens",
     "play": "Play the tour",

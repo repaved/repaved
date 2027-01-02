@@ -6,7 +6,10 @@
 //   `#the-road-ahead` works in both places.
 // - A paragraph that opens with a bold "Status:" becomes the status
 //   box.
-// - A table is wrapped so it can scroll sideways on a phone.
+// - A table is wrapped so it can scroll sideways on a phone. The
+//   wrapper is a region a keyboard can reach, and its label names the
+//   heading the table sits under and its columns, so two tables on a
+//   page do not sound alike.
 // - A fenced code block gets a frame. Shell blocks are marked so the
 //   script can add a Copy button, and carry the button's words.
 //
@@ -16,7 +19,15 @@
 // Adapted from the plugin of the same name in hermes-onsite, at
 // commit 9e305ce. Its status chips are left out.
 
+import { fill } from "../words.js";
+
 // ---- Constants --------------------------------------------------------
+
+// Where a table keeps what its label needs: the names of its columns
+// and the heading it sits under.
+const COLUMNS_ATTR = "data-columns";
+
+const HEADING_ATTR = "data-heading";
 
 // The kinds of token that hold a heading's own words.
 const TEXT_KINDS = ["text", "code_inline"];
@@ -106,6 +117,66 @@ function markStatus(tokens) {
   }
 }
 
+// ---- Tables -----------------------------------------------------------
+
+// The header cells of the table that opens at `start`, as plain text.
+function columnsOf(tokens, start) {
+  const columns = [];
+
+  for (let index = start; tokens[index].type !== "thead_close"; index += 1) {
+    if (tokens[index].type === "th_open") {
+      columns.push(plainText(tokens[index + 1]).trim());
+    }
+  }
+
+  return columns;
+}
+
+// Notes on each table its columns and the heading before it, for the
+// renderer. It reads the page in order, into comment blocks too, so
+// `page.heading` is always the last heading a reader passed.
+function nameTables(tokens, page) {
+  for (let index = 0; index < tokens.length; index += 1) {
+    const token = tokens[index];
+
+    if (token.type === "heading_open") {
+      page.heading = plainText(tokens[index + 1]).trim();
+    }
+
+    if (Array.isArray(token.meta?.children)) {
+      nameTables(token.meta.children, page);
+    }
+
+    if (token.type !== "table_open") {
+      continue;
+    }
+
+    token.attrSet(COLUMNS_ATTR, columnsOf(tokens, index).join(", "));
+    token.attrSet(HEADING_ATTR, page.heading);
+  }
+}
+
+function labelOf(token, words) {
+  const columns = token.attrGet(COLUMNS_ATTR) ?? "";
+  const heading = token.attrGet(HEADING_ATTR) ?? "";
+
+  if (heading === "") {
+    return fill(words.table, { columns });
+  }
+
+  return fill(words.tableUnder, { heading, columns });
+}
+
+function renderTableOpen(md, token, words) {
+  const label = labelOf(token, words);
+
+  return (
+    '<div class="table-wrap" tabindex="0" role="region" ' +
+    `aria-label="${md.utils.escapeHtml(label)}">\n` +
+    '<table class="table">\n'
+  );
+}
+
 // ---- Code blocks ------------------------------------------------------
 
 // The mark that asks the script for a Copy button, with the words
@@ -117,14 +188,6 @@ function copyMark(md, words) {
     ` data-copy data-copy-label="${escape(words.copy.ready)}"` +
     ` data-copied-label="${escape(words.copy.done)}"` +
     ` data-failed-label="${escape(words.copy.failed)}"`
-  );
-}
-
-function renderTableOpen(md, words) {
-  return (
-    '<div class="table-wrap" tabindex="0" role="region" ' +
-    `aria-label="${md.utils.escapeHtml(words.table)}">\n` +
-    '<table class="table">\n'
   );
 }
 
@@ -150,9 +213,13 @@ export default function mdMarks(md, options) {
       anchorHeadings(tokens);
       markStatus(tokens);
     });
+
+    nameTables(state.tokens, { heading: "" });
   });
 
-  md.renderer.rules.table_open = () => renderTableOpen(md, words);
+  md.renderer.rules.table_open = (tokens, index) => {
+    return renderTableOpen(md, tokens[index], words);
+  };
   md.renderer.rules.table_close = () => TABLE_CLOSE;
   md.renderer.rules.fence = (tokens, index) => {
     return renderFence(md, tokens[index], words);

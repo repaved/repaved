@@ -12,7 +12,8 @@ import mdMarks, { slugOf } from "./md-marks.js";
 // ---- Constants --------------------------------------------------------
 
 const WORDS = {
-  table: "Table",
+  table: "Table: {columns}",
+  tableUnder: "Table under {heading}: {columns}",
   copy: { ready: "Copy", done: "Copied", failed: "Select and copy" },
 };
 
@@ -49,6 +50,24 @@ test("a table is wrapped so it can scroll sideways", () => {
 
   assert.match(html, /<div class="table-wrap"/);
   assert.match(html, /<table class="table">/);
+});
+
+test("a table's region is labeled with its columns", () => {
+  const html = render(
+    "| For | It `sends` |\n| --- | --- |\n| Map | Squares |\n",
+  );
+
+  assert.match(html, /aria-label="Table: For, It sends"/);
+});
+
+test("a table under a heading is labeled with the heading too", () => {
+  const html = render(
+    "## The tolls\n\nText.\n\n| For | To |\n| --- | --- |\n| a | b |\n\n" +
+    "## Ahead\n\n| Version |\n| --- |\n| 0.1 |\n",
+  );
+
+  assert.match(html, /aria-label="Table under The tolls: For, To"/);
+  assert.match(html, /aria-label="Table under Ahead: Version"/);
 });
 
 test("a shell block is framed and marked for copying", () => {
