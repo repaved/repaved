@@ -23,6 +23,7 @@ commit that brings it in.
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors | Open Database License 1.0 | The map's data |
 | [OpenMapTiles](https://openmaptiles.org/schema/) | CC BY 4.0 | The layout of the map tiles |
 | [OpenFreeMap](https://openfreemap.org) | Free with no key. [Terms](https://openfreemap.org/tos/) | Serves the map tiles |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, through [Valhalla](https://github.com/valhalla/valhalla) on the [FOSSGIS server](https://valhalla1.openstreetmap.de) and through [Overpass](https://overpass-api.de) | Open Database License 1.0 | The street shapes and the traffic lights that the made-up test drives in `scenarios/drives/` follow. Test builds carry the drives. |
 
 ## Fonts
 

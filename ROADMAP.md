@@ -140,6 +140,9 @@ These are known and accepted for now.
   standing until it arrives.
 - A car that crawls under trees, with fixes wider than 20 meters, or
   with a receiver that reports no speed, moves on the map in steps.
+- Recorded drives are never deleted, and nothing copies one off the
+  unit yet. By the length of a line, an hour of driving is roughly
+  300 KB.
 
 ## Ideas, not scheduled
 

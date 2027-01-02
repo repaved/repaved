@@ -26,6 +26,7 @@ class MainActivity : ComponentActivity() {
         val source =
             listOfNotNull(
                 // A replayed drive goes under this line.
+                replayFor(this, start),
                 start.position?.let { spot -> FixedSpot(spot) },
                 // GPS goes under this line. It is always there, and it
                 // is last. A unit with no GPS receiver gets a source

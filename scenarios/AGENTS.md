@@ -10,6 +10,7 @@ are data, not notes.
 | `routes.json` | Trips and what a good answer looks like |
 | `connection.json` | What must still work when the signal, the power or a service fails |
 | `places.json` | The starting points and targets, by name |
+| `drives/*.csv` | Short made-up drives for the app to replay, one for each city. See "Drives" below. |
 
 ## How to use them
 
@@ -41,3 +42,39 @@ request that fixes it, or in one of its own if nobody is fixing it yet.
 
 More cases from outside the United States are wanted. The eight here
 were written at a desk and have not been run.
+
+## Drives
+
+The files in `drives/` are drives to replay: Berlin, London, Sydney,
+Tokyo and Naples, Florida. The shortest, London, is 2 minutes 25
+seconds long, and the longest, Sydney, is 3 minutes 6 seconds. The
+app's tests read them, and both test builds carry them, so a drive can
+be watched on the map. How to start one is in `app/AGENTS.md`, and so
+is the file format.
+
+**Nobody drove them.** A script moved a pretend car along real streets
+in each city center. The car pulls off from a standstill, slows for
+turns, waits at one real traffic light, and has one stretch of 16 to 20
+seconds with no fixes. A few meters of wobble were added, as GPS has.
+Where a real GPS would not know its heading or speed, the field is
+empty. The first lines of each file name its streets and the times of
+the light and the gap.
+
+The street shapes and the lights are OpenStreetMap data. The routes
+were asked from Valhalla on the FOSSGIS server, and the lights from
+Overpass. Each file and `CREDITS.md` carry the credit.
+
+To add a drive:
+
+1. Make it up, in a public city center. **No real drive goes in this
+   repo,** and no drive goes near a place where someone lives or tests.
+   A recording from a car stays on that car.
+2. Follow real streets. Include a turn, a stop and a stretch with no
+   fixes, or say in the first lines which of them it leaves out and
+   why.
+3. Say in the first lines that it is made up, where the street shapes
+   came from, and what happens when.
+4. Add it to the list in
+   `app/src/test/kotlin/app/repaved/launcher/drive/TestTracks.kt`, with
+   a public landmark that it stays within 2 kilometers of. The tests
+   then check it like the others.
