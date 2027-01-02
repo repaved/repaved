@@ -41,8 +41,9 @@ private const val ZOOM_STEP = 1.0
 // The middle of the pair of zoom buttons sits this far down the
 // screen: 285.5 of 480 in the drawing, where the top button starts
 // at 211. Like the car, they keep their share of the height on a
-// taller screen.
-private const val ZOOM_MIDDLE_DOWN = 285.5f / 480f
+// taller screen. The test reads this number, so that a change here
+// has to be a change there.
+internal const val ZOOM_MIDDLE_DOWN = 285.5f / 480f
 
 // A plus or minus sign fills this much of its square.
 private const val SIGN_INSET = 5f / 24f
