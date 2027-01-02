@@ -6,7 +6,7 @@ fine. Bring evidence against the reason, not a preference.
 - **Niko** at the end means the owner decided it. Only he changes it.
 - **Agent** means an agent picked it while planning. Any agent may
   change it with a good reason, in the same pull request as the code.
-- Dates run from Dec. 29, 2026, to Jan. 1, 2027.
+- Dates run from Dec. 29, 2026, to Jan. 2, 2027.
 - "After 1.0" and "later" mean logged, not scheduled.
 
 Add new entries at the end of their section. When one replaces another,
@@ -182,10 +182,11 @@ share of the height. The drawings cover only 1280x480. *Agent, Jan. 1.*
 arrow, or with no arrow.** Until the first fix, it shows the place
 where Android last saw the car, with the arrow in gray, as on screen 4.
 With no fix for 5 seconds, as in a tunnel, the arrow stands still and
-turns gray again. When no place is known at all, and when the driver
-refuses location, the map rests on the start spot, a public city
-center, with no car on it. Nothing else says that GPS is missing.
-*Agent, Jan. 1.*
+turns gray again. When no place is known at all, when the driver
+refuses location, and on a unit with no GPS receiver, the map rests on
+the start spot, a public city center, with no car on it. Nothing else
+says that GPS is missing. *Agent, Jan. 1.* The unit with no receiver
+was added on Jan. 2. It used to get a car at the start spot.
 
 **The car is the arrow from screen 5,** with a white edge and a soft
 circle. The map lab's pictures show a white disc with a blue arrow
@@ -199,22 +200,47 @@ the map's picture. If that shows in the car, make the arrow a layer
 of the style.
 
 **The map turns only when the car moves faster than 3 meters a
-second,** about 11 km/h (7 mph). Slower than that, a GPS heading is
-mostly noise, so the last good heading is kept, and a parked car never
-spins the map. A stopped car is held at the spot where it stopped. The
-number is Vela's. *Agent, Jan. 1.* To undo: if the map fails to turn
-in a parking lot, derive the heading from the last few meters driven
-before lowering the number.
+second,** about 11 km/h (7 mph), **and only when two fixes in a row
+agree.** Slower than that, a GPS heading is mostly noise, so the last
+good heading is kept. One wild heading turns nothing. The number is
+Vela's. *Agent, Jan. 1.* The second fix was added on Jan. 2. To undo:
+if the map fails to turn in a parking lot, derive the heading from the
+last few meters driven before lowering the number.
+
+**The car stands unless its fixes agree that it drives.** A parked
+receiver's place scatters, its heading swings, and it may report a
+speed that is not there. So no single fix can start the map moving.
+It takes three fixes in a row with a speed and headings that point the
+same way, or two when the car already does 2 meters a second. The
+place counts too: fixes that lie well away from the ones before them
+move the car, whatever the receiver says about its speed. A car that
+stands is drawn where it stopped, with the heading it had. *Agent,
+Jan. 2.* It replaces a rule that looked at one fix at a time, which a
+second check showed moving and spinning the map for a parked car. To
+undo: a car that pulls away is held for two to three seconds first.
+If that shows in the car, read the unit's motion sensor before
+loosening the count.
+
+**A fix that arrives late is dropped whole.** A fix that is no newer
+than the last one says nothing about where the car is now. *Agent,
+Jan. 2.*
 
 **The drawn car trails the real one by about a second.** The map
 glides from each GPS position to the next and never guesses ahead. A
-guess overshoots every stop and is wrong through a bend. *Agent,
-Jan. 1.* To undo: guess ahead along the road once there is a route to
-follow.
+guess overshoots every stop and is wrong through a bend. Each glide
+lasts 1.15 times the longest of the last five gaps between positions,
+so a receiver that runs late now and then does not leave the car
+standing. *Agent, Jan. 1.* The longest gap replaced a running average
+on Jan. 2. To undo: guess ahead along the road once there is a route
+to follow.
 
 **MapLibre moves the camera between positions by itself.** Each new
-position is one order: move there in about a second. The app does not
-set the camera on every frame. *Agent, Jan. 1.*
+position is one order: move there in about a second. The app's own
+code runs once for each position, not once for each frame. MapLibre
+still works out every frame of the move on the main thread, so a busy
+main thread makes the map stutter. *Agent, Jan. 1.* The last sentence
+was added on Jan. 2. This entry never said otherwise, but a comment in
+the code did, and a second check proved it wrong.
 
 **A drag stops the following, and two fingers cannot tilt or turn the
 map.** The map is always tilted and turned the way the car heads, and
@@ -223,14 +249,17 @@ the zoom back. *Agent, Jan. 1.*
 
 **Recenter sits just above the map credit,** 18 higher than on screen
 5. The drawing has no credit, and the button would cover half of it.
-*Agent, Jan. 1.*
+The zoom buttons are where the drawing has them, by the middle of the
+pair. *Agent, Jan. 1.*
 
 **Location is asked with our own card first, once.** It is the
 Location card from screen 33, with its words. Allow brings up
-Android's own question. "Not now" and Back put the card away. Either
-way the app never asks again, and Android's own settings are the place
-to change the answer until a settings screen exists. The asking itself
-is the brief's. *Agent, Jan. 1.*
+Android's own question. "Skip to the map" and Back put the card away.
+Either way the app never asks again, and Android's own settings are
+the place to change the answer until a settings screen exists. The
+asking itself is the brief's. *Agent, Jan. 1.* The way out was called
+"Not now" until Jan. 2. That promised a later that this version does
+not have.
 
 ## Search and places
 
