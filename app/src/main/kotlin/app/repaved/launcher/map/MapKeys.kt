@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -249,8 +250,10 @@ internal fun MapKeysStop(
             keys
 
     // A touch ends the moving with keys, as Back does.
-    if (!keys) {
-        moving = false
+    LaunchedEffect(keys) {
+        if (!keys) {
+            moving = false
+        }
     }
 
     fun onKey(event: KeyEvent): Boolean {
@@ -259,7 +262,12 @@ internal fun MapKeysStop(
         }
 
         if (isEnter(event.key)) {
-            moving = !moving
+            // A held key repeats. Only the first press counts, or the
+            // mode would flip back and forth.
+            if (event.nativeKeyEvent.repeatCount == 0) {
+                moving = !moving
+            }
+
             return true
         }
 
