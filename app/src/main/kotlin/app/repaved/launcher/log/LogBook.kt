@@ -38,7 +38,9 @@ class LogBook(
      *
      * `runBefore` is asked, on the log's thread, for what the run
      * before left behind, such as a crash. Those lines are written
-     * first, so they sit above this run's first line.
+     * first, so they sit above this run's first line. They go into
+     * this run's own file, and a line that a power cut tore at the
+     * end of the last run's file costs only itself.
      */
     fun open(runBefore: () -> List<LogEvent>) {
         inOrder {
@@ -46,8 +48,7 @@ class LogBook(
 
             // Each step stands alone, so that one that fails does not
             // take the list on the screen down with it.
-            runCatching { store.dropOldDays(now) }
-            runCatching { store.mendLastLine() }
+            runCatching { store.dropOldRuns() }
 
             runCatching {
                 for (event in runBefore()) {

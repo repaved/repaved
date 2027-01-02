@@ -1,7 +1,6 @@
 package app.repaved.launcher.log
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -25,6 +24,10 @@ private fun noon(day: String): Long =
 
 private fun mark(time: Long) = LogEvent(time, 0, LogKind.MARK)
 
+/** The day that is `days` after the first of January 2027. */
+private fun january(days: Int): String =
+    LocalDate.parse("2027-01-01").plusDays(days.toLong()).toString()
+
 class LogStoreTest {
     @get:Rule
     val folder = TemporaryFolder()
@@ -35,151 +38,255 @@ class LogStoreTest {
             .orEmpty()
             .sorted()
 
-    @Test
-    fun `each day gets a file of its own`() {
+    /** One run of the app: a new store, as a new start makes one. */
+    private fun run(vararg times: Long) {
         val store = LogStore(folder.root, BERLIN)
 
-        store.add(mark(noon("2027-01-01")), noon("2027-01-01"))
-        store.add(mark(noon("2027-01-02")), noon("2027-01-02"))
+        store.dropOldRuns()
+
+        for (time in times) {
+            store.add(mark(time), time)
+        }
+    }
+
+    private fun kept(): List<Long> =
+        LogStore(folder.root, BERLIN).readAll().map { it.time }
+
+    @Test
+    fun `each run gets a file of its own, named for its number and day`() {
+        run(noon("2027-01-01"))
+        run(noon("2027-01-01") + 5)
+        run(noon("2027-01-02"))
 
         assertEquals(
-            listOf("log-2027-01-01.txt", "log-2027-01-02.txt"),
+            listOf(
+                "log-000001-2027-01-01.txt",
+                "log-000002-2027-01-01.txt",
+                "log-000003-2027-01-02.txt",
+            ),
             names(),
         )
     }
 
     @Test
     fun `it reads everything back, oldest first`() {
-        val store = LogStore(folder.root, BERLIN)
-        val first = mark(noon("2027-01-01"))
-        val second = mark(noon("2027-01-01") + 1)
-        val third = mark(noon("2027-01-02"))
+        val first = noon("2027-01-01")
+        val second = noon("2027-01-01") + 1
+        val third = noon("2027-01-02")
 
-        store.add(first, first.time)
-        store.add(second, second.time)
-        store.add(third, third.time)
+        run(first, second)
+        run(third)
 
-        assertEquals(listOf(first, second, third), store.readAll())
+        assertEquals(listOf(first, second, third), kept())
     }
 
     @Test
-    fun `the log rolls over at two weeks`() {
-        val store = LogStore(folder.root, BERLIN)
-
-        store.add(mark(noon("2027-01-01")), noon("2027-01-01"))
-        store.add(mark(noon("2027-01-02")), noon("2027-01-02"))
-        store.add(mark(noon("2027-01-15")), noon("2027-01-15"))
-
-        // On the 15th, the 1st is exactly two weeks old. It stays.
-        store.dropOldDays(noon("2027-01-15"))
-
-        assertEquals(3, names().size)
-
-        // On the 16th, the 1st is more than two weeks old. It goes,
-        // and the 2nd stays one more day.
-        store.dropOldDays(noon("2027-01-16"))
-
-        assertEquals(
-            listOf("log-2027-01-02.txt", "log-2027-01-15.txt"),
-            names(),
-        )
-    }
-
-    @Test
-    fun `the day turns at midnight where the unit is`() {
-        val store = LogStore(folder.root, BERLIN)
+    fun `a run that drives past midnight stays in one file`() {
         val lateEvening = noon("2027-01-01") + 11 * MILLIS_IN_HOUR
         val earlyMorning = noon("2027-01-01") + 13 * MILLIS_IN_HOUR
 
-        store.add(mark(lateEvening), lateEvening)
-        store.add(mark(earlyMorning), earlyMorning)
+        run(lateEvening, earlyMorning)
 
-        assertEquals(
-            listOf("log-2027-01-01.txt", "log-2027-01-02.txt"),
-            names(),
-        )
+        assertEquals(listOf("log-000001-2027-01-02.txt"), names())
+        assertEquals(listOf(lateEvening, earlyMorning), kept())
     }
 
     @Test
-    fun `a clock that runs behind does not write into an old day`() {
-        val store = LogStore(folder.root, BERLIN)
+    fun `the log lets go of runs after two weeks of days and two more`() {
+        // One run a day for 16 days. All of them are kept.
+        for (day in 0 until DAYS_KEPT) {
+            run(noon(january(day)))
+        }
 
-        store.add(mark(noon("2027-01-10")), noon("2027-01-10"))
+        run()
 
-        // The unit starts cold and thinks it is 2019 for a minute.
-        val wrong = noon("2019-09-01")
+        assertEquals(DAYS_KEPT, names().size)
 
-        store.add(mark(wrong), wrong)
+        // The run of the 17th day is written. At the start after it,
+        // the first day goes.
+        run(noon(january(DAYS_KEPT)))
+        run()
 
-        assertEquals(listOf("log-2027-01-10.txt"), names())
-        assertEquals(2, store.readAll().size)
+        assertEquals(DAYS_KEPT, names().size)
+        assertEquals("log-000002-2027-01-02.txt", names().first())
+    }
 
-        // Nothing is thrown away on the word of that clock either.
-        store.dropOldDays(wrong)
+    @Test
+    fun `many runs on one day count as one day`() {
+        for (day in 0 until DAYS_KEPT) {
+            repeat(5) { start -> run(noon(january(day)) + start) }
+        }
 
-        assertEquals(2, store.readAll().size)
+        run()
+
+        assertEquals(DAYS_KEPT * 5, names().size)
+    }
+
+    @Test
+    fun `a clock that is behind and then right deletes nothing`() {
+        run(noon("2027-01-01"))
+
+        // A cold start. The unit thinks it is 2020, and the driver
+        // marks a problem. Then GPS sets the clock, and the driver
+        // marks another.
+        val wrong = noon("2020-01-01")
+        val right = noon("2027-01-02")
+
+        run(wrong, right)
+
+        // The run has one file, named for the day the clock ended on.
+        assertEquals(
+            listOf("log-000001-2027-01-01.txt", "log-000002-2027-01-02.txt"),
+            names(),
+        )
+
+        // Many starts later, with the clock right, both marks of that
+        // run are still there.
+        repeat(5) { start -> run(noon("2027-01-03") + start) }
+
+        assertTrue(kept().containsAll(listOf(wrong, right)))
+        assertEquals(8, kept().size)
+    }
+
+    @Test
+    fun `a clock that is far ahead and then right deletes nothing`() {
+        for (day in 0 until 5) {
+            run(noon(january(day)))
+        }
+
+        // One start with the clock in 2035.
+        val ahead = noon("2035-06-01")
+
+        run(ahead)
+
+        // The starts after it have the right time again.
+        val after = noon(january(5))
+
+        run(after)
+        run(after + 1)
+
+        // Every older day is still there, and so is the 2035 run.
+        assertEquals(8, kept().size)
+
+        // New lines do not pile up in the file from 2035.
+        assertEquals("log-000008-2027-01-06.txt", names().last())
+        assertEquals(after + 1, kept().last())
+    }
+
+    @Test
+    fun `a clock that is wrong for a whole run costs that run nothing`() {
+        run(noon("2027-01-01"))
+
+        val wrong = noon("2020-01-01")
+
+        run(wrong, wrong + 60_000)
+
+        repeat(10) { day -> run(noon(january(day + 1))) }
+
+        assertTrue(kept().containsAll(listOf(wrong, wrong + 60_000)))
+    }
+
+    @Test
+    fun `a wrong day that comes back at every start is one day`() {
+        // Every cold start begins in 2020 and ends on the right day,
+        // but one run each day never gets its clock set.
+        for (day in 0 until 14) {
+            run(noon("2020-01-01") + day)
+            run(noon("2020-01-01"), noon(january(day)))
+        }
+
+        run()
+
+        // Fourteen real days and the one wrong day are 15 days, so
+        // nothing has gone.
+        assertEquals(28, names().size)
+    }
+
+    @Test
+    fun `a unit whose clock is never set does not fill its storage`() {
+        repeat(RUNS_KEPT_AT_MOST + 25) { start ->
+            run(noon("2020-01-01") + start)
+        }
+
+        run()
+
+        assertEquals(RUNS_KEPT_AT_MOST, names().size)
     }
 
     @Test
     fun `a damaged line does not hide the lines around it`() {
-        val store = LogStore(folder.root, BERLIN)
         val time = noon("2027-01-01")
+        val store = LogStore(folder.root, BERLIN)
 
         store.add(mark(time), time)
-        File(folder.root, "log-2027-01-01.txt").appendText("179883\n")
+        File(folder.root, "log-000001-2027-01-01.txt").appendText("179883\n")
         store.add(mark(time + 1), time + 1)
 
-        assertEquals(listOf(mark(time), mark(time + 1)), store.readAll())
+        assertEquals(listOf(time, time + 1), kept())
     }
 
     @Test
     fun `a line torn by a power cut costs only itself`() {
-        val store = LogStore(folder.root, BERLIN)
         val time = noon("2027-01-01")
 
-        store.add(mark(time), time)
+        run(time)
 
         // The power goes while the next line is half written.
-        File(folder.root, "log-2027-01-01.txt").appendText("1798837\t12")
+        File(folder.root, "log-000001-2027-01-01.txt")
+            .appendText("1798837\t12")
 
-        // The next start mends the file and writes on.
-        store.mendLastLine()
-        store.mendLastLine()
-        store.add(mark(time + 5), time + 5)
+        // The next start writes to its own file.
+        run(time + 5)
 
-        assertEquals(listOf(mark(time), mark(time + 5)), store.readAll())
+        assertEquals(listOf(time, time + 5), kept())
     }
 
     @Test
-    fun `a file that is not a day of the log is left alone`() {
-        val store = LogStore(folder.root, BERLIN)
+    fun `a file that is not a run of the log is left alone`() {
         val other = folder.newFile("run.txt")
 
-        store.add(mark(noon("2027-01-01")), noon("2027-01-01"))
-        store.dropOldDays(noon("2028-01-01"))
+        repeat(DAYS_KEPT + 3) { day -> run(noon(january(day))) }
+        run()
 
         assertTrue(other.exists())
-        assertFalse(File(folder.root, "log-2027-01-01.txt").exists())
+        assertEquals(DAYS_KEPT + 1, names().size)
     }
 
     @Test
     fun `the newest come first, and only as many as asked for`() {
-        val store = LogStore(folder.root, BERLIN)
         val monday = noon("2027-01-04")
         val tuesday = noon("2027-01-05")
+        val first = LogStore(folder.root, BERLIN)
 
-        store.add(mark(monday), monday)
-        store.add(LogEvent(monday + 1, 0, LogKind.MEMORY), monday + 1)
-        store.add(mark(monday + 2), monday + 2)
-        store.add(mark(tuesday), tuesday)
-        store.add(mark(tuesday + 1), tuesday + 1)
+        first.add(mark(monday), monday)
+        first.add(LogEvent(monday + 1, 0, LogKind.MEMORY), monday + 1)
+        first.add(mark(monday + 2), monday + 2)
 
-        val newest = store.readNewest(3) { it.kind == LogKind.MARK }
+        run(tuesday, tuesday + 1)
+
+        val newest =
+            LogStore(folder.root, BERLIN)
+                .readNewest(3) { it.kind == LogKind.MARK }
 
         assertEquals(
             listOf(tuesday + 1, tuesday, monday + 2),
             newest.map { it.time },
         )
+    }
+
+    @Test
+    fun `runs are numbered in the order they happened`() {
+        val first = LogStore(folder.root, BERLIN)
+
+        assertEquals(1, first.ownRun())
+        assertEquals(1, first.oldestRunKept())
+
+        first.add(mark(noon("2027-01-01")), noon("2027-01-01"))
+
+        val second = LogStore(folder.root, BERLIN)
+
+        assertEquals(2, second.ownRun())
+        assertEquals(1, second.oldestRunKept())
     }
 
     @Test
@@ -189,6 +296,6 @@ class LogStoreTest {
         assertEquals(emptyList<LogEvent>(), store.readAll())
         assertEquals(emptyList<LogEvent>(), store.readNewest(5) { true })
 
-        store.dropOldDays(noon("2027-01-01"))
+        store.dropOldRuns()
     }
 }

@@ -4,13 +4,14 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.PrintWriter
 import java.io.StringWriter
-import java.time.Duration
 
 private const val NEW_FILE = "new.txt"
 
 private const val WRITING_FILE = "new.txt.part"
 
 private const val LAST_FILE = "last.txt"
+
+private const val FOUND_BY_FILE = "found-by.txt"
 
 private const val UNSEEN_FILE = "unseen"
 
@@ -21,8 +22,6 @@ private const val OUR_CODE = "app.repaved."
 // An optimized build has no file names. It has this and a long
 // number in their place, which names the table that gives them back.
 private const val NO_FILE_NAME = "r8-map-id-"
-
-private val KEPT_FOR = Duration.ofDays(DAYS_KEPT)
 
 private fun deepestCause(error: Throwable): Throwable {
     var deepest = error
@@ -98,14 +97,21 @@ fun crashEvent(
  * - `new.txt` is a crash that the app has not seen since it happened.
  *   The dying app writes it, and the next start picks it up.
  * - `last.txt` is the last crash that was picked up. Diagnostics shows
- *   it for two weeks.
+ *   it for as long as the log still holds the run that found it.
+ * - `found-by.txt` is the number of that run.
  * - `unseen` is there until someone has closed the notice about it.
+ *
+ * **Nothing here looks at the clock.** A unit's clock can be years
+ * wrong when the app crashes or when it starts again. A record is let
+ * go when the log has let go of the run that found it, and never
+ * while its notice is still waiting to be closed.
  */
 class CrashFiles(
     private val folder: File,
 ) {
     private val newFile = File(folder, NEW_FILE)
     private val lastFile = File(folder, LAST_FILE)
+    private val foundByFile = File(folder, FOUND_BY_FILE)
     private val unseenFile = File(folder, UNSEEN_FILE)
 
     /**
@@ -130,13 +136,9 @@ class CrashFiles(
     /**
      * Picks up a crash from the run before, if there was one, and
      * keeps it as the last crash. Each crash is handed out once.
-     *
-     * `now` is kept as the time it was picked up. The two weeks run
-     * from then, not from the time inside the record. A unit's clock
-     * can be wrong when the app crashes, and a record dated years ago
-     * must not be thrown away before anyone has seen it.
+     * `run` is the number of the run that picks it up.
      */
-    fun takeNew(now: Long): LogEvent? {
+    fun takeNew(run: Int): LogEvent? {
         if (!newFile.exists()) {
             return null
         }
@@ -150,7 +152,7 @@ class CrashFiles(
 
         lastFile.delete()
         newFile.renameTo(lastFile)
-        lastFile.setLastModified(now)
+        foundByFile.writeText(run.toString())
         unseenFile.createNewFile()
 
         return crash
@@ -172,18 +174,29 @@ class CrashFiles(
         unseenFile.delete()
     }
 
-    /** Lets go of a crash that was picked up over two weeks ago. */
-    fun dropOld(now: Long) {
-        if (!lastFile.exists()) {
+    /**
+     * Lets go of the last crash once the log no longer holds the run
+     * that found it. `oldestRunKept` is the number of the oldest run
+     * the log still has. A crash whose notice nobody has closed stays,
+     * however old it is.
+     */
+    fun dropOld(oldestRunKept: Int) {
+        if (isUnseen()) {
             return
         }
 
-        if (now - lastFile.lastModified() <= KEPT_FOR.toMillis()) {
+        if (!foundByFile.exists()) {
+            return
+        }
+
+        val foundBy = foundByFile.readText().trim().toIntOrNull() ?: 0
+
+        if (foundBy >= oldestRunKept) {
             return
         }
 
         lastFile.delete()
-        unseenFile.delete()
+        foundByFile.delete()
     }
 }
 

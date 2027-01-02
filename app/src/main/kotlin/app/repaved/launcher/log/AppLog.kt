@@ -45,6 +45,11 @@ private const val USUAL_REFRESH = 60f
 
 private const val BYTES_IN_KILOBYTE = 1_024L
 
+// Day and night colors, as the log names them.
+private const val COLORS_DAY = "day"
+
+private const val COLORS_NIGHT = "night"
+
 // The parts of Android's full memory count that a report lists.
 private val MEMORY_PARTS =
     listOf(
@@ -147,8 +152,8 @@ private fun fullMemoryCount(): List<Pair<String, String>> {
 
 /**
  * The app's own log. It is a set of files on the unit, in the app's
- * own storage, and it keeps two weeks. Nothing in it is sent
- * anywhere, and it needs no permission.
+ * own storage, and it keeps about two weeks of driving. Nothing in it
+ * is sent anywhere, and it needs no permission.
  *
  * Any part of the app may write to it, from any thread:
  *
@@ -333,6 +338,15 @@ object AppLog {
         write(LogKind.MARK, mapWatch?.lookingAt?.invoke().orEmpty())
     }
 
+    /**
+     * The app wears day or night colors now. Call it at the start and
+     * at each change, from the thread that draws. The numbers carry
+     * it, so a report can tell a day drive from a night drive.
+     */
+    fun colors(night: Boolean) {
+        mapWatch?.colorsChanged(if (night) COLORS_NIGHT else COLORS_DAY)
+    }
+
     /** Someone closed the notice about the last crash. */
     fun crashNoticeClosed() {
         unseen.value = false
@@ -378,12 +392,15 @@ object AppLog {
 
     // What the run before left behind: a crash, or an end that left
     // no record. Runs on the log's thread.
-    private fun runBefore(now: Long): List<LogEvent> {
+    private fun runBefore(
+        now: Long,
+        store: LogStore,
+    ): List<LogEvent> {
         val files = crashFiles ?: return emptyList()
-        val newCrash = files.takeNew(now)
+        val newCrash = files.takeNew(store.ownRun())
         val lastSeen = runMark?.lastSeenOnScreen()
 
-        files.dropOld(now)
+        files.dropOld(store.oldestRunKept())
         runMark?.write(onScreen = false, now = now)
 
         crash.value = files.last()
@@ -521,7 +538,7 @@ object AppLog {
 
         val now = clock()
 
-        log.open { runBefore(now) }
+        log.open { runBefore(now, store) }
         log.write(LogKind.START, startFacts(app))
 
         app.registerActivityLifecycleCallbacks(screens)
