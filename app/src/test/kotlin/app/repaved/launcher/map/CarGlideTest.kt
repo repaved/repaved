@@ -100,6 +100,51 @@ class CarGlideTest {
     }
 
     @Test
+    fun `a receiver that runs late now and then keeps the car moving`() {
+        val glide = CarGlide()
+
+        glide.aim(place(0), 0)
+
+        // Gaps of 0.8 and 1.4 seconds in turn, as a real receiver can
+        // give them. The first few teach the glide what to expect.
+        var now = 0L
+        var waited = 0
+
+        for (index in 1..30) {
+            now += if (index % 2 == 0) 1400L else 800L
+
+            val learning = index <= 3
+
+            if (!learning &&
+                !glide.moving(now - 1)
+            ) {
+                waited += 1
+            }
+
+            glide.aim(place(index), now)
+        }
+
+        assertEquals(0, waited)
+    }
+
+    @Test
+    fun `one late position is made up for from the next one on`() {
+        val glide = CarGlide()
+
+        glide.aim(place(0), 0)
+        glide.aim(place(1), 1000)
+        glide.aim(place(2), 2000)
+
+        // This one takes 1.6 seconds, and the car has to wait for it.
+        assertFalse(glide.moving(3599))
+
+        val after = glide.aim(place(3), 3600)
+
+        // The next glides allow for that much.
+        assertTrue(after >= 1600)
+    }
+
+    @Test
     fun `a car that stops is never drawn past where it stopped`() {
         val glide = CarGlide()
 
