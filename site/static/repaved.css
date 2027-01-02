@@ -62,6 +62,7 @@
   --wipe-first: 1000ms;
   --wipe-wait: 350ms;
   --wipe-ease: cubic-bezier(0.45, 0, 0.2, 1);
+  --loader-pass: 1700ms;
 }
 
 /* ---- Fonts ---------------------------------------------------------- */
@@ -1932,7 +1933,7 @@ h3 {
 }
 
 .loader__dash {
-  animation: loader-paint 1700ms linear infinite backwards;
+  animation: loader-paint var(--loader-pass) linear infinite backwards;
 }
 
 @keyframes loader-paint {

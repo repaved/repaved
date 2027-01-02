@@ -36,7 +36,8 @@ plain tables.
 - **Flat color only.** The one shadow is the long one behind the plate
   in the icon.
 - **Light only.** Dark bands use the asphalt colors.
-- **Calm.** One motion, the wipe, and nothing that spins or glows.
+- **Calm.** Two small motions, the wipe and the loading icon, and
+  nothing that spins or glows.
 
 ## Signs
 
@@ -223,9 +224,11 @@ a page never asks another company for one.
 
 ## Motion
 
-There is one motion, the wipe. A new screen is laid down left to
-right behind a dashed line of road paint. The [front
-page](../README.md) uses it in the tour.
+There are two motions, and both are paint going down on a road.
+
+The first is the wipe. A new screen is laid down left to right behind
+a dashed line of road paint. The [front page](../README.md) uses it in
+the tour.
 
 | Token | Value | Used for |
 | --- | --- | --- |
@@ -233,10 +236,17 @@ page](../README.md) uses it in the tour.
 | `--wipe-first` | 1000ms | The first screen, when the page opens |
 | `--wipe-wait` | 350ms | The pause before that first one |
 | `--wipe-ease` | cubic-bezier(0.45, 0, 0.2, 1) | Every wipe |
+| `--loader-pass` | 1700ms | One pass of paint along the loading icon's line |
 
 The tour plays by itself, has a Pause button, and stops for good when
-someone picks a tab. For a reader who asked their device for less
-motion, nothing moves and the tour never plays.
+someone picks a tab.
+
+The second is the [loading icon](#loading-icon). Its center line is
+painted dash by dash, over and over, for as long as something loads.
+
+For a reader who asked their device for less motion, nothing moves:
+the tour never plays, a new screen lands at once, and the loading icon
+is a still icon with its line fully painted.
 
 ## Parts
 
