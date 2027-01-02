@@ -10,7 +10,7 @@ are data, not notes.
 | `routes.json` | Trips and what a good answer looks like |
 | `connection.json` | What must still work when the signal, the power or a service fails |
 | `places.json` | The starting points and targets, by name |
-| `drives/*.csv` | Short made-up drives for the app to replay, one for each city. See "Drives" below. |
+| `drives/*.csv` | Short made-up drives for the app to replay, one for each city and one for each miss. See "Drives" below. |
 
 ## How to use them
 
@@ -59,6 +59,13 @@ seconds with no fixes. A few meters of wobble were added, as GPS has.
 Where a real GPS would not know its heading or speed, the field is
 empty. The first lines of each file name its streets and the times of
 the light and the gap.
+
+One more drive is a miss that became a test. `berlin-corner.csv` is
+the corner in Berlin where the map stopped on Jan. 2 and did not move
+again. Its car takes the corner at 12 meters a second, far faster than
+a real car would, and every fix claims 20 meters of accuracy. The miss
+needs both, so leave both as they are. Add the next miss the same way:
+a file of its own, named for the place and what went wrong.
 
 The street shapes and the lights are OpenStreetMap data. The routes
 were asked from Valhalla on the FOSSGIS server, and the lights from

@@ -16,7 +16,8 @@ import org.maplibre.android.maps.MapLibreMap
 
 /**
  * The map itself: our style, tilted, turned the way the car points,
- * with the car at its place on the screen.
+ * with the car at its place on the screen. `follow` holds whether
+ * the map still follows the car, and a drag changes it.
  *
  * This file only puts the parts together. Each part has a file of its
  * own, so that people who work on different parts do not meet here.
@@ -27,6 +28,7 @@ fun MapCanvas(
     position: CarPosition?,
     night: Boolean,
     driverOnRight: Boolean,
+    follow: MapFollow,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -44,9 +46,12 @@ fun MapCanvas(
     )
 
     LaunchedEffect(mapView) {
-        mapView.getMapAsync { ready -> map = ready }
+        mapView.getMapAsync { ready ->
+            leaveKeysToTheLauncher(mapView)
+            map = ready
+        }
     }
 
     MapStyleEffect(map, night)
-    MapCameraEffect(map, position, height, driverOnRight)
+    MapCameraEffect(map, position, height, driverOnRight, follow)
 }

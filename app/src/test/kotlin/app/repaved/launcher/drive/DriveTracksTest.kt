@@ -102,8 +102,16 @@ class DriveTracksTest {
     fun `there is a track for each city that 0_1 must pass in`() {
         val names = TEST_TRACKS.map { it.name }
 
+        // After the five cities come the misses that became tests.
         assertEquals(
-            listOf("berlin", "london", "sydney", "tokyo", "naples"),
+            listOf(
+                "berlin",
+                "london",
+                "sydney",
+                "tokyo",
+                "naples",
+                "berlin-corner",
+            ),
             names,
         )
     }

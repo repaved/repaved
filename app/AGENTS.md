@@ -2,9 +2,10 @@
 
 `app.repaved.launcher`, a home screen for cars.
 
-**Built so far:** the project, and our map on the screen at a fixed
-spot in day and night colors. That is steps 1 and 2 of 0.1. It is a
-plain app, not a home screen yet. Nothing has run on a head unit.
+**Built so far:** the project, and our map on the screen in day and
+night colors, following the car by GPS. That is steps 1 to 3 of 0.1.
+It is a plain app, not a home screen yet. Nothing has run on a head
+unit.
 
 Step 4 is built too: a drive can be recorded to a file and replayed.
 Nothing on a screen starts a recording yet. That switch is step 5's.
@@ -65,14 +66,21 @@ in `app/src/test/kotlin/` under the same package names.
 
 | File | What it does | Who changes it in 0.1 |
 | --- | --- | --- |
-| `MainActivity.kt` | Starts the app and lists where positions can come from | Steps 3 and 4 each add one line to that list, under the comment that names their source. |
+| `MainActivity.kt` | Starts the app and lists where positions can come from. GPS is last and always there. | Steps 3 and 4 each add one line to that list, under the comment that names their source. |
 | `Screens.kt` | Everything the app shows. The map alone for now. | Step 5, for Diagnostics and the way to open it |
 | `TestStart.kt` | Reads a test build's start settings, below | Step 4, to start a replay |
 | `RepavedApp.kt` | Runs before any screen. Empty for now. | Step 5, for the crash record |
-| `map/MapScreen.kt` | The map with the credit on top | Step 3, for zoom and Recenter |
+| `map/MapScreen.kt` | The map with the car, the credit, and zoom and Recenter on top | Step 3, for zoom and Recenter |
 | `map/MapCanvas.kt` | Puts the map's parts together | Shared. One line for each new part, such as step 5's frame timer. |
 | `map/MapCameraEffect.kt` | Keeps the camera on the car | Step 3 |
-| `map/MapCamera.kt` | Zoom, tilt, scale, and the padding that places the car | Step 3 |
+| `map/MapCamera.kt` | Zoom, tilt, scale, the padding that places the car, and what the camera looks at | Step 3 |
+| `map/MapFollow.kt` | Whether the map follows the car. Drags, keys, zoom and Recenter all go through it. | Step 3 made it |
+| `map/CarGlide.kt` | Moves the car smoothly from one position to the next | Step 3 made it |
+| `map/WayBack.kt` | Keeps time for the camera's way back to the car after Recenter, so that the app stops drawing every frame when it is there | Step 3 made it |
+| `map/MapCar.kt` | Draws the car's arrow, blue or gray | Step 3 made it |
+| `map/MapControls.kt` | Zoom and Recenter | Step 3 made it |
+| `map/MapKeys.kt` | The map as one stop for the arrow keys, and who is next to whom | Step 3 made it |
+| `map/LocationQuestion.kt` | Asks for location, once | Step 3 made it |
 | `map/MapNight.kt` | Picks day or night colors. Follows the system for now. | Step 5, for the switch |
 | `map/MapEngine.kt` | Makes MapLibre's view and sets its options | Step 6, for the letters that DINish lacks |
 | `map/MapStyle.kt` | Loads the style and its icons from the app's files | Step 6 |
@@ -82,11 +90,21 @@ in `app/src/test/kotlin/` under the same package names.
 | `drive/CarPosition.kt` | One moment of a drive: two times, place, heading, speed, accuracy. What is not known is null. | Nobody. Steps 3 and 4 both build on it. |
 | `drive/CarPositionSource.kt` | What the map reads positions from. It may have none yet. | Nobody. GPS and replay each implement it. |
 | `drive/FixedSpot.kt` | A source that never moves, the start spot, and the reader for a typed spot | Nobody |
+| `drive/GpsSource.kt` | Positions from the unit's GPS. `positions` is steadied. `fixes` is raw, for a recording. | Step 3 made it |
+| `drive/SteadyCar.kt`, `Standstill.kt`, `PositionFilter.kt` | Turn raw fixes into a position that does not jump, creep or spin. `Standstill` decides whether the car stands: it drives unless there is proof that it stands. Plain math. | Step 3 made them |
+| `drive/Steadied.kt` | Wraps any source of raw positions, such as a replay, so that they go through `SteadyCar` | Step 3 made it |
+| `drive/CarPositionAge.kt` | Lets a source say that its position has gone old. The map then draws the car in gray. | Step 3 made it |
 | `drive/DriveFile.kt` | Reads and writes a drive as a text file | Nobody. The format is under "Recording and replay". |
 | `drive/Replay.kt` | A source that plays a drive back as if it were live | Nobody |
 | `drive/DriveRecorder.kt` | Writes what a source gives out to a file on the unit | Nobody. Step 5 calls it from Diagnostics. |
 | `look/Palette.kt`, `Sizes.kt`, `Type.kt` | Colors, named sizes and text styles | Shared. Add, do not reorder. |
+| `look/Press.kt`, `FocusRing.kt`, `FocusAtOpen.kt`, `Arrow.kt` | A button with our focus ring, the ring itself, focus when a screen opens, and the small arrow | Shared. Use them for any new control. |
 
+- **Give a private class a name that no other file in its package
+  uses, tests included.** A private class still gets a plain name
+  once it is compiled. A test's private `Spot` took the place of the
+  app's private `Spot` at run time, with no error, and the car landed
+  in another city.
 - New work gets new files. GPS is step 3's, in `drive/`. Recording and
   replay are step 4's, in `drive/`. Everything in `log/` is step 5's.
   That folder has no file yet, so make it with the first one.
@@ -180,6 +198,27 @@ were written for the same toolkit. Follow them. The short version:
 - Menus and dialogs need a container that accepts focus right away. The
   stock ones do not.
 
+What the app has for this, and what was learned building it:
+
+- `Press` in `look/Press.kt` is the button. It takes a tap or Enter,
+  can be reached with the arrows, and shows the ring. Build every new
+  control from it.
+- The ring shows only while `keysInUse()` is true, which ends at the
+  next touch. A focus stop made with `focusable()` keeps the focus
+  after a touch, so check `keysInUse()` before you draw a ring.
+- `FocusAtOpen` puts the focus on one control when a screen or a card
+  opens. It asks again until the focus lands. One request, made as the
+  screen opens, can be lost.
+- The map screen gives each control its neighbors by hand, with
+  `focusProperties`, so every arrow leads somewhere that was chosen.
+  An arrow with no neighbor gets `FocusRequester.Cancel` and stays
+  put. Left and right are named by where they lead, `towardCards` and
+  `towardBar`, so a driver on the right gets the mirror image.
+- A control that goes away while it holds the focus must hand the
+  focus on first. Recenter hands it to the map.
+- Back closes the newest thing first: the location card, then moving
+  the map with keys, then a dragged map. Use `BackHandler` for it.
+
 ## Map
 
 - The style that ships is in `app/src/main/assets/map/`. A tool makes
@@ -201,10 +240,29 @@ were written for the same toolkit. Follow them. The short version:
   finishes that piece of the map. Not even the roads draw. So all 256
   letter files ship for each weight, and the app takes out of the
   style any device font that the device lacks.
-- The map takes focus at the first press of an arrow key, and the
-  arrows then move it. Android's stock focus highlight is switched off
-  for the map view in `map/MapEngine.kt`, because it laid a pale haze
-  over the whole map. The launcher's own focus ring is step 3's work.
+- MapLibre's own view takes the arrow keys and moves the map with
+  them, so no key reaches a button. It switches that on when it builds
+  the map, after the view is made. `leaveKeysToTheLauncher` in
+  `map/MapKeys.kt` switches it off once the map is ready. The map is
+  then one focus stop of our own: Enter starts moving it, the arrows
+  move it, and Enter or Back ends it.
+- Android's stock focus highlight is switched off for the map view in
+  `map/MapEngine.kt`, because it laid a pale haze over the whole map.
+- While the map follows the car, each new position is one
+  `easeCamera` call, and MapLibre moves the camera between positions
+  by itself. The app's own code does not run on every frame.
+- **MapLibre works out every frame of a camera move on the main
+  thread.** A second check held the main thread for 600 milliseconds
+  during a move, and the map stood for as long. Keep work off the
+  main thread while the car drives. MapLibre's own answer to "where does the camera look"
+  also lags behind during a move, so do not aim anything by it then.
+- A drag, a pinch or a map key stops the following. MapLibre reports a
+  move that a person started, and `map/MapFollow.kt` listens for that.
+  Two-finger tilt and rotation are switched off there.
+- The car's arrow is drawn by Compose over the map, not by the style.
+  While the map follows the car, the arrow stays at one point. After a
+  drag, `projection.toScreenLocation` says where it goes. That answer
+  is in screen pixels, with the pixel ratio already counted.
 - Icons are added from `assets/map/icons/` by file name. They are drawn
   at twice their size, and the style's `icon-size` scales them.
 - The `sky` setting does not exist on Android yet. Draw the far edge
@@ -691,6 +749,10 @@ cache answers, back off when refused, and never retry in a tight loop.
 - Five made-up drives are in `../scenarios/drives/`: Berlin, London,
   Sydney, Tokyo and Naples, Florida. Each has turns, a wait at a light
   and a stretch with no fixes. `TestTracks.kt` in the tests reads them.
+- A sixth, `berlin-corner`, is a miss that became a test. Its car
+  takes a corner far too fast on purpose. The tests play all six
+  through `SteadyCar`. A replay in the app does not go through it, so
+  feed a drive through GPS to see what `SteadyCar` does with it.
 - The emulator proves that it works. Only the head unit proves that it
   is smooth. Never report a speed from an emulator as if it were the
   car's.
@@ -709,12 +771,15 @@ tool in `~/.android/`. Pass `--no-metrics` every time, or do not run
 them at all.
 
 This recipe needs none of them. The emulator is described by two small
-files that you write by hand, in a folder under `/tmp`.
+files that you write by hand, in a folder of your own on a disk. Name
+it after your branch. Do not put it under `/tmp`: on some machines
+`/tmp` is memory, and an emulator's files start at a quarter of a
+gigabyte and grow.
 
 ```bash
 SDK=$HOME/Android/Sdk
 export ANDROID_HOME=$SDK ANDROID_SDK_ROOT=$SDK
-export ANDROID_AVD_HOME=/tmp/repaved-app-map/avd
+export ANDROID_AVD_HOME=/var/tmp/repaved-app-map/avd
 
 mkdir -p "$ANDROID_AVD_HOME/app-map.avd"
 
@@ -731,8 +796,7 @@ tag.id=default
 abi.type=x86_64
 hw.cpu.arch=x86_64
 hw.cpu.ncore=4
-hw.ramSize=3600
-disk.dataPartition.size=2G
+hw.ramSize=2048
 hw.lcd.width=1280
 hw.lcd.height=480
 hw.lcd.density=160
@@ -742,9 +806,14 @@ hw.gpu.enabled=yes
 hw.gpu.mode=host
 EOF
 
-"$SDK/emulator/emulator" -avd app-map -port 5556 \
+"$SDK/emulator/emulator" -avd app-map -port 5556 -memory 2048 \
   -no-window -no-audio -no-snapshot -gpu host -no-metrics
 ```
+
+The emulator gets 2 GB. The head unit has 3.6 GB, but several
+emulators share one computer, and the map runs in 2. The recipe used
+to set the data partition to 2 GB as well. That line did nothing: the
+partition comes out at 5.8 GB with it or without it.
 
 The last command runs until the emulator stops, so start it in the
 background. The emulator is up after 10 to 25 seconds, when this prints
@@ -795,9 +864,85 @@ version restarts the server that every agent shares.
   40 pixels differ, and none by more than 8 levels of color out of
   255. So ignore any pixel that moved by 8 levels or less, and look at
   what is left. A count of pixels that differ tells you nothing.
-- After the emulator has stopped, delete `/tmp/repaved-app-map`, and
-  the one file that the emulator leaves in the home folder,
+- Stop the emulator whenever you are not checking something, and
+  look at the computer's free memory before you start it.
+- After the emulator has stopped, delete `/var/tmp/repaved-app-map`,
+  and the one file that the emulator leaves in the home folder,
   `~/.android/modem-nv-ram-5556`.
+
+### A drive, from a computer
+
+The map follows GPS now, so a test needs fixes that move and turn.
+
+`adb emu geo fix` cannot do it. It sets a place and a speed but never
+a heading, and the emulator then hands Android that same fix again
+every second, with a heading of 0. The emulator's gRPC port takes a
+heading as well. Start the emulator with two more options, and a port
+of your own:
+
+```bash
+"$SDK/emulator/emulator" -avd app-map -port 5556 -memory 2048 \
+  -grpc 8556 -grpc-use-token \
+  -no-window -no-audio -no-snapshot -gpu host -no-metrics
+```
+
+Keep `-grpc-use-token`. With `-grpc` alone, the emulator listens on
+every network address and checks nobody. With the token it listens on
+this computer only.
+
+This sends one fix: latitude, longitude, speed in meters a second and
+heading in degrees. It needs only `python3` and `curl`. Change the
+name and the port to your own.
+
+```bash
+python3 - 52.5163 13.3777 12 90 <<'FIX'
+import glob, os, struct, subprocess, sys
+AVD, PORT = "app-map", 8556
+fix = [float(number) for number in sys.argv[1:5]]
+message = b"".join(
+    bytes([(field << 3) | 1]) + struct.pack("<d", number)
+    for field, number in zip((2, 3, 4, 5), fix))
+running = glob.glob("/run/user/%d/avd/running/pid_*.ini" % os.getuid())
+mine = next(f for f in running if "avd.name=%s\n" % AVD in open(f).read())
+token = next(line.split("=", 1)[1].strip()
+             for line in open(mine) if line.startswith("grpc.token="))
+read, write = os.pipe()
+os.write(write, b"authorization: Bearer " + token.encode())
+os.close(write)
+subprocess.run(
+    ["curl", "-s", "--http2-prior-knowledge",
+     "-H", "content-type: application/grpc", "-H", "te: trailers",
+     "-H", "@/dev/fd/%d" % read, "--data-binary", "@-", "-o", "/dev/null",
+     "http://127.0.0.1:%d/android.emulation.control.EmulatorController"
+     "/setGps" % PORT],
+    input=b"\0" + struct.pack(">I", len(message)) + message,
+    pass_fds=[read], check=True)
+FIX
+```
+
+- Send one fix a second along real streets in a public city center.
+- Android gets each fix twice: once when you send it, and once more
+  at the emulator's own tick, which comes every second. `dumpsys
+  location` shows when each fix arrived, after `et=`. Send yours just
+  before the tick and the two land together.
+- The emulator cannot be told to stop sending. For a tunnel, switch
+  location off in Android and on again:
+  `settings put secure location_mode 0`, then `3`.
+- To see how evenly the map moves, count the frames that were shown:
+  `dumpsys SurfaceFlinger --latency` with the name of the map's
+  layer. `dumpsys SurfaceFlinger --list` shows the names. The map's
+  starts with `SurfaceView`.
+- Several emulators on one computer slow each other down. The same
+  drag drew between 1 and 15 frames a second while four were running.
+  Never compare two ways of drawing unless the computer is quiet.
+- A busy computer also brings the flat gray start far more often
+  than 1 in 27. With four emulators running, a build of `main` from
+  before step 3 showed it in 4 of 30 starts.
+- A fresh install asks for location before it reads GPS. A script
+  that wants no card grants it first, with `pm grant` and
+  `android.permission.ACCESS_FINE_LOCATION`. A test build started at
+  a typed spot reads no GPS, so it never asks. It does show the car's
+  arrow at that spot.
 
 ### Another spot, from a computer
 
@@ -833,8 +978,8 @@ ignores this too.
 ```
 
 - `replay` is the name of a drive, with or without `.csv`. Both test
-  builds carry `berlin`, `london`, `sydney`, `tokyo` and `naples`,
-  straight from `scenarios/drives/`. The name of a recording that was
+  builds carry `berlin`, `london`, `sydney`, `tokyo`, `naples` and
+  `berlin-corner`, straight from `scenarios/drives/`. The name of a recording that was
   made on the unit works too, and is looked for first.
 - `speed` is how many times faster than the drive to play it. Leave it
   out for normal speed. At normal speed the shortest drive, London,

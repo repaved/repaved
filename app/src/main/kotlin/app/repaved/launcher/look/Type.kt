@@ -43,4 +43,40 @@ object Type {
             fontWeight = FontWeight.Medium,
             fontSize = Sizes.mapCreditText,
         )
+
+    val mapButton =
+        TextStyle(
+            fontFamily = Figtree,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = Sizes.mapButtonText,
+        )
+
+    val mapHint =
+        TextStyle(
+            fontFamily = Figtree,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = Sizes.mapHintText,
+        )
+
+    val cardTitle =
+        TextStyle(
+            fontFamily = Figtree,
+            fontWeight = FontWeight.Bold,
+            fontSize = Sizes.cardTitleText,
+        )
+
+    val cardBody =
+        TextStyle(
+            fontFamily = Figtree,
+            fontWeight = FontWeight.Medium,
+            fontSize = Sizes.cardBodyText,
+            lineHeight = Sizes.cardBodyLine,
+        )
+
+    val cardButton =
+        TextStyle(
+            fontFamily = Figtree,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = Sizes.cardButtonText,
+        )
 }
