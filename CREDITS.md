@@ -18,7 +18,8 @@ None yet.
 
 ## Fonts
 
-None yet.
+The license texts sit beside the font files in `site/static/fonts/`.
 
 | Font | License | Used for |
 | --- | --- | --- |
+| [Overpass](https://github.com/RedHatOfficial/Overpass), by The Overpass Project Authors | SIL Open Font License 1.1 | Headings on the site |
