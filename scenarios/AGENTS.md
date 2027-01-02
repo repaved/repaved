@@ -46,10 +46,11 @@ were written at a desk and have not been run.
 ## Drives
 
 The files in `drives/` are drives to replay: Berlin, London, Sydney,
-Tokyo and Naples, Florida. Each is two to three minutes long. The app's
-tests read them, and both test builds carry them, so a drive can be
-watched on the map. How to start one is in `app/AGENTS.md`, and so is
-the file format.
+Tokyo and Naples, Florida. The shortest, London, is 2 minutes 25
+seconds long, and the longest, Sydney, is 3 minutes 6 seconds. The
+app's tests read them, and both test builds carry them, so a drive can
+be watched on the map. How to start one is in `app/AGENTS.md`, and so
+is the file format.
 
 **Nobody drove them.** A script moved a pretend car along real streets
 in each city center. The car pulls off from a standstill, slows for
