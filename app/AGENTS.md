@@ -312,11 +312,17 @@ Each script is drawn one of three ways.
 - A name is hidden on any frame where it does not fit on the part of
   its street that is in view. A name that is turned around is laid
   out from the other end, so it can fit one way and not the other.
-- Not found: a label that shows in one start and not the next, at the
-  same spot and heading. Thirteen starts at one crossing, heading
-  270, gave the same picture: eight with a full cache and five with an
-  empty one. A label near the street being driven is the likeliest
-  to differ, for the reasons above.
+- **A picture taken before the last tile arrives shows other labels.**
+  Until a tile is in, MapLibre draws that patch from a coarser tile,
+  which has fewer names, road signs in other spots and no buildings.
+  Five starts at one spot in Tokyo gave three pictures this way. One
+  had a place name and a street name that the others lacked, and one
+  had "C1" where the others had "Y". A patch with no buildings is the
+  giveaway. A tile can take more than 8 seconds, so a picture script
+  must wait until the map has been still for about 15.
+- Once every tile was in, the picture did not change. Thirteen starts
+  at one crossing, heading 270, were the same: eight with a full cache
+  and five with an empty one.
 
 ## Android 10 traps
 
