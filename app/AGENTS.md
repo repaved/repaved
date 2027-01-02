@@ -9,7 +9,8 @@ plain app, not a home screen yet. Nothing has run on a head unit.
 ## Commands
 
 Run these from the top of the repo. GitHub runs the same ones on every
-pull request, from `.github/workflows/app.yml`.
+pull request, from `.github/workflows/app.yml`. It adds
+`--no-build-cache`, so that nothing is reused from an earlier run.
 
 ```bash
 ./gradlew spotlessCheck
