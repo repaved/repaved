@@ -65,6 +65,7 @@
     <string name="log_cable_up">Network cable connected</string>
     <string name="log_other_up">Internet connected</string>
     <string name="log_after_drop">%1$s after it dropped</string>
+    <string name="log_internet_works">Internet is working</string>
     <string name="log_internet_down">Internet connection lost</string>
     <string name="log_first_full_map">Map was complete %1$s after start</string>
     <string name="log_slow_fill">Map area took %1$s to fill</string>
@@ -78,7 +79,12 @@
     </plurals>
     <string name="log_pieces_both">%1$d pieces of map downloaded, %2$d already on this device</string>
     <string name="log_pieces_none">Nothing new had to load</string>
+    <plurals name="log_pieces_failed">
+        <item quantity="one">%1$d piece of map did not load</item>
+        <item quantity="other">%1$d pieces of map did not load</item>
+    </plurals>
     <string name="log_map_error">Map error</string>
+    <string name="log_render_failed">The map could not draw a frame</string>
     <string name="log_error">Something failed</string>
     <string name="log_error_detail">%1$s. %2$s</string>
     <string name="log_mark">Problem marked</string>
