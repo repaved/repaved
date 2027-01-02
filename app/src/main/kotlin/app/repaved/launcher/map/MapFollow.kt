@@ -11,7 +11,7 @@ import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
 
 // How long Recenter takes to bring the map back, in milliseconds.
-private const val RETURN_LASTS = 400
+private const val RETURN_LASTS = 400L
 
 // How long one press of a zoom button or an arrow key takes.
 private const val ZOOM_LASTS = 200L
@@ -111,17 +111,13 @@ class MapFollow {
     // heading yet is drawn facing this way.
     private var facing = 0.0
 
-    // Set by Recenter. The next frame brings the map back.
-    private var returning = false
-
-    // Until this time, the camera is on its way back to the car, and
-    // the arrow is not at its usual place yet.
-    private var settlesAt = 0L
+    // The camera's way back to the car after Recenter. While it is
+    // under way, the arrow is not at its usual place yet.
+    private val wayBack = WayBack()
 
     private fun stopFollowing() {
         following = false
-        returning = false
-        settlesAt = 0L
+        wayBack.stop()
     }
 
     /** The point where the car sits while the map follows it. */
@@ -237,24 +233,20 @@ class MapFollow {
         sent = null
     }
 
-    /**
-     * Takes the newest position. It returns how long the car takes
-     * to glide there, in milliseconds, or 0 when it goes straight
-     * there or has not moved.
-     */
+    /** Takes the newest position, and starts the car's glide to it. */
     private fun aim(
         position: CarPosition?,
         now: Long,
-    ): Long {
+    ) {
         if (position == aimed) {
-            return 0L
+            return
         }
 
         aimed = position
 
         if (position == null) {
             glide.clear()
-            return 0L
+            return
         }
 
         val target =
@@ -264,7 +256,7 @@ class MapFollow {
                 heading = position.heading,
             )
 
-        return glide.aim(target, now)
+        wayBack.carGlides(now, glide.aim(target, now))
     }
 
     /**
@@ -277,29 +269,26 @@ class MapFollow {
         view: CameraView,
         now: Long,
     ) {
-        returning = false
-
         if (!closeEnoughToGlide(toCameraView(ready.cameraPosition), view)) {
+            wayBack.stop()
             ready.moveCamera(CameraUpdateFactory.newCameraPosition(camera))
             return
         }
 
         ready.easeCamera(
             CameraUpdateFactory.newCameraPosition(camera),
-            RETURN_LASTS,
+            RETURN_LASTS.toInt(),
         )
 
-        settlesAt = now + RETURN_LASTS
+        wayBack.start(now, RETURN_LASTS)
     }
 
     /**
-     * Sends the camera after the car. `lasts` is how long the move
-     * takes, in milliseconds, and 0 means at once.
+     * Sends the camera after the car, unless it is there already.
+     * The move takes as long as the car's glide has left, so that
+     * the two arrive together.
      */
-    private fun followCar(
-        now: Long,
-        lasts: Long,
-    ) {
+    private fun followCar(now: Long) {
         val ready = map ?: return
         val room = padding ?: return
 
@@ -314,13 +303,21 @@ class MapFollow {
             return
         }
 
+        // The camera is on its way back to the car. The new position
+        // waits until it is there, so that the way back ends on time
+        // and the frames end with it.
+        if (wayBack.waits(now)) {
+            return
+        }
+
         val camera = toCameraPosition(next, room)
         val first = sent == null
+        val lasts = wayBack.left(now)
 
         sent = next
         facing = next.bearing
 
-        if (returning) {
+        if (wayBack.asked) {
             comeBack(ready, camera, next, now)
             return
         }
@@ -339,12 +336,6 @@ class MapFollow {
             lasts.toInt(),
             false,
         )
-
-        // A position that arrives on the way back from a drag takes
-        // over the move, so the arrow settles when this one ends.
-        if (now < settlesAt) {
-            settlesAt = now + lasts
-        }
     }
 
     /**
@@ -359,15 +350,15 @@ class MapFollow {
         position: CarPosition?,
         now: Long,
     ): Boolean {
-        val lasts = aim(position, now)
+        aim(position, now)
 
         place = glide.at(now)
 
         if (following) {
-            followCar(now, lasts)
+            followCar(now)
         }
 
-        val comingBack = now < settlesAt
+        val comingBack = wayBack.under(now)
 
         val settled =
             following &&
@@ -392,7 +383,7 @@ class MapFollow {
 
         ready.cancelTransitions()
 
-        returning = true
+        wayBack.ask()
         sent = null
         zoomAim = null
         following = true
