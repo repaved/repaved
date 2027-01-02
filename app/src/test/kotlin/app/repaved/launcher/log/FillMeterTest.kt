@@ -80,6 +80,26 @@ class FillMeterTest {
     }
 
     @Test
+    fun `time away from the screen is not time to fill`() {
+        val meter = FillMeter()
+
+        meter.frame(1_000, complete = false)
+        meter.pieceFromInternet()
+
+        // The driver opens another app for twenty minutes.
+        meter.rest()
+
+        assertNull(meter.frame(1_201_000, complete = true))
+
+        meter.frame(1_202_000, complete = false)
+
+        val fill = meter.frame(1_202_300, complete = true)
+
+        assertEquals(300L, fill?.millis)
+        assertEquals(0, fill?.fromInternet)
+    }
+
+    @Test
     fun `each fill counts only its own pieces`() {
         val meter = FillMeter()
 
