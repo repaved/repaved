@@ -11,6 +11,8 @@ import { fileURLToPath } from "node:url";
 
 import ejs from "ejs";
 
+import { fill, words as siteWords } from "../words.js";
+
 // ---- Constants --------------------------------------------------------
 
 const TEMPLATE_PATH = fileURLToPath(
@@ -42,10 +44,10 @@ export function hasWords(sign) {
 
 // What the drawing shows, for a reader who cannot see it.
 function altOf(screen) {
-  return (
-    "A drawing of Repaved with directions running. Next turn: " +
-    `${screen.turn} in ${screen.dist}. Music and weather on the right.`
-  );
+  return fill(siteWords.screen, {
+    turn: screen.turn,
+    distance: screen.dist,
+  });
 }
 
 // The driving screen in one country's sign, units and words.

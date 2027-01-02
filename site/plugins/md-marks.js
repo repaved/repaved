@@ -8,7 +8,10 @@
 //   box.
 // - A table is wrapped so it can scroll sideways on a phone.
 // - A fenced code block gets a frame. Shell blocks are marked so the
-//   script can add a Copy button.
+//   script can add a Copy button, and carry the button's words.
+//
+// The words it writes come in as `options.words`, from
+// site/words.json.
 //
 // Adapted from the plugin of the same name in hermes-onsite, at
 // commit 9e305ce. Its status chips are left out.
@@ -21,10 +24,6 @@ const TEXT_KINDS = ["text", "code_inline"];
 const STATUS_LEAD = /^Status:/;
 
 const COPY_LANGUAGES = ["bash", "sh", "shell"];
-
-const TABLE_OPEN =
-  '<div class="table-wrap" tabindex="0" role="region" ' +
-  'aria-label="Table">\n<table class="table">\n';
 
 const TABLE_CLOSE = "</table>\n</div>\n";
 
@@ -109,10 +108,30 @@ function markStatus(tokens) {
 
 // ---- Code blocks ------------------------------------------------------
 
-function renderFence(md, token) {
+// The mark that asks the script for a Copy button, with the words
+// the button shows.
+function copyMark(md, words) {
+  const escape = md.utils.escapeHtml;
+
+  return (
+    ` data-copy data-copy-label="${escape(words.copy.ready)}"` +
+    ` data-copied-label="${escape(words.copy.done)}"` +
+    ` data-failed-label="${escape(words.copy.failed)}"`
+  );
+}
+
+function renderTableOpen(md, words) {
+  return (
+    '<div class="table-wrap" tabindex="0" role="region" ' +
+    `aria-label="${md.utils.escapeHtml(words.table)}">\n` +
+    '<table class="table">\n'
+  );
+}
+
+function renderFence(md, token, words) {
   const language = token.info.trim().split(/\s+/)[0];
   const code = md.utils.escapeHtml(token.content);
-  const copy = COPY_LANGUAGES.includes(language) ? " data-copy" : "";
+  const copy = COPY_LANGUAGES.includes(language) ? copyMark(md, words) : "";
 
   return (
     `<div class="code"${copy}>\n` +
@@ -123,7 +142,9 @@ function renderFence(md, token) {
 
 // ---- Plugin -----------------------------------------------------------
 
-export default function mdMarks(md) {
+export default function mdMarks(md, options) {
+  const { words } = options;
+
   md.core.ruler.push("md_marks", (state) => {
     eachList(state.tokens, (tokens) => {
       anchorHeadings(tokens);
@@ -131,9 +152,9 @@ export default function mdMarks(md) {
     });
   });
 
-  md.renderer.rules.table_open = () => TABLE_OPEN;
+  md.renderer.rules.table_open = () => renderTableOpen(md, words);
   md.renderer.rules.table_close = () => TABLE_CLOSE;
   md.renderer.rules.fence = (tokens, index) => {
-    return renderFence(md, tokens[index]);
+    return renderFence(md, tokens[index], words);
   };
 }

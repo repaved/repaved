@@ -17,7 +17,7 @@
 <body class="layout-page">
 <%- include("top.ejs", { tone: "sign" }) -%>
 <div class="docs wrap">
-  <nav class="docs__menu" aria-label="Docs">
+  <nav class="docs__menu" aria-label="<%= words.docsMenu %>">
 <% for (const entry of docsMenu) { -%>
 <%
   const here = entry.inputPath === page.inputPath;
@@ -32,7 +32,7 @@
   </main>
 <% if (sections.length > 1) { -%>
   <nav class="docs__toc" aria-labelledby="toc-title">
-    <p class="docs__label" id="toc-title">On this page</p>
+    <p class="docs__label" id="toc-title"><%= words.onThisPage %></p>
 <% for (const section of sections) { -%>
     <a href="#<%= section.id %>"><%- section.title %></a>
 <% } -%>

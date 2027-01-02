@@ -1,23 +1,23 @@
 <%#
   Android's own question about which home app to use, for the first
-  step of the driver's guide. The words are the ones Android shows.
+  step of the driver's guide. The words are the ones Android shows,
+  and they sit under "homeApp" in site/words.json.
   "Always" wears a ring, because that is the one to tap.
 -%>
       <div class="aside aside-dark">
         <div
           class="ask"
           role="img"
-          aria-label="Android asks: Use Repaved as Home. The choices are
-Just once and Always. Always is ringed."
+          aria-label="<%= words.homeApp.label %>"
         >
-          <p class="ask__title">Use Repaved as Home</p>
+          <p class="ask__title"><%= words.homeApp.title %></p>
           <p class="ask__app">
             <span class="app-icon ask__icon"></span>
-            <span>Repaved</span>
+            <span><%= words.homeApp.app %></span>
           </p>
           <p class="ask__choices">
-            <span>Just once</span>
-            <span class="ask__pick">Always</span>
+            <span><%= words.homeApp.once %></span>
+            <span class="ask__pick"><%= words.homeApp.always %></span>
           </p>
         </div>
       </div>

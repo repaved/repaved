@@ -35,12 +35,6 @@ const LAY_WIPE = "tour__lay-wipe";
 
 const LAY_FIRST = "tour__lay-first";
 
-const COPY_LABEL = "Copy";
-
-const COPIED_LABEL = "Copied";
-
-const FAILED_LABEL = "Select and copy";
-
 const RESET_AFTER_MS = 2400;
 
 // ---- Country ----------------------------------------------------------
@@ -310,25 +304,27 @@ function selectText(source) {
   selection.addRange(range);
 }
 
-async function copyFrom(button, source) {
+// The button's words come from the block, which the build wrote
+// them on. The script holds none of its own.
+async function copyFrom(button, block, source) {
   try {
     await navigator.clipboard.writeText(source.textContent.trimEnd());
-    button.textContent = COPIED_LABEL;
+    button.textContent = block.dataset.copiedLabel;
   } catch {
     selectText(source);
-    button.textContent = FAILED_LABEL;
+    button.textContent = block.dataset.failedLabel;
   }
 
   setTimeout(() => {
-    button.textContent = COPY_LABEL;
+    button.textContent = block.dataset.copyLabel;
   }, RESET_AFTER_MS);
 }
 
 function addCopyButton(block) {
   const source = block.querySelector("code");
-  const button = makeButton("code__copy", COPY_LABEL);
+  const button = makeButton("code__copy", block.dataset.copyLabel);
 
-  button.addEventListener("click", () => copyFrom(button, source));
+  button.addEventListener("click", () => copyFrom(button, block, source));
 
   block.append(button);
 }

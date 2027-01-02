@@ -9,10 +9,17 @@ import MarkdownIt from "markdown-it";
 
 import mdMarks, { slugOf } from "./md-marks.js";
 
+// ---- Constants --------------------------------------------------------
+
+const WORDS = {
+  table: "Table",
+  copy: { ready: "Copy", done: "Copied", failed: "Select and copy" },
+};
+
 // ---- Helpers ----------------------------------------------------------
 
 function render(markdown) {
-  return new MarkdownIt().use(mdMarks).render(markdown);
+  return new MarkdownIt().use(mdMarks, { words: WORDS }).render(markdown);
 }
 
 // ---- Tests ------------------------------------------------------------
@@ -47,7 +54,10 @@ test("a table is wrapped so it can scroll sideways", () => {
 test("a shell block is framed and marked for copying", () => {
   const html = render("```bash\nnpm test\n```\n");
 
-  assert.match(html, /<div class="code" data-copy>/);
+  assert.match(html, /<div class="code" data-copy /);
+  assert.match(html, /data-copy-label="Copy"/);
+  assert.match(html, /data-copied-label="Copied"/);
+  assert.match(html, /data-failed-label="Select and copy"/);
   assert.match(html, /<code>npm test\n<\/code>/);
 });
 

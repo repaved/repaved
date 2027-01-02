@@ -13,6 +13,8 @@
 
 import { rootOf } from "../plugins/md-links.js";
 
+import { words } from "../words.js";
+
 import { fail, itemsOf, leadOf } from "./shared.js";
 
 // ---- Constants --------------------------------------------------------
@@ -21,20 +23,12 @@ const SCREENS_PATH = "docs/screens/";
 
 const PAGE_PATH = "./README.md";
 
-// The picture each close-up is cut from, and what the cut shows.
+// The picture each close-up is cut from. What each cut shows, in
+// words, is under "crops" in site/words.json.
 const CROPS = {
-  music: {
-    file: "cruising.webp",
-    alt: "The music card with large album art.",
-  },
-  search: {
-    file: "search.webp",
-    alt: "Gas stations listed from nearest to farthest.",
-  },
-  focus: {
-    file: "focus-ring.webp",
-    alt: "A white ring around the pause button shows what is selected.",
-  },
+  music: "cruising.webp",
+  search: "search.webp",
+  focus: "focus-ring.webp",
 };
 
 // ---- Features ---------------------------------------------------------
@@ -56,8 +50,8 @@ function cardOf(block, item, name, root) {
     title: halves.lead,
     text: halves.rest,
     crop: name,
-    src: root + SCREENS_PATH + CROPS[name].file,
-    alt: CROPS[name].alt,
+    src: root + SCREENS_PATH + CROPS[name],
+    alt: words.crops[name],
   };
 }
 

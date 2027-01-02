@@ -19,11 +19,11 @@
 <% } -%>
 <% if (bySign.length > 0) { -%>
 <div class="table-wrap" tabindex="0" role="region"
-  aria-label="Colors in each country">
+  aria-label="<%= words.swatches.label %>">
 <table class="table swatches-signs">
   <thead>
     <tr>
-      <th scope="col">Token</th>
+      <th scope="col"><%= words.swatches.token %></th>
 <% for (const name of signs) { -%>
       <th scope="col"><%= name %></th>
 <% } -%>

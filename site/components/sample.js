@@ -20,6 +20,7 @@
 // blocks of their own, such as `advice` and `keys`, need no sample.
 
 import { allSigns, DEFAULT_SIGN } from "../themes.js";
+import { words } from "../words.js";
 
 import { fail } from "./shared.js";
 
@@ -57,7 +58,7 @@ function loaderSvg(sign) {
 
   return [
     `<svg class="loader" viewBox="0 0 ${SIZE} ${SIZE}" role="img"`,
-    `  aria-label="The loading icon">`,
+    `  aria-label="${words.loader}">`,
     `<clipPath id="loader-tile"><rect ${tile}/></clipPath>`,
     `<g clip-path="url(#loader-tile)">`,
     `<rect ${tile} fill="${colors.tile}"/>`,

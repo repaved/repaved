@@ -11,6 +11,7 @@
 // Components live in site/components as a pair of files: `name.ejs`
 // draws it and `name.js` turns the block into the template's data.
 // A comment block such as `<!-- repaved:name {...} -->` picks one.
+// Every template also gets the site's own words, from words.json.
 //
 // Everything the site needs stays in this folder. Run it from here
 // with `npm run build`. The script steps up to the repo's root, which
@@ -35,6 +36,7 @@ import {
   themeCss,
   zoneMap,
 } from "./themes.js";
+import { fill, words } from "./words.js";
 
 // ---- Constants --------------------------------------------------------
 
@@ -147,7 +149,9 @@ async function loadComponents() {
     });
     const prepare = await loadPrepare(name);
 
-    components[name] = (block) => template(prepare(block));
+    components[name] = (block) => {
+      return template({ ...prepare(block), words, fill });
+    };
   }
 
   return components;
@@ -296,7 +300,7 @@ export default async function (eleventyConfig) {
         .filter((glob) => ANYWHERE.test(glob))
         .map((glob) => glob.replace(ANYWHERE, "")),
     });
-    md.use(mdMarks);
+    md.use(mdMarks, { words });
     md.use(mdScreens, {
       signs: countries,
       follow: DEFAULT_SIGN,
@@ -321,6 +325,10 @@ export default async function (eleventyConfig) {
   }
 
   eleventyConfig.addGlobalData("siteName", SITE_NAME);
+  eleventyConfig.addGlobalData("words", words);
+  eleventyConfig.addGlobalData("docsName", fill(words.docsName, {
+    name: SITE_NAME,
+  }));
   eleventyConfig.addGlobalData("siteUrl", SITE_URL);
   eleventyConfig.addGlobalData("repoUrl", REPO_URL);
   eleventyConfig.addGlobalData("sharePicture", SHARE_PICTURE);
