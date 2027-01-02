@@ -88,8 +88,22 @@ private const val HEADING_TRUST_ACCURACY = 30.0
 
 private const val HEADING_TRUST_SPEED = 3.0
 
-// How unsure the model is of its speed when the first fix has none.
+// How unsure the model is of its speed when the first fix has none,
+// and how much doubt it adds to a speed that the first fix did give.
 private const val SEED_SPEED_VARIANCE = 25.0
+
+private const val SEED_SPEED_SLACK = 1.0
+
+// A change of speed is a glitch when it is larger than a car can
+// manage, plus this many times the speed's own error. This many
+// glitches in a row are believed.
+private const val GLITCH_ERRORS = 3
+
+private const val GLITCHES_BELIEVED = 2
+
+// A fix whose time is more than this many seconds before the last
+// one means that the clock was set back, and the model starts over.
+private const val CLOCK_SET_BACK = -1.0
 
 // How sure the model is that a car at rest has no speed.
 private const val AT_REST_SPEED_SIGMA = 0.05
@@ -305,7 +319,7 @@ class PositionFilter {
             return true
         }
 
-        return gap < -1.0
+        return gap < CLOCK_SET_BACK
     }
 
     /** Starts the model over from one fix. */
@@ -333,10 +347,10 @@ class PositionFilter {
         doubt[at(3, 3)] = SEED_SPEED_VARIANCE
 
         if (measured != null) {
-            doubt[at(2, 2)] = measured.doubt[0] + 1.0
+            doubt[at(2, 2)] = measured.doubt[0] + SEED_SPEED_SLACK
             doubt[at(2, 3)] = measured.doubt[1]
             doubt[at(3, 2)] = measured.doubt[2]
-            doubt[at(3, 3)] = measured.doubt[3] + 1.0
+            doubt[at(3, 3)] = measured.doubt[3] + SEED_SPEED_SLACK
         }
 
         rejected = 0
@@ -568,13 +582,13 @@ class PositionFilter {
             )
 
         val error = sqrt((measured.doubt[0] + measured.doubt[3]) / 2)
-        val bound = MAX_ACCELERATION * gap + 3 * error
+        val bound = MAX_ACCELERATION * gap + GLITCH_ERRORS * error
         val change = square(difference[0]) + square(difference[1])
 
         if (change > square(bound)) {
             speedRejected += 1
 
-            if (speedRejected < 2) {
+            if (speedRejected < GLITCHES_BELIEVED) {
                 return
             }
         }
