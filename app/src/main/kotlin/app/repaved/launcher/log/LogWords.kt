@@ -340,7 +340,7 @@ fun logWords(
         }
 
         // The numbers are not listed. They are in the report.
-        LogKind.FRAMES, LogKind.FILLS, LogKind.MEMORY -> {
+        LogKind.COLORS, LogKind.FRAMES, LogKind.FILLS, LogKind.MEMORY -> {
             LogWords(event.kind.code)
         }
     }

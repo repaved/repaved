@@ -14,6 +14,12 @@ private const val NO_DRAW_TIME = 0.0
 
 private const val CLOSE = 0.001
 
+// A finger or a key moves the map, so the map may wait for it.
+private const val NOT_GLIDING = false
+
+// The map moves by itself, as when it follows the car.
+private const val GLIDING = true
+
 // The camera moved this soon after each frame: the map had work
 // waiting, as it does while a finger drags or the car drives.
 private const val ASKED_SOON = 2 * NANOS_IN_MILLI
@@ -25,13 +31,13 @@ private const val ASKED_SOON = 2 * NANOS_IN_MILLI
 private fun FrameMeter.frames(vararg gaps: Long) {
     var now = START
 
-    frame(now, now, NO_DRAW_TIME)
+    frame(now, now, NOT_GLIDING, NO_DRAW_TIME)
 
     for (gap in gaps) {
         val asked = now + ASKED_SOON
 
         now += gap * NANOS_IN_MILLI
-        frame(now, asked, NO_DRAW_TIME)
+        frame(now, asked, NOT_GLIDING, NO_DRAW_TIME)
     }
 }
 
@@ -44,7 +50,7 @@ private fun FrameMeter.frameAfterWait(
 
     // The camera moved just before this frame, not just after the
     // one before.
-    frame(now, now - ASKED_SOON, NO_DRAW_TIME)
+    frame(now, now - ASKED_SOON, NOT_GLIDING, NO_DRAW_TIME)
 
     return now
 }
@@ -56,7 +62,12 @@ class FrameMeterTest {
         var now = START
 
         repeat(61) {
-            meter.frame(now, now - PERIOD + ASKED_SOON, NO_DRAW_TIME)
+            meter.frame(
+                now,
+                now - PERIOD + ASKED_SOON,
+                NOT_GLIDING,
+                NO_DRAW_TIME,
+            )
             now += PERIOD
         }
 
@@ -138,11 +149,72 @@ class FrameMeterTest {
     }
 
     @Test
+    fun `a stall of the drawing thread during a glide is counted`() {
+        val meter = FrameMeter(PERIOD)
+        var now = START
+
+        meter.frame(now, now, GLIDING, NO_DRAW_TIME)
+
+        repeat(3) {
+            now += 17 * NANOS_IN_MILLI
+            meter.frame(now, now - ASKED_SOON, GLIDING, NO_DRAW_TIME)
+        }
+
+        // The thread that steps the camera stalls for half a second.
+        // The camera moves late, just before the next frame, so the
+        // map looks as if it had been waiting. It was not: it was
+        // gliding after the car.
+        now += 500 * NANOS_IN_MILLI
+        meter.frame(now, now - ASKED_SOON, GLIDING, NO_DRAW_TIME)
+
+        val counted = meter.take()
+
+        assertEquals(4, counted.frames)
+        assertEquals(29, counted.dropped)
+        assertEquals(500, counted.times.worst)
+    }
+
+    @Test
+    fun `the same late step under a finger is a finger that paused`() {
+        val meter = FrameMeter(PERIOD)
+
+        meter.frames(17, 17, 17)
+        meter.frameAfterWait(START + 51 * NANOS_IN_MILLI, 500)
+
+        val counted = meter.take()
+
+        assertEquals(3, counted.frames)
+        assertEquals(0, counted.dropped)
+    }
+
+    @Test
+    fun `a glide that never said it ended does not count as a stall`() {
+        val meter = FrameMeter(PERIOD)
+        var now = START
+
+        meter.frame(now, now, GLIDING, NO_DRAW_TIME)
+
+        repeat(3) {
+            now += 17 * NANOS_IN_MILLI
+            meter.frame(now, now - ASKED_SOON, GLIDING, NO_DRAW_TIME)
+        }
+
+        // Five minutes with no frame is not a stall.
+        now += 300_000 * NANOS_IN_MILLI
+        meter.frame(now, now - ASKED_SOON, GLIDING, NO_DRAW_TIME)
+
+        val counted = meter.take()
+
+        assertEquals(3, counted.frames)
+        assertEquals(0, counted.dropped)
+    }
+
+    @Test
     fun `a held arrow key is steps, not dropped frames`() {
         val meter = FrameMeter(PERIOD)
         var last = START
 
-        meter.frame(last, last, NO_DRAW_TIME)
+        meter.frame(last, last, NOT_GLIDING, NO_DRAW_TIME)
 
         // A held key moves the map 20 times a second. The map draws
         // each step at once and then waits for the next.
@@ -190,7 +262,7 @@ class FrameMeterTest {
         // The next frame starts a new move, however soon it comes.
         val soon = START + 60 * NANOS_IN_MILLI
 
-        meter.frame(soon, soon, NO_DRAW_TIME)
+        meter.frame(soon, soon, NOT_GLIDING, NO_DRAW_TIME)
 
         assertEquals(3, meter.take().frames)
     }
@@ -213,9 +285,9 @@ class FrameMeterTest {
     fun `it keeps what the engine says a frame cost`() {
         val meter = FrameMeter(PERIOD)
 
-        meter.frame(START, START, 4.0)
-        meter.frame(START + PERIOD, START, 8.0)
-        meter.frame(START + 2 * PERIOD, START + PERIOD, 30.0)
+        meter.frame(START, START, NOT_GLIDING, 4.0)
+        meter.frame(START + PERIOD, START, NOT_GLIDING, 8.0)
+        meter.frame(START + 2 * PERIOD, START + PERIOD, NOT_GLIDING, 30.0)
 
         val counted = meter.take()
 

@@ -76,6 +76,17 @@ class MapWatch(
     // Whether a finger started the move that is going on.
     private var byTouch = false
 
+    // Whether a move is under way that the map was told of when it
+    // began and will be told of when it ends: a glide by the app, a
+    // drag, or the glide after a drag.
+    private var moveOpen = false
+
+    // Whether a finger is on the map and moving it.
+    private var fingerDown = false
+
+    // Day or night colors, as the log names them, once known.
+    private var colors = ""
+
     private var sawFirstPicture = false
     private var sawFirstFullMap = false
 
@@ -111,14 +122,17 @@ class MapWatch(
     /** A move began. `fromTouch` says whether a finger began it. */
     fun moveBegan(fromTouch: Boolean) {
         byTouch = fromTouch
+        moveOpen = true
     }
 
     /** The move, and any glide after it, is over. */
     fun moveEnded() {
         byTouch = false
+        moveOpen = false
     }
 
     fun dragBegan() {
+        fingerDown = true
         touch.dragBegan()
     }
 
@@ -128,7 +142,23 @@ class MapWatch(
     }
 
     fun dragEnded() {
+        fingerDown = false
         touch.dragEnded()
+    }
+
+    /**
+     * The colors changed to `code`, "day" or "night". The numbers so
+     * far are written first, under the colors they were counted in,
+     * so a report can tell a day drive from a night drive.
+     */
+    fun colorsChanged(code: String) {
+        if (code == colors) {
+            return
+        }
+
+        take()
+        colors = code
+        write(LogKind.COLORS, mapOf(Fact.COLORS to code))
     }
 
     fun pieceFromInternet() {
@@ -191,18 +221,26 @@ class MapWatch(
             )
         }
 
+        // The map glides by itself while a move is open and no finger
+        // holds it: when the app sends the camera after the car, and
+        // in the glide after a drag. A finger can stop for a moment,
+        // and a key's steps are never announced, so those may wait.
+        val gliding = moveOpen && !fingerDown
+
         if (moved && byTouch) {
-            touchFrames.frame(nowNanos, movedAtNanos, drawMillis)
+            touchFrames.frame(nowNanos, movedAtNanos, gliding, drawMillis)
             appFrames.rest()
             touch.shown(nowMillis)
         }
 
         if (moved && !byTouch) {
-            appFrames.frame(nowNanos, movedAtNanos, drawMillis)
+            appFrames.frame(nowNanos, movedAtNanos, gliding, drawMillis)
             touchFrames.rest()
         }
 
-        if (!moved) {
+        // A glide is due to move the camera for every frame. A frame
+        // without a move is then a late step, not the end of the move.
+        if (!moved && !gliding) {
             touchFrames.rest()
             appFrames.rest()
         }
@@ -250,6 +288,8 @@ class MapWatch(
         fill.rest()
         moved = false
         byTouch = false
+        moveOpen = false
+        fingerDown = false
     }
 
     private fun frameFacts(
@@ -258,9 +298,11 @@ class MapWatch(
     ): MutableMap<String, String> =
         mutableMapOf(
             Fact.BY to by,
+            Fact.COLORS to colors,
             Fact.FRAMES to counted.frames.toString(),
             Fact.DROPPED to counted.dropped.toString(),
             Fact.FRAME_TIMES to counted.times.write(),
+            Fact.DRAWN to counted.drawn.toString(),
             Fact.DRAW_MEAN to oneDecimal(counted.drawMean),
             Fact.DRAW_WORST to oneDecimal(counted.drawWorst),
         )
@@ -288,7 +330,7 @@ class MapWatch(
                     from.code to times.joinToString(TIME_BREAK)
                 }.toMap()
 
-        write(LogKind.FILLS, facts)
+        write(LogKind.FILLS, facts + (Fact.COLORS to colors))
 
         fills.values.forEach { it.clear() }
     }

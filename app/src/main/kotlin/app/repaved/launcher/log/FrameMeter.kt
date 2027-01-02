@@ -19,6 +19,14 @@ const val FRAME_LIMIT_MILLIS = 700
 const val WAIT_LIMIT_PERIODS = 2
 
 /**
+ * A glide that shows no frame for this long has not stalled. It has
+ * ended without saying so, or the app was away. Counting it would
+ * turn one missed word from the map engine into thousands of dropped
+ * frames.
+ */
+const val LONGEST_STALL_MILLIS = 10_000L
+
+/**
  * A move has to last this many frames in a row before it counts. The
  * camera is set once or twice when the app starts, and a single press
  * of an arrow key moves it once. Those are jumps, not moves, and
@@ -37,13 +45,15 @@ private const val NANOS_IN_MILLI = 1_000_000L
  * - `dropped` is how many more frames the screen could have shown in
  *   that time.
  * - `times` holds the time from each frame to the next.
- * - `drawMean` and `drawWorst` are what the map engine says it spent
- *   on one frame, in milliseconds.
+ * - `drawn` is how many frames the map engine drew in those moves,
+ *   and `drawMean` and `drawWorst` are what it says it spent on one,
+ *   in milliseconds.
  */
 class FrameNumbers(
     val frames: Int,
     val dropped: Int,
     val times: Tally,
+    val drawn: Int,
     val drawMean: Double,
     val drawWorst: Double,
 )
@@ -56,8 +66,15 @@ class FrameNumbers(
  * Each frame comes with the time the camera first moved after the
  * frame before. If that was soon, the map had work waiting, and the
  * time to this frame is the map's own. If it was late, the map was
- * waiting for a finger, a key or a position, and the move is over.
- * A stall of any length in the middle of a move is counted.
+ * waiting for a finger or a key, and the move is over.
+ *
+ * That test would hide the worst stutter of all. While the map glides
+ * by itself, as it does when it follows the car, each step of the
+ * camera is made on the thread that draws the screens. If that thread
+ * stalls, the camera moves late, and the wait would pass for a rest.
+ * So each frame also says whether a glide was under way. During a
+ * glide the camera is due to move for every frame, nothing is ever
+ * "waiting", and every gap counts in full.
  *
  * It is told about every frame the map finishes, so it has to cost
  * next to nothing. One frame is a few additions and one counter. It
@@ -119,12 +136,14 @@ class FrameMeter(
 
     /**
      * The map finished a frame at `nowNanos`. The camera first moved
-     * at `askedNanos` after the frame before. `drawMillis` is what the
-     * engine says it spent on the frame.
+     * at `askedNanos` after the frame before. `gliding` says that the
+     * map was moving by itself, with no finger or key to wait for.
+     * `drawMillis` is what the engine says it spent on the frame.
      */
     fun frame(
         nowNanos: Long,
         askedNanos: Long,
+        gliding: Boolean,
         drawMillis: Double,
     ) {
         drawCount++
@@ -145,7 +164,12 @@ class FrameMeter(
             return
         }
 
-        if (waited > WAIT_LIMIT_PERIODS * periodNanos) {
+        if (!gliding && waited > WAIT_LIMIT_PERIODS * periodNanos) {
+            endRow()
+            return
+        }
+
+        if (gap > LONGEST_STALL_MILLIS * NANOS_IN_MILLI) {
             endRow()
             return
         }
@@ -170,7 +194,8 @@ class FrameMeter(
         endRow()
 
         val mean = if (drawCount == 0) 0.0 else drawSum / drawCount
-        val taken = FrameNumbers(frames, dropped, times, mean, drawWorst)
+        val taken =
+            FrameNumbers(frames, dropped, times, drawCount, mean, drawWorst)
 
         times = Tally(FRAME_LIMIT_MILLIS)
         frames = 0

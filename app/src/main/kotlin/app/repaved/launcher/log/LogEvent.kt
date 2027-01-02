@@ -37,6 +37,7 @@ enum class LogKind(
     MEMORY_LOW("memory-low", true),
     REPORT_SAVED("report-saved", true),
     REPORT_FAILED("report-failed", true),
+    COLORS("colors", false),
     FRAMES("frames", false),
     FILLS("fills", false),
     MEMORY("memory", false),
@@ -102,6 +103,7 @@ object Fact {
     const val FRAMES = "frames"
     const val DROPPED = "dropped"
     const val FRAME_TIMES = "frame-ms"
+    const val DRAWN = "drawn"
     const val DRAW_MEAN = "draw-mean-ms"
     const val DRAW_WORST = "draw-worst-ms"
     const val TOUCH_TIMES = "touch-ms"

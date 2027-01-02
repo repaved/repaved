@@ -179,6 +179,107 @@ class MapWatchTest {
         assertEquals(BY_APP, watched.of(LogKind.FRAMES).single()[Fact.BY])
     }
 
+    /** A frame whose camera step came late, just before the frame. */
+    private fun Watched.lateFrame(afterMillis: Long) {
+        watch.cameraMoved((now + afterMillis - 1) * NANOS_IN_MILLI)
+        watch.frameBegan()
+        frame(afterMillis)
+    }
+
+    @Test
+    fun `a stall while the map follows the car is counted`() {
+        val watched = Watched()
+
+        // The app sends the camera after the car, and says so.
+        watched.watch.moveBegan(fromTouch = false)
+        repeat(4) { watched.movedFrame(17) }
+
+        // The thread that steps the camera stalls for half a second.
+        watched.lateFrame(500)
+        watched.watch.moveEnded()
+        watched.watch.take()
+
+        val frames = watched.of(LogKind.FRAMES).single()
+
+        assertEquals(BY_APP, frames[Fact.BY])
+        assertEquals("4", frames[Fact.FRAMES])
+        assertEquals("29", frames[Fact.DROPPED])
+    }
+
+    @Test
+    fun `the same late step from a held key is a step, not a stall`() {
+        val watched = Watched()
+
+        // A key moves the camera, and no move is announced.
+        repeat(4) { watched.movedFrame(17) }
+        watched.lateFrame(500)
+        watched.watch.take()
+
+        val frames = watched.of(LogKind.FRAMES).single()
+
+        assertEquals("3", frames[Fact.FRAMES])
+        assertEquals("0", frames[Fact.DROPPED])
+    }
+
+    @Test
+    fun `a finger that pauses in a drag is not a stall`() {
+        val watched = Watched()
+
+        watched.watch.moveBegan(fromTouch = true)
+        watched.watch.dragBegan()
+        repeat(4) { watched.movedFrame(17) }
+        watched.lateFrame(500)
+        watched.watch.take()
+
+        assertEquals("0", watched.of(LogKind.FRAMES).single()[Fact.DROPPED])
+    }
+
+    @Test
+    fun `the glide after a drag has no finger to wait for`() {
+        val watched = Watched()
+
+        watched.watch.moveBegan(fromTouch = true)
+        watched.watch.dragBegan()
+        repeat(4) { watched.movedFrame(17) }
+        watched.watch.dragEnded()
+
+        // The finger is up and the map glides on. A late step now is
+        // a stall.
+        watched.lateFrame(500)
+        watched.watch.moveEnded()
+        watched.watch.take()
+
+        val frames = watched.of(LogKind.FRAMES).single()
+
+        assertEquals(BY_TOUCH, frames[Fact.BY])
+        assertEquals("29", frames[Fact.DROPPED])
+    }
+
+    @Test
+    fun `the numbers say whether it was day or night`() {
+        val watched = Watched()
+
+        watched.watch.colorsChanged("day")
+        watched.watch.colorsChanged("day")
+        repeat(20) { watched.movedFrame(17) }
+
+        // Night falls in the middle of a drive. What was counted by
+        // day is written as day.
+        watched.watch.colorsChanged("night")
+        repeat(20) { watched.movedFrame(17) }
+        watched.watch.take()
+
+        assertEquals(
+            listOf("day", "night"),
+            watched.of(LogKind.COLORS).map { it[Fact.COLORS] },
+        )
+
+        assertEquals(
+            listOf("day", "night"),
+            watched.of(LogKind.FRAMES).map { it[Fact.COLORS] },
+        )
+    }
+
     @Test
     fun `leaving the screen forgets a gap that was open`() {
         val watched = Watched()
