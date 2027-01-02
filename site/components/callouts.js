@@ -39,10 +39,11 @@ function isPlace(place) {
 export default function callouts(block) {
   const live = block.html.match(LIVE);
   const picture = block.html.match(PICTURE);
+  const found = live ?? picture;
   const items = itemsOf(block.html);
   const places = block.options.at ?? [];
 
-  if (!live && !picture) {
+  if (!found) {
     fail(block, "needs a picture before the list");
   }
 
