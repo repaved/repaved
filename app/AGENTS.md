@@ -94,7 +94,7 @@ in `app/src/test/kotlin/` under the same package names.
 | `log/FrameMeter.kt`, `TouchMeter.kt`, `FillMeter.kt`, `Tally.kt` | Frame times, touch to movement, time to fill an area | Step 5 |
 | `log/Memory.kt`, `Internet.kt` | Memory held, and when a connection comes and goes | Step 5 |
 | `log/Report.kt`, `SaveReport.kt` | The report's text, and where it is saved | Step 5 |
-| `log/Diagnostics.kt` and its three parts, `LogWords.kt` | Screen 14, and the words for each event | Step 5. Step 4 adds its row where `DiagnosticsTools.kt` says. |
+| `log/Diagnostics.kt` and its three parts, `LogWords.kt`, `RingRoom.kt` | Screen 14, and the words for each event | Step 5. Step 4 adds its row where `DiagnosticsTools.kt` says. |
 | `log/DiagnosticsDoor.kt`, `CrashNotice.kt` | The button on the map that opens Diagnostics, and the note after a crash | Step 5 |
 | `log/LogTestStart.kt` | A test build's start settings for the log, below | Step 5 |
 
@@ -240,9 +240,15 @@ The app keeps its own log, because Android 10 keeps nothing and the
 owner will not read a computer's log in his car. It is what brings the
 numbers back from a test drive.
 
-- It is text files in the app's own storage, one a day, kept two
-  weeks, in the part that can be read before the unit is unlocked:
+- It is text files in the app's own storage, one for each run of the
+  app, in the part that can be read before the unit is unlocked:
   `/data/user_de/0/<app ID>/files/log/`. Nothing is sent anywhere.
+- **Never decide what is old by a date.** A head unit often starts
+  with a wrong clock. Runs are numbered in the order they happen, and
+  the log keeps the runs of the last 16 different days they name, at
+  most 400 runs. That is two weeks of daily driving with two days to
+  spare. The crash record lasts as long as the run that found it, and
+  its note until someone closes it. None of this reads the clock.
 - Write to it from any thread. Before the app has started it, every
   call does nothing, so a unit test needs no fake.
 
@@ -296,17 +302,30 @@ AppLog.firstGps(accuracyInMeters)
 - If the map is ever held to a lower frame rate on purpose, give that
   rate to `MapWatch`. Dropped frames are counted against 60 a second,
   or whatever the screen says.
-- If the thread that draws the screens stalls during a drag, the
-  frame numbers do not show it, because the finger's moves wait in
-  the same line. Touch to movement shows it.
+- **A glide counts every gap.** While the map moves by itself, with
+  no finger on it, nothing is "waiting." That covers the app sending
+  the camera after the car and the glide after a drag. The watch
+  knows a glide by the map engine's own words: a move that was
+  announced and has not yet gone idle. So a stall of the thread that
+  draws the screens shows up as dropped frames while the map follows
+  the car. Whoever moves the camera must do it with `easeCamera` or
+  `animateCamera`, which announce the move. A camera set by hand for
+  every frame is not announced, and a stall would then pass for a
+  wait.
+- If that thread stalls while a finger is down, the frame numbers do
+  not show it, because the finger's moves wait in the same line.
+  Touch to movement shows it.
+- Each line of numbers says whether it was counted in day or night
+  colors, and a report keeps the two apart.
+- "Memory" on the screen and in the report includes memory shared
+  with other apps. It read 240 MB where Android's own count said 131.
+  Never compare the two.
 - A connection gets two lines: one when it comes up, and one when
   Android finds that it reaches the internet. The second is the wait
   that matters for the map. A unit that never checks writes only the
   first.
 - The numbers are written once a minute. A crash or a power cut
   loses the last minute of them.
-- A clock that jumps years ahead makes the log throw away its older
-  days. Nothing guards against that yet.
 
 ### Diagnostics
 
@@ -318,21 +337,33 @@ AppLog.firstGps(accuracyInMeters)
   shows up. A unit without that screen gets the file in Download.
 - A focus ring sticks out 8 dp. Anything that scrolls cuts it off, so
   give a list that much padding inside, as `DiagnosticsEvents.kt`
-  does.
+  does. Arrow keys scroll only far enough to show the control, not
+  its ring, so a control in a list also needs `ringStaysInView()`
+  from `log/RingRoom.kt`.
 
 ### Read a crash from the car build
 
-The `car` and `release` builds are optimized. Their crash records name
-the classes, but not the files or the lines. The build that made them
-can give those back.
+The `car` and `release` builds are optimized. **Do not believe a raw
+trace from one.** The optimizer merges classes and moves code, so a
+frame can name a class that had nothing to do with the crash. One
+crash in our own start code read `okhttp3.internal.Util` and
+`kotlin.UnsignedKt`. Only the table that the build wrote gives the
+real names, files and lines.
 
-1. Find `commit=` in the report. Check that commit out.
-2. Run `./gradlew :app:assembleCar`. It writes the table to
-   `app/build/outputs/mapping/car/mapping.txt`.
-3. The report's trace has `r8-map-id-` and a long number. The same
-   number must be at the top of the table, after `pg_map_id`. If it is
-   not, the build is not the one that crashed.
-4. Put the trace in a file and run R8's own tool on it. The jar is in
+**Keep `app/build/outputs/mapping/car/mapping.txt` with every car
+build that is handed over.** Without it, a crash from that build can
+only be guessed at.
+
+1. Take the table that was kept with the build. If it is lost, find
+   `commit=` in the report, check that commit out and run
+   `./gradlew :app:assembleCar`. On this machine the same commit made
+   the same table in two folders. Do not count on that elsewhere.
+2. The report's trace has `r8-map-id-` and a long number. The same
+   number must be at the top of the table, after `pg_map_id`. **This
+   is the only check there is.** The tool takes any table without a
+   warning, and a table from another build gives wrong names and
+   wrong lines that look right.
+3. Put the trace in a file and run R8's own tool on it. The jar is in
    Gradle's cache, under `com.android.tools/r8/`.
 
 ```bash
