@@ -1,0 +1,65 @@
+package app.repaved.launcher.map
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.util.DisplayMetrics
+import org.maplibre.android.maps.Style
+
+private const val DAY_STYLE = "map/day.json"
+
+private const val NIGHT_STYLE = "map/night.json"
+
+private const val ICON_FOLDER = "map/icons"
+
+private const val ICON_ENDING = ".png"
+
+/**
+ * Reads one place icon or road shield. The map sizes a picture by its
+ * density, so every icon is marked as one pixel for each map unit. The
+ * style then scales them, which keeps them the same size as the labels
+ * on any screen.
+ */
+private fun readIcon(
+    context: Context,
+    file: String,
+): Bitmap {
+    val icon =
+        context.assets.open("$ICON_FOLDER/$file").use { stream ->
+            BitmapFactory.decodeStream(stream)
+        }
+
+    icon.density = DisplayMetrics.DENSITY_DEFAULT
+
+    return icon
+}
+
+/**
+ * The map's look, ready to hand to the map: our own style in day or
+ * night colors, with the icons that it names.
+ */
+fun mapStyle(
+    context: Context,
+    night: Boolean,
+): Style.Builder {
+    val file = if (night) NIGHT_STYLE else DAY_STYLE
+
+    val json =
+        context.assets
+            .open(file)
+            .bufferedReader()
+            .use { reader -> reader.readText() }
+
+    val style = Style.Builder().fromJson(json)
+
+    val icons = context.assets.list(ICON_FOLDER).orEmpty()
+
+    for (icon in icons) {
+        style.withImage(
+            icon.removeSuffix(ICON_ENDING),
+            readIcon(context, icon),
+        )
+    }
+
+    return style
+}
