@@ -115,6 +115,53 @@ class MapFontsTest {
     }
 
     @Test
+    fun `a name the device cannot draw whole is not drawn`() {
+        val noThai = { file: String -> !file.contains("Thai") }
+        val fitted = fitStyleToDevice(mapFile("day.json").readText(), noThai)
+        val style = JsonParser.parseString(fitted.style).asJsonObject
+
+        val drawn = { name: String ->
+            // Bangkok, where no street word is shortened.
+            val road = MapRoad(mapOf("name" to name), 13.7563, 100.5018)
+
+            layout(layer(style, "street-name"), "text-field", road)
+        }
+
+        // What the engine would have left of these is "8/1" and "3",
+        // which read as road numbers.
+        assertEquals("", drawn("ซอย 8/1"))
+        assertEquals("", drawn("ถนนพระราม 3"))
+        assertEquals("", drawn("Soi สุขุมวิท"))
+
+        // Names in scripts that still have a font are untouched.
+        assertEquals("Sukhumvit Road", drawn("Sukhumvit Road"))
+        assertEquals("Phố Lê Lai", drawn("Phố Lê Lai"))
+        assertEquals("Οδός Αθηνάς", drawn("Οδός Αθηνάς"))
+    }
+
+    @Test
+    fun `place names are hidden the same way as street names`() {
+        val noThai = { file: String -> !file.contains("Thai") }
+        val fitted = fitStyleToDevice(mapFile("day.json").readText(), noThai)
+        val style = JsonParser.parseString(fitted.style).asJsonObject
+        val place = MapRoad(mapOf("name" to "ร้าน 24"), 13.7563, 100.5018)
+
+        assertEquals("", layout(layer(style, "poi-food"), "text-field", place))
+    }
+
+    @Test
+    fun `a device with every font has its names left as they are`() {
+        val text = mapFile("day.json").readText()
+        val before = JsonParser.parseString(text).asJsonObject
+        val after =
+            JsonParser
+                .parseString(fitStyleToDevice(text) { true }.style)
+                .asJsonObject
+
+        assertEquals(before.get("layers"), after.get("layers"))
+    }
+
+    @Test
     fun `a style with no font list comes back untouched`() {
         val plain = """{"version": 8, "layers": []}"""
 
