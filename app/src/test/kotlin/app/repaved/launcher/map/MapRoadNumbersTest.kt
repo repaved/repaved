@@ -13,7 +13,9 @@ private const val YELLOW = "#ffd200"
 private const val COUNTY_YELLOW = "#ffd84a"
 
 // Public city centers, as latitude and longitude.
-private val NAPLES = 26.1420 to -81.7948
+private val DENVER = 39.7392 to -104.9903
+
+private val MORRISTOWN = 40.7968 to -74.4815
 
 private val TORONTO = 43.6532 to -79.3832
 
@@ -100,24 +102,24 @@ class MapRoadNumbersTest {
     @Test
     fun `the United States keeps its three signs`() {
         assertEquals(
-            Sign("sh-us", "41", BLACK),
-            sign(road("41", "primary", NAPLES, "us-highway")),
+            Sign("sh-us", "6", BLACK),
+            sign(road("6", "primary", DENVER, "us-highway")),
         )
         assertEquals(
-            Sign("sh-i", "75", WHITE),
-            sign(road("75", "motorway", NAPLES, "us-interstate")),
+            Sign("sh-i", "25", WHITE),
+            sign(road("25", "motorway", DENVER, "us-interstate")),
         )
         assertEquals(
-            Sign("sh-cr", "851", COUNTY_YELLOW),
-            sign(road("CR 851", "secondary", NAPLES)),
+            Sign("sh-cr", "510", COUNTY_YELLOW),
+            sign(road("CR 510", "secondary", MORRISTOWN)),
         )
     }
 
     @Test
     fun `a state road in the United States gets the plain plate`() {
         assertEquals(
-            Sign("sh-plain-2", "84", BLACK),
-            sign(road("84", "secondary", NAPLES, "us-state")),
+            Sign("sh-plain-2", "2", BLACK),
+            sign(road("2", "secondary", DENVER, "us-state")),
         )
     }
 
