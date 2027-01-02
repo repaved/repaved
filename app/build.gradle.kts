@@ -134,10 +134,17 @@ dependencies {
 }
 
 // Gradle runs a test again only when something it knows the test
-// uses has changed. The map's tests read files that are not code, so
-// Gradle has to be told. Without this, a broken style file passed as
-// "up to date", and a fresh clone took a pass from the build cache.
+// uses has changed. Some tests read files that are not code, so
+// Gradle has to be told. Without this, a broken style file or drive
+// passed as "up to date", and a fresh clone took a pass from the
+// build cache. Every folder that a test reads is named here. The
+// drives are the only ones outside app/.
 tasks.withType<Test>().configureEach {
+    inputs
+        .dir(testBuildsDrives)
+        .withPropertyName("drives")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+
     inputs
         .dir(mapFilesForTests)
         .withPropertyName("mapFiles")
