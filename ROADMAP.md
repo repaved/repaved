@@ -118,15 +118,28 @@ These are known and accepted for now.
 - Only five countries have road signs of their own. Elsewhere the
   number sits on a plain plate, and so do Australia's routes that have
   only a number.
-- Outside the United States a road sign shows only where no street
-  name needs the room, so a busy street can show few. Small local
-  roads show none.
-- German towns right on the line with France and Luxembourg, such as
-  Kehl, get plain plates, not German signs.
+- Outside the United States a stretch of road with one place for a
+  label shows its name or its number, not both. That is common on the
+  road being driven, and on a road that changes its name at every
+  block, such as London's A4200. One label that holds both would fix
+  it, and that is a new look for Niko to decide. Small local roads
+  never show a number.
+- A town right on the line with a neighbor that signs roads the same
+  way gets plain plates: German towns within about 3 kilometers of
+  France and Luxembourg, such as Kehl and Breisach, the B 418 across
+  the river from Wasserbillig, and towns in Northern Ireland on the
+  Irish border, such as Strabane.
 - Only English and German street words are shortened, and English
   only in the United States, the United Kingdom, Ireland, Australia
-  and New Zealand. Canada and other places with English street signs
-  are left long.
+  and New Zealand. Canada is left long, because its shape would have
+  to leave out Quebec, where a name can end in "Avenue" or "Place"
+  and be French. But the shape of the United States reaches about 4
+  kilometers into Canada, so Niagara Falls and Windsor in Ontario are
+  shortened and Toronto is not.
+- On a device that lacks a script's font, the style that reaches the
+  map engine is about twice the size.
+- Where labels crowd, two starts at one spot can settle on pictures
+  that differ in a label or two. It was seen in Tokyo and in Dublin.
 - The name of the street being driven can read up on one label and
   down on the next. The map engine decides by a fraction of a pixel
   when a street runs straight up the screen.
