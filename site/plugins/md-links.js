@@ -59,7 +59,11 @@ function fromRoot(path, pagePath) {
 
 function isUnder(repoPath, folders) {
   return folders.some((prefix) => {
-    return repoPath === prefix || repoPath.startsWith(`${prefix}/`);
+    if (repoPath === prefix) {
+      return true;
+    }
+
+    return repoPath.startsWith(`${prefix}/`);
   });
 }
 
@@ -98,9 +102,19 @@ export function rootOf(pagePath) {
   return "../".repeat(folder.split("/").length);
 }
 
+// True for the site's root, which is "", and for any address that
+// ends with a slash.
+function isFolderAddress(target) {
+  if (target === "") {
+    return true;
+  }
+
+  return target.endsWith("/");
+}
+
 // The way from one folder of the site to a file or folder in it.
 function wayTo(target, fromFolder) {
-  const isFolder = target === "" || target.endsWith("/");
+  const isFolder = isFolderAddress(target);
   const from = fromFolder === "" ? "." : fromFolder;
   const to = target === "" ? "." : target.replace(/\/$/, "");
   const way = posix.relative(from, to);
