@@ -22,6 +22,29 @@ val sdkToCompile = sdk.compile
 val appVersion = libs.versions.app
 val javaLevel = JavaVersion.toVersion(libs.versions.java.get())
 
+// What Git says when asked. It is empty when Git is missing or when
+// the code is not in a checkout, such as an unpacked archive.
+fun git(vararg words: String): String =
+    runCatching {
+        providers
+            .exec {
+                commandLine("git", *words)
+                isIgnoreExitValue = true
+            }.standardOutput
+            .asText
+            .get()
+            .trim()
+    }.getOrDefault("")
+
+// The commit that a build is made from, for the app's log. A report
+// from a car has to say exactly which build it came from. A crash in
+// an optimized build can only be read line by line with a table that
+// the same commit makes again. "+changes" means the build also held
+// work that was in no commit.
+val commitHash = git("rev-parse", "HEAD").ifEmpty { "unknown" }
+val uncommitted = git("status", "--porcelain").isNotEmpty()
+val commit = if (uncommitted) "$commitHash+changes" else commitHash
+
 android {
     namespace = "app.repaved.launcher"
 
@@ -38,6 +61,7 @@ android {
         targetSdk = sdk.target.get().toInt()
         versionCode = appVersion.code.get().toInt()
         versionName = appVersion.name.get()
+        buildConfigField("String", "COMMIT", "\"$commit\"")
     }
 
     signingConfigs {
