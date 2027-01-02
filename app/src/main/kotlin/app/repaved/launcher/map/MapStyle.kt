@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.DisplayMetrics
+import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
@@ -17,6 +18,13 @@ private const val NIGHT_STYLE = "map/night.json"
 private const val ICON_FOLDER = "map/icons"
 
 private const val ICON_ENDING = ".png"
+
+private const val LOG_TAG = "RepavedMap"
+
+// Written to Android's log when a script has no font on this device.
+// Names in that script lose those letters. It is for whoever reads
+// the log, so it is not in the string file.
+private const val NO_FONT = "No font on this device for the letters of"
 
 /**
  * Reads one place icon or road shield. The map sizes a picture by its
@@ -40,7 +48,8 @@ private fun readIcon(
 
 /**
  * The map's look, ready to hand to the map: our own style in day or
- * night colors, with the icons that it names.
+ * night colors, with the icons that it names, and with only the font
+ * files that this device has.
  */
 fun mapStyle(
     context: Context,
@@ -54,7 +63,13 @@ fun mapStyle(
             .bufferedReader()
             .use { reader -> reader.readText() }
 
-    val style = Style.Builder().fromJson(json)
+    val fonts = fitStyleToDevice(json)
+
+    if (fonts.scriptsWithoutFont.isNotEmpty()) {
+        Log.w(LOG_TAG, "$NO_FONT ${fonts.scriptsWithoutFont}")
+    }
+
+    val style = Style.Builder().fromJson(fonts.style)
 
     val icons = context.assets.list(ICON_FOLDER).orEmpty()
 
