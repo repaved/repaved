@@ -27,6 +27,13 @@ import commentBlocks from "markdown-it-comment-blocks";
 
 import mdLinks, { folderOf, rootOf } from "./plugins/md-links.js";
 import mdMarks from "./plugins/md-marks.js";
+import {
+  allSigns,
+  countrySigns,
+  DEFAULT_SIGN,
+  themeCss,
+  zoneMap,
+} from "./themes.js";
 import { fill, words } from "./words.js";
 
 // ---- Constants --------------------------------------------------------
@@ -272,6 +279,8 @@ function readShareAlt() {
 
 export default async function (eleventyConfig) {
   const components = await loadComponents();
+  const signs = allSigns();
+  const countries = countrySigns();
 
   eleventyConfig.addExtension("ejs", {
     compile: (input, inputPath) => {
@@ -322,6 +331,12 @@ export default async function (eleventyConfig) {
   eleventyConfig.addGlobalData("sharePicture", SHARE_PICTURE);
   eleventyConfig.addGlobalData("shareAlt", readShareAlt);
   eleventyConfig.addGlobalData("docsMenu", readDocsMenu);
+  eleventyConfig.addGlobalData("defaultSign", DEFAULT_SIGN);
+  eleventyConfig.addGlobalData("zones", zoneMap(countries));
+  eleventyConfig.addGlobalData(
+    "countries",
+    countries.map((sign) => ({ id: sign.id, name: sign.name })),
+  );
   eleventyConfig.addGlobalData("eleventyComputed", {
     layout: (data) => layoutOf(data.page.inputPath),
     summary: (data) => summaryOf(data.page.inputPath),
@@ -331,6 +346,7 @@ export default async function (eleventyConfig) {
     root: (data) => rootOf(data.page.inputPath),
     section: (data) => sectionOf(data.page.inputPath),
     source: (data) => sourceOf(data.page.inputPath),
+    themeCss: (data) => themeCss(signs, rootOf(data.page.inputPath)),
   });
 
   return {
