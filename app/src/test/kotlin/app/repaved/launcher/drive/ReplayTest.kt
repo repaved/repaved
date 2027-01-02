@@ -7,6 +7,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.currentTime
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -161,6 +162,32 @@ class ReplayTest {
             delay(60_000)
 
             assertEquals(52.3, replay.positions.value!!.latitude, 0.0)
+        }
+
+    @Test
+    fun `a replay that is behind still hands out every position`() =
+        runTest {
+            // The unit is busy for a minute after the first position,
+            // so the other three are all overdue at once. A listener
+            // must still get each of them, not only the last.
+            var busyFor = 0L
+            val replay = Replay(DRIVE) { currentTime + busyFor }
+            val seen = mutableListOf<Double>()
+
+            backgroundScope.launch {
+                replay.positions.filterNotNull().collect { position ->
+                    seen.add(position.latitude)
+                }
+            }
+
+            val running = launch { replay.run() }
+
+            runCurrent()
+            busyFor = 60_000
+            running.join()
+            runCurrent()
+
+            assertEquals(listOf(52.0, 52.1, 52.2, 52.3), seen)
         }
 
     @Test
