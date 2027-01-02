@@ -1,0 +1,44 @@
+<div class="signs signs-<%= layout %>" data-signs>
+  <div class="signs__ui">
+    <div
+      class="<%= layout === "row" ? "sign-row" : "pick" %>"
+      role="group"
+      aria-label="Signs"
+    >
+<% for (const country of countries) { -%>
+<% if (layout === "row") { -%>
+      <button
+        class="sign-row__choice"
+        type="button"
+        data-country="<%= country.id %>"
+        aria-pressed="false"
+        aria-label="<%= country.name %>"
+      ><%- country.icon.replace(/alt="[^"]*"/, 'alt=""') %></button>
+<% } else { -%>
+      <button
+        class="pick__choice"
+        type="button"
+        data-country="<%= country.id %>"
+        aria-pressed="false"
+      ><%- country.icon.replace(/alt="[^"]*"/, 'alt=""') -%>
+<span><%= country.name %></span></button>
+<% } -%>
+<% } -%>
+    </div>
+<% if (hint) { -%>
+    <p class="signs__hint"><%= hint %></p>
+<% } -%>
+  </div>
+  <div class="signs__plain">
+<%- table %>
+  </div>
+<% if (screen) { -%>
+  <div class="signs__close">
+    <div class="signs__zoom">
+      <figure class="live" data-live="follow">
+<%- screen %>
+      </figure>
+    </div>
+  </div>
+<% } -%>
+</div>
