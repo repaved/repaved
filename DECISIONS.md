@@ -6,7 +6,7 @@ fine. Bring evidence against the reason, not a preference.
 - **Niko** at the end means the owner decided it. Only he changes it.
 - **Agent** means an agent picked it while planning. Any agent may
   change it with a good reason, in the same pull request as the code.
-- Dates run from Dec. 29, 2026, to Jan. 1, 2027.
+- Dates run from Dec. 29, 2026, to Jan. 2, 2027.
 - "After 1.0" and "later" mean logged, not scheduled.
 
 Add new entries at the end of their section. When one replaces another,
@@ -353,6 +353,10 @@ it is saved.** "Mark a problem now" writes down where the map was
 looking, because "it looked wrong here" is no use without the place.
 A map error can hold a tile's address too. *Agent, Jan. 1.*
 
+**A crash record is kept for two weeks from the start that found
+it,** not from the time inside it. A unit's clock can be wrong when
+the app crashes. *Agent, Jan. 2.*
+
 **The crash record covers our own code. The map engine's crashes only
 leave a gap.** Catching a crash in native code needs a build tool the
 project does not use. So the app also notes whether it was on screen,
@@ -369,8 +373,10 @@ log says which commit a build came from. It costs about 0.3 MB.
 
 **Dropped frames are counted only while the map moves, against the
 screen's own rate.** A still map draws nothing. A move must last three
-frames to count. Touch to movement runs from Android's time stamp on
-the finger to the end of the frame that shows it. Memory is the count
+frames to count. A map that waits for its next step, as between the
+20 steps a second of a held arrow key, is not dropping frames. Touch
+to movement runs from Android's time stamp on the finger to the end
+of the first frame that began after it. Memory is the count
 Linux keeps, which includes shared memory and reads higher than
 Android's, because Android's own count is slow enough to cause the
 stutter it would then measure. *Agent, Jan. 1.*
