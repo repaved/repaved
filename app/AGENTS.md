@@ -20,10 +20,13 @@ pull request, from `.github/workflows/app.yml`.
 - `./gradlew spotlessApply` fixes most of what the format check finds.
   It does not shorten a long line for you.
 - You need JDK 21 and an Android SDK. Point the build at the SDK with
-  `ANDROID_HOME`, or with `sdk.dir=` in a `local.properties` file at
-  the top of the repo, which Git ignores. The build downloads the
-  Android 37.2 platform and the build tools by itself when the SDK's
-  licenses are accepted.
+  `sdk.dir=` in a `local.properties` file at the top of the repo, which
+  Git ignores, or with `ANDROID_HOME`. The file wins over the variable.
+  Use it when the machine's own variables name an SDK that you cannot
+  write to. The build stops if `ANDROID_HOME` and `ANDROID_SDK_ROOT`
+  disagree.
+- The build downloads the Android 37.2 platform and the build tools by
+  itself when the SDK's licenses are accepted.
 - Always use `./gradlew`, never a `gradle` of your own.
 - Gradle leaves a daemon running. Add `--no-daemon`, or stop your own
   daemon by its process ID. Never run `./gradlew --stop`.
