@@ -50,7 +50,7 @@ Pull requests run the tests and the build in
 
 It costs four dev dependencies, pinned exact: Eleventy, EJS,
 markdown-it and markdown-it-comment-blocks. With their own
-dependencies that is 131 packages on disk. None of them ships to a
+dependencies, `npm ci` installs 117 packages. None of them ships to a
 reader's browser.
 
 ## What goes where
