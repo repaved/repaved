@@ -133,6 +133,24 @@ class LogStoreTest {
     }
 
     @Test
+    fun `a line torn by a power cut costs only itself`() {
+        val store = LogStore(folder.root, BERLIN)
+        val time = noon("2027-01-01")
+
+        store.add(mark(time), time)
+
+        // The power goes while the next line is half written.
+        File(folder.root, "log-2027-01-01.txt").appendText("1798837\t12")
+
+        // The next start mends the file and writes on.
+        store.mendLastLine()
+        store.mendLastLine()
+        store.add(mark(time + 5), time + 5)
+
+        assertEquals(listOf(mark(time), mark(time + 5)), store.readAll())
+    }
+
+    @Test
     fun `a file that is not a day of the log is left alone`() {
         val store = LogStore(folder.root, BERLIN)
         val other = folder.newFile("run.txt")
