@@ -4,6 +4,10 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.DisplayMetrics
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
+import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.Style
 
 private const val DAY_STYLE = "map/day.json"
@@ -62,4 +66,20 @@ fun mapStyle(
     }
 
     return style
+}
+
+/**
+ * Gives the map its style once the map is ready, and again each time
+ * day turns to night or back.
+ */
+@Composable
+internal fun MapStyleEffect(
+    map: MapLibreMap?,
+    night: Boolean,
+) {
+    val context = LocalContext.current
+
+    LaunchedEffect(map, night) {
+        map?.setStyle(mapStyle(context, night))
+    }
 }
