@@ -2,6 +2,7 @@ package app.repaved.launcher.log
 
 import java.io.File
 import java.io.FileOutputStream
+import java.io.RandomAccessFile
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -62,6 +63,30 @@ class LogStore(
         }
 
         return byClock
+    }
+
+    /**
+     * Ends the last line of the newest file if a power cut tore it.
+     * The next line would be glued to the torn one otherwise, and
+     * both would be lost. Call it once, before the first write.
+     */
+    fun mendLastLine() {
+        val newest = days().lastOrNull() ?: return
+        val file = fileOf(newest)
+
+        if (file.length() == 0L) {
+            return
+        }
+
+        val lastByte =
+            RandomAccessFile(file, "r").use { reader ->
+                reader.seek(file.length() - 1)
+                reader.read()
+            }
+
+        if (lastByte != LINE_END[0].code) {
+            file.appendText(LINE_END)
+        }
     }
 
     /** Adds one event to today's file. `now` is the clock time. */
