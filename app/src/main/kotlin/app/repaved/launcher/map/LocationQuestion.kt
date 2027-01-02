@@ -209,7 +209,8 @@ class LocationAsk internal constructor(
 
 /**
  * `needed` is false when the map does not read GPS at all, as with a
- * spot typed for a test build. Then there is nothing to ask for.
+ * spot typed for a test build, or on a unit with no GPS receiver.
+ * Then there is nothing to ask for, and no card.
  */
 @Composable
 internal fun rememberLocationAsk(needed: Boolean): LocationAsk {
@@ -227,8 +228,8 @@ internal fun rememberLocationAsk(needed: Boolean): LocationAsk {
 /**
  * Asks the driver, once, whether the map may use GPS, in the words
  * of the Location card on the first-start drawing. Allow brings up
- * Android's own question, which is the one that counts. Not now and
- * Back put the card away.
+ * Android's own question, which is the one that counts. "Skip to the
+ * map" and Back put the card away.
  *
  * Either way the app never asks again. After that, Android's own
  * settings are the place to change it.
