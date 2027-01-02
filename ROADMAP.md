@@ -109,16 +109,24 @@ These are known and accepted for now.
 - No region packs until 0.7, unless 0.2 needs them.
 - English only, and map names show only in the local language.
 - Names in most scripts are drawn with the device's own fonts. A
-  device that lacks one loses those letters. Only an Android 10
-  emulator has been checked, not the head unit and not a newer
-  Android.
+  device that lacks one shows no names in that script. Only an
+  Android 10 emulator has been checked, not the head unit and not a
+  newer Android.
 - Names in right-to-left scripts other than Arabic and Hebrew, such as
   Thaana and Syriac, do not draw. Neither does traditional Mongolian.
 - A Vietnamese name mixes two fonts, letter by letter.
 - Only five countries have road signs of their own. Elsewhere the
   number sits on a plain plate, and so do Australia's routes that have
   only a number.
-- Only English and German street words are shortened.
+- Outside the United States a road sign shows only where no street
+  name needs the room, so a busy street can show few. Small local
+  roads show none.
+- German towns right on the line with France and Luxembourg, such as
+  Kehl, get plain plates, not German signs.
+- Only English and German street words are shortened, and English
+  only in the United States, the United Kingdom, Ireland, Australia
+  and New Zealand. Canada and other places with English street signs
+  are left long.
 - The name of the street being driven can read up on one label and
   down on the next. The map engine decides by a fraction of a pixel
   when a street runs straight up the screen.
