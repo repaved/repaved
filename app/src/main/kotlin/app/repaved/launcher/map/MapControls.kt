@@ -17,7 +17,6 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.BiasAbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
@@ -26,30 +25,53 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntOffset
 import app.repaved.launcher.R
 import app.repaved.launcher.look.Arrow
 import app.repaved.launcher.look.Palette
 import app.repaved.launcher.look.Press
 import app.repaved.launcher.look.Sizes
 import app.repaved.launcher.look.Type
+import kotlin.math.roundToInt
 
 // One press of a zoom button is one level, which doubles or halves
 // the size of everything.
 private const val ZOOM_STEP = 1.0
 
-// The zoom buttons sit this far down the screen: the middle of the
-// pair is 285.5 of 480 in the drawing. Like the car, they keep their
-// share of the height on a taller screen.
-private const val ZOOM_DOWN_BIAS = 285.5f / 480f * 2f - 1f
-
-// How far across the screen something is placed: hard against the
-// left edge, or hard against the right.
-private const val AT_LEFT = -1f
-
-private const val AT_RIGHT = 1f
+// The middle of the pair of zoom buttons sits this far down the
+// screen: 285.5 of 480 in the drawing, where the top button starts
+// at 211. Like the car, they keep their share of the height on a
+// taller screen.
+private const val ZOOM_MIDDLE_DOWN = 285.5f / 480f
 
 // A plus or minus sign fills this much of its square.
 private const val SIGN_INSET = 5f / 24f
+
+/**
+ * Where the top of something goes, so that its middle lies `share`
+ * of the way down the room it is placed in. All three are in pixels.
+ */
+internal fun topForMiddle(
+    share: Float,
+    room: Int,
+    size: Int,
+): Int = (room * share - size / 2f).roundToInt()
+
+/**
+ * Places something hard against the left or the right edge, with its
+ * middle `share` of the way down. Compose's own way of placing by a
+ * share divides up the spare room, not the whole height, which put
+ * the zoom buttons 14 pixels too high.
+ */
+private fun middleAt(
+    share: Float,
+    atRight: Boolean,
+): Alignment =
+    Alignment { size, space, _ ->
+        val across = if (atRight) space.width - size.width else 0
+
+        IntOffset(across, topForMiddle(share, space.height, size.height))
+    }
 
 /** A plus sign, or a minus sign when `plus` is false. */
 @Composable
@@ -164,9 +186,7 @@ internal fun MapControls(
 
     // With the driver on the left, the cards and the zoom buttons
     // are on the right and Recenter is on the left.
-    val zoomBias = if (driverOnRight) AT_LEFT else AT_RIGHT
-
-    val zoomPlace = BiasAbsoluteAlignment(zoomBias, ZOOM_DOWN_BIAS)
+    val zoomPlace = middleAt(ZOOM_MIDDLE_DOWN, atRight = !driverOnRight)
 
     val zoomPadding =
         if (driverOnRight) {
