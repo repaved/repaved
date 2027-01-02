@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import app.repaved.launcher.drive.CarPosition
+import app.repaved.launcher.drive.FixedSpot
 import app.repaved.launcher.drive.START_POSITION
 import app.repaved.launcher.drive.carPositionFrom
 import app.repaved.launcher.map.MapScreen
@@ -54,12 +55,13 @@ class MainActivity : ComponentActivity() {
         // The map runs under the system bars, from edge to edge.
         enableEdgeToEdge()
 
-        val position = testPosition() ?: START_POSITION
+        // Where the car is. GPS and replay take this place later.
+        val source = FixedSpot(testPosition() ?: START_POSITION)
         val driverOnRight = testDriverOnRight()
 
         setContent {
             MapScreen(
-                position = position,
+                source = source,
                 driverOnRight = driverOnRight,
             )
         }
