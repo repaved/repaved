@@ -1,8 +1,12 @@
 package app.repaved.launcher.drive
 
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -214,6 +218,176 @@ class DriveRecorderTest {
             val file = recorder.recording.value.file!!
 
             assertEquals(listOf(fix(1_000), fix(2_000)), positionsIn(file))
+        }
+
+    @Test
+    fun `writes every position that a coroutine hands out in one go`() =
+        runTest {
+            // This is a coroutine on the main thread that sets one
+            // position after another with no pause. A listener that
+            // is told "later" sees only the last of the hundred.
+            val source = HandFed()
+            val recorder = slowDiskRecorder(source)
+            val drive = List(100) { index -> fix(index * 1_000L) }
+
+            recorder.start()
+
+            launch(Dispatchers.Unconfined) {
+                for (position in drive) {
+                    source.positions.value = position
+                }
+            }
+
+            runCurrent()
+
+            assertEquals(drive, positionsIn(recorder.recording.value.file!!))
+        }
+
+    @Test
+    fun `writes both positions when a source hands out two for each fix`() =
+        runTest {
+            // A source that is fed through a channel, and hands out
+            // the fix as it came and then the fix made steady. A
+            // listener that is told "later" sees only the second.
+            val source = HandFed()
+            val recorder = slowDiskRecorder(source)
+            val fixes = Channel<Long>(Channel.UNLIMITED)
+
+            backgroundScope.launch(Dispatchers.Unconfined) {
+                for (elapsed in fixes) {
+                    source.positions.value = fix(elapsed, latitude = 52.0)
+                    source.positions.value = fix(elapsed, latitude = 52.5)
+                }
+            }
+
+            recorder.start()
+
+            repeat(50) { index -> fixes.trySend(index * 1_000L) }
+
+            runCurrent()
+
+            val written = positionsIn(recorder.recording.value.file!!)
+
+            assertEquals(100, written.size)
+            assertEquals(52.0, written[0].latitude, 0.0)
+            assertEquals(52.5, written[1].latitude, 0.0)
+        }
+
+    @Test
+    fun `records any flow of positions, not only a source`() =
+        runTest {
+            val drive = listOf(fix(1_000), fix(2_000), fix(3_000))
+
+            val recorder =
+                DriveRecorder(
+                    positions = drive.asFlow(),
+                    folder = File(disk.root, "drives"),
+                    scope = backgroundScope,
+                    clock = { CLOCK },
+                    writeOn = UnconfinedTestDispatcher(testScheduler),
+                )
+
+            recorder.start()
+
+            assertEquals(drive, positionsIn(recorder.recording.value.file!!))
+        }
+
+    @Test
+    fun `one bad value from a receiver does not cost the recording`() =
+        runTest {
+            val source = HandFed()
+            val recorder = recorder(source)
+
+            recorder.start()
+            source.positions.value = fix(1_000)
+            source.positions.value = fix(2_000).copy(speed = -0.1)
+            source.positions.value = fix(3_000).copy(latitude = 91.0)
+            source.positions.value = fix(4_000)
+            recorder.stop()
+
+            val file = recorder.recording.value.file!!
+
+            assertEquals(
+                listOf(fix(1_000), fix(2_000), fix(4_000)),
+                positionsIn(file),
+            )
+        }
+
+    @Test
+    fun `the file is a drive from its first moment`() =
+        runTest {
+            // The disk thread has not run at all yet.
+            val recorder = slowDiskRecorder(HandFed(fix(1_000)))
+
+            recorder.start()
+
+            val file = recorder.recording.value.file!!
+
+            assertEquals(emptyList<CarPosition>(), positionsIn(file))
+        }
+
+    @Test
+    fun `ends the recording when the file is full`() =
+        runTest {
+            // Room for the column names and two fixes, and no more.
+            val line = driveLine(fix(1_000))!!.length + 1
+            val room = DRIVE_HEADER.length + 1 + 2 * line
+
+            val source = HandFed()
+
+            val recorder =
+                DriveRecorder(
+                    positions = source.positions,
+                    folder = File(disk.root, "drives"),
+                    scope = backgroundScope,
+                    clock = { CLOCK },
+                    writeOn = UnconfinedTestDispatcher(testScheduler),
+                    limit = room.toLong(),
+                )
+
+            recorder.start()
+            source.positions.value = fix(1_000)
+            source.positions.value = fix(2_000)
+            source.positions.value = fix(3_000)
+            source.positions.value = fix(4_000)
+
+            val file = recorder.recording.value.file!!
+
+            assertFalse(recording(recorder).running)
+            assertFalse(recording(recorder).failed)
+            assertEquals(room.toLong(), file.length())
+            assertEquals(listOf(fix(1_000), fix(2_000)), positionsIn(file))
+        }
+
+    @Test
+    fun `says that it failed when its file is deleted under it`() =
+        runTest {
+            val source = HandFed()
+            val recorder = recorder(source)
+
+            recorder.start()
+            source.positions.value = fix(1_000)
+
+            File(disk.root, "drives").deleteRecursively()
+
+            source.positions.value = fix(2_000)
+
+            assertFalse(recording(recorder).running)
+            assertTrue(recording(recorder).failed)
+        }
+
+    @Test
+    fun `starting after its scope has ended fails and makes no file`() =
+        runTest {
+            val recorder = recorder(HandFed(fix(1_000)))
+
+            backgroundScope.cancel()
+            recorder.start()
+
+            assertFalse(recording(recorder).running)
+            assertTrue(recording(recorder).failed)
+            assertNull(recording(recorder).file)
+            assertFalse(File(disk.root, "drives").exists())
         }
 
     @Test
