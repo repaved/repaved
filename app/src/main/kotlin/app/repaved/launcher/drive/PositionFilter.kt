@@ -255,7 +255,9 @@ class PositionFilter {
         val wide = accuracy > HEADING_TRUST_ACCURACY
         val slow = speed < HEADING_TRUST_SPEED
 
-        if (wide && slow) {
+        if (wide &&
+            slow
+        ) {
             return null
         }
 
@@ -280,6 +282,30 @@ class PositionFilter {
                     along * north * north + across * east * east,
                 ),
         )
+    }
+
+    private fun isStopped(speed: Double?): Boolean {
+        if (speed == null) {
+            return false
+        }
+
+        return speed < REST_SPEED
+    }
+
+    /**
+     * Whether the model must start over from this fix: at the first
+     * fix, after a long gap, and when the clock ran backward.
+     */
+    private fun startsOver(gap: Double): Boolean {
+        if (!started) {
+            return true
+        }
+
+        if (gap > RESEED_SECONDS) {
+            return true
+        }
+
+        return gap < -1.0
     }
 
     /** Starts the model over from one fix. */
@@ -675,10 +701,10 @@ class PositionFilter {
 
         val placeVariance = square(radius / ACCURACY_TO_SIGMA)
         val measured = speedMeasured(speed, heading, radius)
-        val stopped = speed != null && speed < REST_SPEED
+        val stopped = isStopped(speed)
         val gap = seconds - lastSeconds
 
-        if (!started || gap > RESEED_SECONDS || gap < -1.0) {
+        if (startsOver(gap)) {
             return start(
                 fixLatitude,
                 fixLongitude,
@@ -698,9 +724,17 @@ class PositionFilter {
         // Stopped at both ends of the gap means that the car did not
         // move in it. The fix that first reads 0 closes the second in
         // which the car braked, and that second gets the moving model.
-        val stoppedThrough = stopped && wasStopped
-        val justStopped = stopped && !wasStopped
-        val atRest = stoppedThrough && still
+        val stoppedThrough =
+            stopped &&
+                wasStopped
+
+        val justStopped =
+            stopped &&
+                !wasStopped
+
+        val atRest =
+            stoppedThrough &&
+                still
 
         wasStopped = stopped
 
@@ -710,7 +744,9 @@ class PositionFilter {
 
         lookAhead(gap, noiseFor(atRest, stoppedThrough))
 
-        if (!atRest && measured != null) {
+        if (measured != null &&
+            !atRest
+        ) {
             takeSpeed(gap, measured)
         }
 
