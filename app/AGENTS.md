@@ -279,11 +279,14 @@ AppLog.firstGps(accuracyInMeters)
 | Time to fill an area | From the first frame with something missing to the next complete one, with how many pieces came from the internet and how many from the cache |
 | Memory | What Linux says the app holds, once a minute. It includes shared memory. Android's slower, exact count is taken only for a report. |
 
-- On the emulator, one drag measured this way and by Android's own
-  compositor agreed: 39 frames against 41 in 1.8 seconds, with middle
-  gaps of 47 and 50 milliseconds. The compositor's gaps come in whole
-  turns of the screen. Its command is
-  `dumpsys SurfaceFlinger --latency` with the name of the map's layer.
+- On the emulator, six drags were measured this way and by Android's
+  own compositor at once. They agreed each time: 27 frames against 30
+  in one drag of 1.8 seconds, with middle gaps of 55 and 50
+  milliseconds, and 75 dropped frames against 77. The log counts a
+  few frames fewer, because a move's first frames have no frame
+  before them. The compositor's gaps come in whole turns of the
+  screen. Its command is `dumpsys SurfaceFlinger --latency` with the
+  name of the map's layer.
 - If the map is ever held to a lower frame rate on purpose, give that
   rate to `MapWatch`. Dropped frames are counted against 60 a second,
   or whatever the screen says.
