@@ -1,6 +1,9 @@
 package app.repaved.launcher.map
 
+import app.repaved.launcher.drive.START_POSITION
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 private const val CLOSE_ENOUGH = 0.5
@@ -65,5 +68,63 @@ class MapCameraTest {
         assertEquals(214.0, padding.left, 0.0)
         assertEquals(600.0, padding.right, 0.0)
         assertEquals(440.0, padding.top, 0.0)
+    }
+
+    @Test
+    fun `the car on the screen is where the padding puts it`() {
+        val unit = mapPadding(UNIT_HEIGHT, UNIT_DENSITY, false)
+        val wide = mapPadding(WIDE_HEIGHT, UNIT_DENSITY, false)
+
+        val onUnit = carOnScreen(1280f, 480f, unit)
+        val onWide = carOnScreen(1920f, 720f, wide)
+
+        assertEquals(543.5f, onUnit.x, 0.5f)
+        assertEquals(350f, onUnit.y, 0.5f)
+        assertEquals(863.5f, onWide.x, 0.5f)
+        assertEquals(525f, onWide.y, 0.5f)
+    }
+
+    @Test
+    fun `the view that follows the car faces the way it heads`() {
+        val car = CarPlace(52.5163, 13.3777, heading = 90.0)
+
+        val view = followView(car, facing = 200.0)
+
+        assertEquals(52.5163, view.latitude, 0.0)
+        assertEquals(13.3777, view.longitude, 0.0)
+        assertEquals(MAP_ZOOM, view.zoom, 0.0)
+        assertEquals(MAP_TILT, view.tilt, 0.0)
+        assertEquals(90.0, view.bearing, 0.0)
+    }
+
+    @Test
+    fun `with no heading the map keeps the way it faces`() {
+        val car = CarPlace(52.5163, 13.3777, heading = null)
+
+        val view = followView(car, facing = 200.0)
+
+        assertEquals(200.0, view.bearing, 0.0)
+    }
+
+    @Test
+    fun `with no car the map rests on the start spot facing north`() {
+        val view = restView()
+
+        assertEquals(START_POSITION.latitude, view.latitude, 0.0)
+        assertEquals(START_POSITION.longitude, view.longitude, 0.0)
+        assertEquals(MAP_ZOOM, view.zoom, 0.0)
+        assertEquals(0.0, view.bearing, 0.0)
+    }
+
+    @Test
+    fun `Recenter glides back from nearby and jumps from far away`() {
+        val car = followView(CarPlace(52.5163, 13.3777, 0.0), 0.0)
+
+        // A few streets away, and then in another town.
+        val near = car.copy(latitude = 52.5263)
+        val far = car.copy(latitude = 52.6163)
+
+        assertTrue(closeEnoughToGlide(near, car))
+        assertFalse(closeEnoughToGlide(far, car))
     }
 }
