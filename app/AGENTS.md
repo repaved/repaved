@@ -56,28 +56,45 @@ pull request, from `.github/workflows/app.yml`. It adds
 Kotlin is in `app/src/main/kotlin/app/repaved/launcher/`, and tests are
 in `app/src/test/kotlin/` under the same package names.
 
-| File | What it does |
-| --- | --- |
-| `MainActivity.kt` | Opens the map screen. Reads the test-build extras below. |
-| `map/MapScreen.kt` | The map with the credit on top. Follows the system's day or night. |
-| `map/MapCanvas.kt` | Wraps MapLibre's view for Compose and sets the camera |
-| `map/MapCamera.kt` | Zoom, tilt, scale, and the padding that places the car |
-| `map/MapStyle.kt` | Loads the style and its icons from the app's files |
-| `map/MapCredit.kt` | The credit line |
-| `drive/CarPosition.kt` | Where the car is and where it points. A fixed spot for now. |
-| `look/Palette.kt`, `Sizes.kt`, `Type.kt` | Colors, named sizes and text styles |
+| File | What it does | Who changes it in 0.1 |
+| --- | --- | --- |
+| `MainActivity.kt` | Opens the map screen and picks where positions come from | Steps 3, 4 and 5 meet here. Keep it to a line or two each. |
+| `TestStart.kt` | Reads a test build's start settings, below | Step 4, to start a replay |
+| `RepavedApp.kt` | Runs before any screen. Empty for now. | Step 5, for the crash record |
+| `map/MapScreen.kt` | The map with the credit on top | Step 3, for zoom and Recenter |
+| `map/MapCanvas.kt` | Puts the map's parts together | Shared. One line for each new part, such as step 5's frame timer. |
+| `map/MapCameraEffect.kt` | Keeps the camera on the car | Step 3 |
+| `map/MapCamera.kt` | Zoom, tilt, scale, and the padding that places the car | Step 3 |
+| `map/MapNight.kt` | Picks day or night colors. Follows the system for now. | Step 5, for the switch |
+| `map/MapEngine.kt` | Makes MapLibre's view and sets its options | Step 6, for the letters that DINish lacks |
+| `map/MapStyle.kt` | Loads the style and its icons from the app's files | Step 6 |
+| `map/MapLifecycle.kt` | Tells the map when the screen starts and stops | Nobody |
+| `map/MapCredit.kt` | The credit line | Nobody |
+| `drive/CarPosition.kt` | One moment of a drive: time, place, heading, speed, accuracy | Nobody. Steps 3 and 4 both build on it. |
+| `drive/CarPositionSource.kt` | What the map reads positions from | Nobody. GPS and replay each implement it. |
+| `drive/FixedSpot.kt` | A source that never moves, the start spot, and the reader for a typed spot | Nobody |
+| `look/Palette.kt`, `Sizes.kt`, `Type.kt` | Colors, named sizes and text styles | Shared. Add, do not reorder. |
 
-- `log` has no file yet. Make the folder when you write the first one.
-- The map's files are in `app/src/main/assets/map/`: `day.json`,
-  `night.json`, `icons/` and `fonts/`. Font licenses are in
-  `app/src/main/assets/licenses/`.
+- New work gets new files. GPS is step 3's, in `drive/`. Recording and
+  replay are step 4's, in `drive/`. Everything in `log/` is step 5's.
+  That folder has no file yet, so make it with the first one.
+- If your step is not named for a file, ask before you change it. Or
+  put your part in a file of your own, and add one line where it is
+  used.
 - The manifest, `strings.xml`, the Gradle files and the three `look`
   files are shared. Several agents add to them at once. Add your lines
   in a commit of their own, keep it small, and do not reorder what is
   there.
-- The start spot in `drive/CarPosition.kt` is a public city center.
+- The map's files are in `app/src/main/assets/map/`: `day.json`,
+  `night.json`, `icons/` and `fonts/`. Font licenses are in
+  `app/src/main/assets/licenses/`.
+- The start spot in `drive/FixedSpot.kt` is a public city center.
   Never put a place where someone tests or lives in a tracked file, a
   test or a commit message. Pass it when you start the app instead.
+- **A log gives the place away.** Both test builds write the address of
+  every map tile to logcat, and a tile's address is its place. Never
+  paste a log, or a piece of one, from a private spot into a pull
+  request, an issue or a commit.
 
 ## The screen it has to work on
 
@@ -161,9 +178,20 @@ were written for the same toolkit. Follow them. The short version:
 - MapLibre cannot use the system's fonts. The app ships DINish, and the
   style names the two files in `font-faces`. That works on an Android
   10 emulator with MapLibre 13.6.1, so there are no letter files.
-- DINish covers Latin, Cyrillic and Vietnamese letters. In Tokyo, a
-  label in Japanese was not drawn at all, and nothing was logged. Step
-  6 of 0.1 decides what fills in.
+- **DINish covers less of the world than it seems to.** The two files
+  hold every Western and Central European letter and the Russian
+  alphabet. They hold 24 of the 104 extra letters of Vietnamese, one
+  Greek letter, and no Arabic, Hebrew, Thai, Korean, Chinese or
+  Japanese at all.
+- MapLibre drops each letter that the font lacks and draws the rest,
+  and logs nothing. So Hanoi reads "Đng Trần Quang Khi", Athens reads
+  "α Ααα", and Seoul, Cairo and Tokyo show little more than digits and
+  icons. Berlin, London, Sydney and Moscow draw right. Step 6 of 0.1
+  decides what fills in. The gap is far wider than Tokyo.
+- The map takes focus at the first press of an arrow key, and the
+  arrows then move it. Android's stock focus highlight is switched off
+  for the map view in `map/MapEngine.kt`, because it laid a pale haze
+  over the whole map. The launcher's own focus ring is step 3's work.
 - Icons are added from `assets/map/icons/` by file name. They are drawn
   at twice their size, and the style's `icon-size` scales them.
 - The `sky` setting does not exist on Android yet. Draw the far edge
@@ -222,42 +250,70 @@ cache answers, back off when refused, and never retry in a tight loop.
 
 ### The emulator
 
-Make one of your own, named after your branch. `$SDK` is your Android
-SDK folder. Pick a free port, and pass its serial to every `adb`
-command.
+Make one of your own, named after your branch, on a free port. Pass its
+serial to every `adb` command. Below, the branch is `app/map` and the
+port is 5556.
+
+The SDK must already hold three parts: `emulator`, `platform-tools` and
+`system-images;android-29;default;x86_64`. If one is missing, ask Niko
+before you install it. Google's `sdkmanager`, `avdmanager` and
+`android` tools collect usage data, and the first one installs a second
+tool in `~/.android/`. Pass `--no-metrics` every time, or do not run
+them at all.
+
+This recipe needs none of them. The emulator is described by two small
+files that you write by hand, in a folder under `/tmp`.
 
 ```bash
-$SDK/cmdline-tools/latest/bin/sdkmanager \
-  "emulator" "platform-tools" "system-images;android-29;default;x86_64"
+SDK=$HOME/Android/Sdk
+export ANDROID_HOME=$SDK ANDROID_SDK_ROOT=$SDK
+export ANDROID_AVD_HOME=/tmp/repaved-app-map/avd
 
-$SDK/cmdline-tools/latest/bin/avdmanager create avd -n app-map \
-  -k "system-images;android-29;default;x86_64" -d pixel
-```
+mkdir -p "$ANDROID_AVD_HOME/app-map.avd"
 
-The newest `sdkmanager` hands the work to Google's Android CLI. It
-downloads that tool into `~/.android/` the first time, and the tool
-says that it collects usage data unless it is run with `--no-metrics`.
+cat > "$ANDROID_AVD_HOME/app-map.ini" <<EOF
+avd.ini.encoding=UTF-8
+path=$ANDROID_AVD_HOME/app-map.avd
+target=android-29
+EOF
 
-Then set these lines in the new `app-map.avd/config.ini`, and start it
-without a window:
-
-```ini
+cat > "$ANDROID_AVD_HOME/app-map.avd/config.ini" <<EOF
+avd.ini.encoding=UTF-8
+image.sysdir.1=system-images/android-29/default/x86_64/
+tag.id=default
+abi.type=x86_64
+hw.cpu.arch=x86_64
+hw.cpu.ncore=4
+hw.ramSize=3600
+disk.dataPartition.size=2G
 hw.lcd.width=1280
 hw.lcd.height=480
 hw.lcd.density=160
 hw.keyboard=yes
 hw.dPad=yes
+hw.gpu.enabled=yes
+hw.gpu.mode=host
+EOF
+
+"$SDK/emulator/emulator" -avd app-map -port 5556 \
+  -no-window -no-audio -no-snapshot -gpu host -no-metrics
 ```
 
-```bash
-$SDK/emulator/emulator -avd app-map -port 5556 \
-  -no-window -no-audio -no-snapshot -gpu host
-```
+The last command runs until the emulator stops, so start it in the
+background. The emulator is up after about 15 seconds, when
+`adb -s emulator-5556 shell getprop sys.boot_completed` prints 1.
 
 - **Use `-gpu host`.** With the software renderer,
   `-gpu swiftshader_indirect`, MapLibre logs `std::bad_alloc` and draws
   no labels and no icons, with our style or any other. A machine with
   no graphics card cannot check the map's labels this way.
+- **About 1 start in 27 shows nothing.** The whole screen stays one
+  flat gray, `#303030`, and never recovers. It is the emulator's
+  graphics driver, not the app. MapLibre's drawing thread and Android's
+  own wait on the same lock while the map's surface is made. One
+  agent counted 3 in 80 starts. Any script that takes pictures must
+  check for a flat screen, stop the app and start it again. Nobody
+  knows yet whether the head unit's driver can do the same.
 - The other size: `adb -s emulator-5556 shell wm size 1920x720`. Go
   back with `wm size 1280x480`.
 - Night: this image lets only root switch it. Run
@@ -272,8 +328,12 @@ $SDK/emulator/emulator -avd app-map -port 5556 \
   adb -s emulator-5556 exec-out screencap -p > map.png
   ```
 
-- When you are done, stop it with `adb -s emulator-5556 emu kill` and
-  delete the AVD.
+- Two starts of one build are not the same pixel for pixel. They
+  differ by 2 to 15 pixels at 1280x480. Allow for that when you
+  compare pictures.
+- When you are done, stop it with `adb -s emulator-5556 emu kill`.
+  Then delete `/tmp/repaved-app-map`, and the one file that the
+  emulator leaves in the home folder, `~/.android/modem-nv-ram-5556`.
 
 ### Another spot, from a computer
 
