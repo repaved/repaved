@@ -121,8 +121,9 @@ These are known and accepted for now.
   head unit's kind alone would be near a third of that.
 - No speed-up profile ships yet. `app/AGENTS.md` asks for one.
 - The GitHub check does not run Android lint.
-- The app asks for location once. After "Not now" or a refusal, only
-  Android's own settings turn it on, until the Startup screen exists.
+- The app asks for location once. After "Skip to the map" or a
+  refusal, only Android's own settings turn it on, until the Startup
+  screen exists.
 - After a cold start, the map shows downtown Naples, Florida, until
   the first GPS fix, wherever the car is. 0.2 saves the last place.
 - In a tunnel the car stands still at its last fix. Nothing carries
