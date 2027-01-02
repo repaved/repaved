@@ -181,9 +181,11 @@ class MapFollow {
         map = ready
         sent = null
 
-        // The map is always tilted, so two fingers cannot lay it
-        // flat.
+        // The map is always tilted and turned the way the car heads,
+        // so two fingers cannot lay it flat or turn it. Neither
+        // gesture has a way to do it with keys either.
         ready.uiSettings.isTiltGesturesEnabled = false
+        ready.uiSettings.isRotateGesturesEnabled = false
 
         ready.addOnCameraMoveStartedListener(onMoveStarted)
         ready.addOnCameraMoveListener(onMove)
