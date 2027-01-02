@@ -25,7 +25,7 @@ private val WHAT_IT_HOLDS =
         "  gives a place away too.",
         "- The numbers: frame times, touch to movement, memory, and the",
         "  time to fill the map.",
-        "- The last crash, with the lines of code it passed through.",
+        "- Each crash, with the lines of code it passed through.",
         "",
         "It holds no name, no account and no route. The app sent none",
         "of it anywhere. It left the unit because someone saved it.",
@@ -218,7 +218,8 @@ private fun firstFullMapLine(event: LogEvent?): String? {
 
     return "  first full map: ${facts.told(Fact.TOOK)} ms after start, " +
         "${facts.told(Fact.FROM_INTERNET)} pieces from the internet, " +
-        "${facts.told(Fact.FROM_SAVED)} from the cache"
+        "${facts.told(Fact.FROM_SAVED)} from the cache, " +
+        "${facts.told(Fact.FAILED)} failed"
 }
 
 private fun runLines(
@@ -307,6 +308,14 @@ private fun crashLines(
     )
 }
 
+// The trace of a crash has many lines, so it is kept out of the
+// crash's own line and printed under it, a little to the right.
+private fun traceLines(event: LogEvent): List<String> {
+    val trace = event.facts[Fact.TRACE] ?: return emptyList()
+
+    return trace.trimEnd().lines().map { line -> "    $line" }
+}
+
 private fun logLine(
     event: LogEvent,
     zone: ZoneId,
@@ -318,9 +327,6 @@ private fun logLine(
     line.append("  ").append(event.kind.code)
 
     for ((name, value) in event.facts) {
-        // The trace of a crash has many lines. It is printed once, in
-        // full, under "Last crash", or it can be read from the crash
-        // line's other facts.
         if (name == Fact.TRACE) {
             continue
         }
@@ -383,6 +389,7 @@ fun reportText(
 
     for (event in events) {
         lines.add(logLine(event, zone))
+        lines.addAll(traceLines(event))
     }
 
     lines.add("")

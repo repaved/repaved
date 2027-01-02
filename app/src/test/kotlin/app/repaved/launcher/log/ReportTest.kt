@@ -47,6 +47,7 @@ private val A_RUN =
             Fact.TOOK to "9400",
             Fact.FROM_INTERNET to "14",
             Fact.FROM_SAVED to "0",
+            Fact.FAILED to "2",
             Fact.FIRST to "1",
         ),
         event(
@@ -216,7 +217,8 @@ class ReportTest {
         assertTrue(
             text.contains(
                 "first full map: 9400 ms after start, " +
-                    "14 pieces from the internet, 0 from the cache",
+                    "14 pieces from the internet, 0 from the cache, " +
+                    "2 failed",
             ),
         )
 
@@ -310,9 +312,24 @@ class ReportTest {
     }
 
     @Test
-    fun `the trace is printed once, not again in the log lines`() {
-        val text = report(A_RUN + A_CRASH, A_CRASH)
+    fun `every crash in the log keeps its trace, not only the last`() {
+        val earlierTrace = Fact.TRACE to "Error\n\tat First.kt:1"
 
-        assertEquals(1, text.split("at MapStyle.kt:52").size - 1)
+        val earlier =
+            A_CRASH.copy(
+                time = START + MINUTE,
+                facts = A_CRASH.facts + earlierTrace,
+            )
+
+        val text = report(listOf(earlier) + A_RUN + A_CRASH, A_CRASH)
+        val log = text.substringAfter("The whole log, oldest first")
+
+        assertTrue(log.contains("    \tat First.kt:1"))
+        assertTrue(log.contains("    \tat MapStyle.kt:52"))
+    }
+
+    @Test
+    fun `it says when pieces of the first map failed`() {
+        assertTrue(report().contains("0 from the cache, 2 failed"))
     }
 }
