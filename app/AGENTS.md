@@ -6,6 +6,9 @@
 spot in day and night colors. That is steps 1 and 2 of 0.1. It is a
 plain app, not a home screen yet. Nothing has run on a head unit.
 
+Step 4 is built too: a drive can be recorded to a file and replayed.
+Nothing on a screen starts a recording yet. That switch is step 5's.
+
 ## Commands
 
 Run these from the top of the repo. GitHub runs the same ones on every
@@ -74,6 +77,9 @@ in `app/src/test/kotlin/` under the same package names.
 | `drive/CarPosition.kt` | One moment of a drive: two times, place, heading, speed, accuracy. What is not known is null. | Nobody. Steps 3 and 4 both build on it. |
 | `drive/CarPositionSource.kt` | What the map reads positions from. It may have none yet. | Nobody. GPS and replay each implement it. |
 | `drive/FixedSpot.kt` | A source that never moves, the start spot, and the reader for a typed spot | Nobody |
+| `drive/DriveFile.kt` | Reads and writes a drive as a text file | Nobody. The format is under "Recording and replay". |
+| `drive/Replay.kt` | A source that plays a drive back as if it were live | Nobody |
+| `drive/DriveRecorder.kt` | Writes what a source gives out to a file on the unit | Nobody. Step 5 calls it from Diagnostics. |
 | `look/Palette.kt`, `Sizes.kt`, `Type.kt` | Colors, named sizes and text styles | Shared. Add, do not reorder. |
 
 - New work gets new files. GPS is step 3's, in `drive/`. Recording and
@@ -205,6 +211,138 @@ were written for the same toolkit. Follow them. The short version:
 - Credit "© OpenStreetMap contributors, OpenMapTiles, OpenFreeMap" on
   the map.
 
+## Recording and replay
+
+A drive is a list of positions in a text file. `drive/DriveFile.kt`
+reads and writes it. `drive/Replay.kt` plays one back to the map.
+`drive/DriveRecorder.kt` writes one from whatever the map is reading.
+
+### The drive file
+
+Plain text in UTF-8, with a name that ends in `.csv`. A person can read
+it, and a spreadsheet or a short script can make one.
+
+```text
+# A line that starts with # is a comment.
+elapsed,time,latitude,longitude,heading,speed,accuracy
+95214,1791969160000,52.516411,13.38197,,0.0,3.7
+99216,1791969164002,52.516408,13.381989,83.1,1.65,3.3
+```
+
+- Blank lines and lines that start with `#` are skipped, anywhere.
+- The first line that is left names the seven columns, exactly as
+  above.
+- Every line after that is one position, oldest first: seven values
+  with commas between them. No quotes. The decimal mark is a period.
+  Spaces around a value are ignored.
+- **An empty value means "not measured."** Never write 0 for that. A
+  heading of 0 is north, and a speed of 0 is a car that stands still.
+- A stretch with no GPS is a stretch with no lines. Nothing marks it.
+- A file with the column names and no positions is an empty drive.
+
+| Column | What it is | Empty allowed |
+| --- | --- | --- |
+| `elapsed` | Milliseconds on a clock that never jumps: the time since the unit started. A whole number. It never goes back from one line to the next. Only the gaps between lines matter. | No |
+| `time` | The clock time, in milliseconds since the start of 1970 in UTC. A whole number. | Yes |
+| `latitude` | Degrees, from -90 to 90 | No |
+| `longitude` | Degrees, from -180 to 180 | No |
+| `heading` | Degrees clockwise from north. Any number is brought into 0 up to 360. | Yes |
+| `speed` | Meters a second, 0 or more | Yes |
+| `accuracy` | How far off the place may be, in meters, 0 or more | Yes |
+
+These are the fields of `drive/CarPosition.kt`, in its order and its
+units.
+
+- The app writes each number in full, with no exponent and no
+  rounding, so a drive reads back as the very same numbers.
+- `readDrive` never throws. A file that breaks a rule comes back as a
+  `BadDrive` with one plain sentence, such as "Line 14: the latitude
+  is not a number: north."
+- Change the format in `drive/DriveFile.kt`, in this section and in
+  `DriveFileTest.kt` together. A new column means a new line of column
+  names, and a reader that still knows the old one.
+
+### Replay
+
+`Replay(positions, speed)` is a `CarPositionSource`, so the map reads it
+like GPS. Call `run()` in a coroutine to play it. How to start one in a
+test build is under "A replay, from a computer" below.
+
+- It gives the first position at once and each later one when it is
+  due. All timing comes from `elapsed`, never from `time`.
+- Where the drive has no lines for a while, the replay gives nothing
+  new, and `positions` keeps the last one. It does the same when the
+  drive is over.
+- Every position is handed out as it was recorded, but for `elapsed`.
+  The first gets the moment the replay began, on this unit's clock,
+  and each later one keeps its recorded distance from the first. At
+  normal speed a replayed position looks like a live one.
+- **A faster replay shortens the waits and changes nothing else.** The
+  gaps in `elapsed` stay as recorded, so a filter that does its math
+  on `elapsed` gives the same answer at any speed. It also means that
+  `elapsed` runs ahead of the unit's clock in a faster replay. Compare
+  positions with each other. Code that compares `elapsed` with
+  `SystemClock.elapsedRealtime()` is wrong at any speed above 1.
+- A speed below 1 is played at 1.
+
+### Recording
+
+`DriveRecorder` listens to a `CarPositionSource` and writes each
+position it gives out. This is the whole way in:
+
+```kotlin
+val recorder = driveRecorder(context, source, scope)
+
+recorder.start()
+recorder.stop()
+
+// A StateFlow<DriveRecording>: running, file and failed.
+recorder.recording
+```
+
+- `running` is true while a drive is being recorded.
+- `file` is where the newest recording is going, or went. It is null
+  before the first one, and when no file could be made.
+- `failed` is true when the newest recording could not start, or
+  stopped by itself, because the file could not be written. The app
+  carries on. `start` clears it.
+- Call `start` and `stop` from the main thread. `start` does nothing
+  while a recording runs, and `stop` does nothing when none does.
+- **Make one recorder, for the source the map reads, with a scope that
+  lives as long as the activity.** A recorder made inside one screen
+  stops when that screen closes. When the scope ends, the recording
+  ends and its file is closed.
+- Nothing in the app calls it yet. Diagnostics, in step 5, gets a
+  "Record this drive" switch that does.
+
+Where the files go:
+
+- In the app's own storage, in `files/drives/`. That needs no
+  permission, and no other app can read it. Nothing is sent anywhere.
+- A recording is named for the moment it began, in UTC, such as
+  `drive-2027-01-01-143005.csv`. If that name is taken, it gets `-2`
+  at the end, then `-3`. Nothing is ever written over.
+- Each line reaches the disk at once. The unit loses power when the
+  car is switched off, so a recording is whole up to its last line
+  even when nobody stopped it.
+- Nothing deletes old recordings, and nothing copies one off the unit
+  yet. Both are in ROADMAP.md as known gaps.
+- **A recording says where someone has been.** Never commit one, and
+  never paste lines from one into a pull request. The repo holds
+  made-up drives only.
+
+On an emulator, the `debug` build lets you read a recording. The `car`
+build does not, because it is not debuggable.
+
+```bash
+"$SDK/platform-tools/adb" -s emulator-5556 shell \
+  run-as app.repaved.launcher.debug ls files/drives
+
+"$SDK/platform-tools/adb" -s emulator-5556 exec-out \
+  run-as app.repaved.launcher.debug \
+  cat files/drives/drive-2027-01-01-143005.csv > /tmp/drive.csv
+```
+
 ## Android 10 traps
 
 - No API says why an app last died. Write our own crash record.
@@ -249,6 +387,9 @@ cache answers, back off when refused, and never retry in a tight loop.
 - Unit tests read `../scenarios/` and never touch the internet.
 - Record a drive once and replay it. Include tracks in Berlin, London,
   Sydney and Tokyo.
+- Five made-up drives are in `../scenarios/drives/`: Berlin, London,
+  Sydney, Tokyo and Naples, Florida. Each has turns, a wait at a light
+  and a stretch with no fixes. `TestTracks.kt` in the tests reads them.
 - The emulator proves that it works. Only the head unit proves that it
   is smooth. Never report a speed from an emulator as if it were the
   car's.
@@ -375,6 +516,39 @@ without a new build. The release build ignores this.
 no `turn`, the spot has no heading, and the map faces north. `driver`
 puts the controls on the right. The first command stops the app, so
 that it starts fresh.
+
+### A replay, from a computer
+
+A test build can start with a drive to replay. The release build
+ignores this too.
+
+```bash
+"$SDK/platform-tools/adb" -s emulator-5556 shell \
+  am force-stop app.repaved.launcher.debug
+
+"$SDK/platform-tools/adb" -s emulator-5556 shell am start \
+  -n app.repaved.launcher.debug/app.repaved.launcher.MainActivity \
+  --es replay "berlin" --es speed "8"
+```
+
+- `replay` is the name of a drive, with or without `.csv`. Both test
+  builds carry `berlin`, `london`, `sydney`, `tokyo` and `naples`,
+  straight from `scenarios/drives/`. The name of a recording that was
+  made on the unit works too, and is looked for first.
+- `speed` is how many times faster than the drive to play it. Leave it
+  out for normal speed. Each made-up drive takes two and a half to
+  three minutes at normal speed. The first lines of each file say when
+  the car waits at the light and when the fixes stop.
+- A replay wins over `at` and `turn`. `driver` still works.
+- When the drive is missing or bad, the app starts at its usual spot
+  and writes one line to logcat that says why:
+
+```bash
+"$SDK/platform-tools/adb" -s emulator-5556 logcat -d -s 'Repaved:*'
+```
+
+- Until step 3 lands, the map jumps to each new position, about once
+  a second at normal speed. It does not glide.
 
 ## Done means
 
