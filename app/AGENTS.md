@@ -58,7 +58,8 @@ in `app/src/test/kotlin/` under the same package names.
 
 | File | What it does | Who changes it in 0.1 |
 | --- | --- | --- |
-| `MainActivity.kt` | Opens the map screen and picks where positions come from | Steps 3, 4 and 5 meet here. Keep it to a line or two each. |
+| `MainActivity.kt` | Starts the app and lists where positions can come from | Steps 3 and 4 each add one line to that list, under the comment that names their source. |
+| `Screens.kt` | Everything the app shows. The map alone for now. | Step 5, for Diagnostics and the way to open it |
 | `TestStart.kt` | Reads a test build's start settings, below | Step 4, to start a replay |
 | `RepavedApp.kt` | Runs before any screen. Empty for now. | Step 5, for the crash record |
 | `map/MapScreen.kt` | The map with the credit on top | Step 3, for zoom and Recenter |
@@ -70,8 +71,8 @@ in `app/src/test/kotlin/` under the same package names.
 | `map/MapStyle.kt` | Loads the style and its icons from the app's files | Step 6 |
 | `map/MapLifecycle.kt` | Tells the map when the screen starts and stops | Nobody |
 | `map/MapCredit.kt` | The credit line | Nobody |
-| `drive/CarPosition.kt` | One moment of a drive: time, place, heading, speed, accuracy | Nobody. Steps 3 and 4 both build on it. |
-| `drive/CarPositionSource.kt` | What the map reads positions from | Nobody. GPS and replay each implement it. |
+| `drive/CarPosition.kt` | One moment of a drive: two times, place, heading, speed, accuracy. What is not known is null. | Nobody. Steps 3 and 4 both build on it. |
+| `drive/CarPositionSource.kt` | What the map reads positions from. It may have none yet. | Nobody. GPS and replay each implement it. |
 | `drive/FixedSpot.kt` | A source that never moves, the start spot, and the reader for a typed spot | Nobody |
 | `look/Palette.kt`, `Sizes.kt`, `Type.kt` | Colors, named sizes and text styles | Shared. Add, do not reorder. |
 
@@ -92,9 +93,12 @@ in `app/src/test/kotlin/` under the same package names.
   Never put a place where someone tests or lives in a tracked file, a
   test or a commit message. Pass it when you start the app instead.
 - **A log gives the place away.** Both test builds write the address of
-  every map tile to logcat, and a tile's address is its place. Never
-  paste a log, or a piece of one, from a private spot into a pull
-  request, an issue or a commit.
+  a map tile to logcat each time a request for one is cancelled, and a
+  tile's address is its place. That was 11 of 22 requests in one start.
+  Never paste a log, or a piece of one, from a private spot into a
+  pull request, an issue or a commit.
+- Coroutines and their test library are already in the build, at one
+  version for everything. Do not add them again.
 
 ## The screen it has to work on
 
@@ -180,9 +184,10 @@ were written for the same toolkit. Follow them. The short version:
   10 emulator with MapLibre 13.6.1, so there are no letter files.
 - **DINish covers less of the world than it seems to.** The two files
   hold every Western and Central European letter and the Russian
-  alphabet. They hold 24 of the 104 extra letters of Vietnamese, one
-  Greek letter, and no Arabic, Hebrew, Thai, Korean, Chinese or
-  Japanese at all.
+  alphabet. Vietnamese has 102 letters that Western European languages
+  do not share, and the files hold 22 of them, about a fifth. They
+  hold one Greek letter, and no Arabic, Hebrew, Thai, Korean, Chinese
+  or Japanese at all.
 - MapLibre drops each letter that the font lacks and draws the rest,
   and logs nothing. So Hanoi reads "Đng Trần Quang Khi", Athens reads
   "α Ααα", and Seoul, Cairo and Tokyo show little more than digits and
@@ -300,8 +305,37 @@ EOF
 ```
 
 The last command runs until the emulator stops, so start it in the
-background. The emulator is up after about 15 seconds, when
-`adb -s emulator-5556 shell getprop sys.boot_completed` prints 1.
+background. The emulator is up after 10 to 25 seconds, when this prints
+1:
+
+```bash
+"$SDK/platform-tools/adb" -s emulator-5556 shell getprop sys.boot_completed
+```
+
+**Call `adb` by its full path, every time,** as the commands here do. A
+machine can hold two versions of `adb`. A bare `adb` of the other
+version restarts the server that every agent shares.
+
+```bash
+# The other size, and back.
+"$SDK/platform-tools/adb" -s emulator-5556 shell wm size 1920x720
+"$SDK/platform-tools/adb" -s emulator-5556 shell wm size 1280x480
+
+# Night, and day. This image lets only root switch, so become root
+# once.
+"$SDK/platform-tools/adb" -s emulator-5556 root
+"$SDK/platform-tools/adb" -s emulator-5556 shell cmd uimode night yes
+"$SDK/platform-tools/adb" -s emulator-5556 shell cmd uimode night no
+
+# A picture with no system bars. Hide them once, start the app, wait
+# about 10 seconds for the tiles, then take it.
+"$SDK/platform-tools/adb" -s emulator-5556 shell \
+  settings put global policy_control "immersive.full=*"
+"$SDK/platform-tools/adb" -s emulator-5556 exec-out screencap -p > map.png
+
+# Stop the emulator when you are done.
+"$SDK/platform-tools/adb" -s emulator-5556 emu kill
+```
 
 - **Use `-gpu host`.** With the software renderer,
   `-gpu swiftshader_indirect`, MapLibre logs `std::bad_alloc` and draws
@@ -314,26 +348,14 @@ background. The emulator is up after about 15 seconds, when
   agent counted 3 in 80 starts. Any script that takes pictures must
   check for a flat screen, stop the app and start it again. Nobody
   knows yet whether the head unit's driver can do the same.
-- The other size: `adb -s emulator-5556 shell wm size 1920x720`. Go
-  back with `wm size 1280x480`.
-- Night: this image lets only root switch it. Run
-  `adb -s emulator-5556 root` once, then
-  `adb -s emulator-5556 shell cmd uimode night yes`, or `no`.
-- For a picture, hide the system bars once, start the app, wait about
-  10 seconds for the tiles, and take it:
-
-  ```bash
-  adb -s emulator-5556 shell settings put global policy_control \
-    "immersive.full=*"
-  adb -s emulator-5556 exec-out screencap -p > map.png
-  ```
-
-- Two starts of one build are not the same pixel for pixel. They
-  differ by 2 to 15 pixels at 1280x480. Allow for that when you
-  compare pictures.
-- When you are done, stop it with `adb -s emulator-5556 emu kill`.
-  Then delete `/tmp/repaved-app-map`, and the one file that the
-  emulator leaves in the home folder, `~/.android/modem-nv-ram-5556`.
+- **Compare pictures with a tolerance, not a count.** Two starts of one
+  build are never the same pixel for pixel. At 1280x480, up to about
+  40 pixels differ, and none by more than 8 levels of color out of
+  255. So ignore any pixel that moved by 8 levels or less, and look at
+  what is left. A count of pixels that differ tells you nothing.
+- After the emulator has stopped, delete `/tmp/repaved-app-map`, and
+  the one file that the emulator leaves in the home folder,
+  `~/.android/modem-nv-ram-5556`.
 
 ### Another spot, from a computer
 
@@ -341,14 +363,18 @@ A test build can start somewhere else, so you can look at another city
 without a new build. The release build ignores this.
 
 ```bash
-adb -s emulator-5556 shell am start \
+"$SDK/platform-tools/adb" -s emulator-5556 shell \
+  am force-stop app.repaved.launcher.debug
+
+"$SDK/platform-tools/adb" -s emulator-5556 shell am start \
   -n app.repaved.launcher.debug/app.repaved.launcher.MainActivity \
   --es at "52.5170,13.3889" --es turn "90" --es driver "right"
 ```
 
-`at` is latitude and longitude. `turn` is the heading in degrees, and
-`driver` puts the controls on the right. Stop the app first with
-`am force-stop app.repaved.launcher.debug`, so that it starts fresh.
+`at` is latitude and longitude. `turn` is the heading in degrees. With
+no `turn`, the spot has no heading, and the map faces north. `driver`
+puts the controls on the right. The first command stops the app, so
+that it starts fresh.
 
 ## Done means
 
