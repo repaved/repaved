@@ -608,13 +608,11 @@ h3 {
 }
 
 /* The paragraph that opens a docs page, after the title and the
-   status box. */
+   status box. It is quiet, and the same size as the text under it. */
 .docs__main > h1 + p:not(.status),
 .docs__main > h1 + .status + p {
-  margin: 0 0 var(--space-6);
+  margin: 0 0 32px;
   color: var(--ink-soft);
-  font-size: 21px;
-  line-height: 1.5;
 }
 
 .prose a {
