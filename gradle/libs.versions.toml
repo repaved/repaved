@@ -36,6 +36,11 @@ kotlinx-coroutines = "1.11.0"
 # another app. Try a newer one only after the first numbers are in.
 maplibre = "13.6.1"
 
+# Reads the map's style, so the app can fit it to the fonts on the
+# device. The map engine already brings this exact version into the
+# app. Naming it here only lets our own code use it.
+gson = "2.10.1"
+
 # Tests.
 junit = "4.13.2"
 
@@ -77,6 +82,10 @@ version.ref = "junit"
 [libraries.maplibre]
 module = "org.maplibre.gl:android-sdk-opengl"
 version.ref = "maplibre"
+
+[libraries.gson]
+module = "com.google.code.gson:gson"
+version.ref = "gson"
 
 [plugins.android-application]
 id = "com.android.application"
