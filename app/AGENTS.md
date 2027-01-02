@@ -231,18 +231,20 @@ the top of the repo, and commit what it writes.
   --version 1.5.1 --locked` builds.
 - `regions.json` is made, not written. `make.regions.mjs` reads
   Natural Earth's 1:10m countries, which is 13 MB and not in the repo.
-  The tool's first lines say where to get it. Two countries share
+  Take the file from release v5.1.2. The tool's first lines say where
+  it is and give its checksum. Two countries share
   every point of a land border there, so the tool keeps those runs,
   thins them, nudges them and closes each shape with points at sea
   that are written in the tool. After a change, `MapRegionsTest`
-  says whether 159 towns are still on the right side.
+  says whether 163 towns are still on the right side.
 - `node app/map/make.style.mjs --check` fails when a style file is not
   what the tool makes. GitHub runs it on every pull request.
-- **The tests read the map's files straight from their folders.**
-  `app/build.gradle.kts` names those folders as inputs of the test
-  task. Without that, Gradle called the tests up to date after a map
-  file changed, and they passed on broken files. If a test reads a
-  new folder, add it there.
+- **Some tests read files straight from their folders:** the map's
+  files, and the drives in `scenarios/drives/`. `app/build.gradle.kts`
+  names each folder as an input of the test task. Without that,
+  Gradle called the tests up to date after such a file changed, and
+  they passed on broken files. If a test reads a new folder, add it
+  there.
 - The unit tests read the two style files and work out their rules
   for sample roads: `MapWordsTest`, `MapRoadNumbersTest` and
   `MapStyleTest`. Add a case when you add a rule. Their helper,
@@ -281,6 +283,8 @@ Each script is drawn one of three ways.
   which reads as a road number. `map/MapFonts.kt` adds the rule as
   the style loads, for the first 64 letters of a name. The app says
   which scripts once in Android's log, under the tag `RepavedMap`.
+  The rule is long: with one script missing, the style that reaches
+  the engine is about twice the size.
 - The label font is a Medium. Where Android 10 has a Medium for a
   script, the style asks for it first: Armenian, Bengali, Devanagari,
   Georgian, Malayalam, Sinhala and Tamil. The other scripts have only
@@ -300,11 +304,12 @@ Each script is drawn one of three ways.
   the real ones, and about 1 kilometer along France and Luxembourg.
   Then each is nudged. Most go out by about 4 kilometers, so a town on
   the line is in. That costs little where the neighbor's roads could
-  not be mistaken for ours. Germany's border with France and
-  Luxembourg goes in by about 2 kilometers, because those two write
-  motorway numbers as Germany does. A German town right on that line,
-  such as Kehl, gets plain plates. A road that crosses a shape's edge
-  is outside it.
+  not be mistaken for ours. Two borders go in by about 2 kilometers:
+  Germany's with France and Luxembourg, which write motorway numbers
+  as Germany does, and the United Kingdom's with Ireland. A town on
+  such a line gets plain plates: Kehl, Breisach, which is 3
+  kilometers outside the shape, and Strabane. A road that crosses a
+  shape's edge is outside it.
 - A country can also list plain boxes that lie wholly inside it, as
   its `core`. The style asks about the boxes first, because a box has
   five points and a border has hundreds. `MapRegionsTest` fails if a
@@ -323,15 +328,69 @@ Each script is drawn one of three ways.
   numbered road asks about the United Kingdom and Japan, and about
   Germany, Australia or the United States only if its number looks
   like theirs. A road inside a box never reaches a whole shape.
-- **A sign goes only on a motorway, trunk, primary or secondary road.**
-  The tiles also number footpaths, steps, platforms, rail lines, roads
-  still being built and small local streets. Tokyo Station alone has
-  55 numbered footways. None of those get a sign.
-- **Street names come first.** The new signs sit below the two name
-  layers in the style. MapLibre places the top layer first, so a sign
-  only goes where no name needs the room. The lab's three American
-  signs stay above the names, as the lab drew them. `MapStyleTest`
-  checks the order.
+- **Outside the United States a sign goes only on a road that is
+  signed on the ground:** motorway, trunk, primary, secondary or
+  tertiary. The tiles also number footpaths, steps, platforms, rail
+  lines, roads still being built and small local streets. Tokyo
+  Station alone has 55 numbered footways. None of those get a sign.
+  The style lists the roads that do, because the tiles' list of
+  everything else keeps growing.
+- **The lab's three American signs are left exactly as the lab had
+  them:** on any kind of road, and above the street names. Many
+  county roads are classed as small roads, and a filter by kind took
+  their signs away once.
+- **How names and signs share a road.** MapLibre cuts a road into
+  stretches: one name, inside one map tile, often a block or two long.
+  A name or a sign repeats at its layer's distance along a stretch.
+  Where the first one falls depends on the label's length
+  (`get_anchors.cpp`), so a name and a sign do not line up. MapLibre
+  places the style's top layer first, and whatever is placed keeps
+  its room. Outside the United States there are two cases, and the
+  sign layer's name says which.
+  - `shield-world`: every road but a named motorway, trunk or primary
+    road. A road with no name has only its signs. On a named smaller
+    road, all the names are placed first, every 700 pixels, and a sign
+    goes where room is left.
+  - `shield-world-taking-turns`: a named motorway, trunk or primary
+    road. Its name is placed first at every 1,400 pixels
+    (`main-road-name-first`), then its signs at every 700, then its
+    name again at every 700 (`main-road-name-again`). The gap between
+    two names of the first round is longer than the distance between
+    two signs, so a sign always falls in it. The second round of
+    names only fills a place that a sign left. The road reads name,
+    sign, name, sign.
+- **The order, from first placed to last:** the lab's American signs,
+  the main roads' names, the signs that take turns, the main roads'
+  names again, the small streets' names, every other sign. A main
+  road's name comes before a small street's in both rounds, as the
+  lab had it. So a sign that takes turns is placed before a small
+  street's name and can take its room where the two meet. No other
+  sign can take a name's room.
+- **Why the biggest roads take turns.** With all names first, the gap
+  between two names is about 400 pixels, and a sign with its margins
+  needs about 180. A sign is tried every 700 or 900 pixels, at a
+  place that has nothing to do with the names, so most tries miss.
+  Berlin's Unter den Linden showed its name three to five times and
+  its number never. Trying a sign more often does not fix that: then
+  a wide gap takes two or three signs. Do not tune the distances.
+  The rule is that the first round's gap, 1,400 pixels less the name,
+  must be longer than 700 plus the sign's 180. That holds for a name
+  of up to about 30 letters.
+- **What still goes wrong.** The turn needs a stretch with two places.
+  A shorter stretch has one or none, and the name or the sign gets
+  it, whichever falls there. The road being driven is the worst case:
+  it runs up the screen, and only its far end has a place in view.
+  At London's Euston Road at 1280x480, the A501 shows two signs and
+  no name, and the A4200 shows three names and no sign. At 1920x720
+  both show both. `main` shows the A501's name once there. One label
+  that held both would fix it, and the engine cannot draw one: the
+  number is text on a picture.
+- **A main road with fewer names can lose one.** Where two main
+  roads meet, a sign on one can take the room of the other's name.
+  At Trafalgar Square at 1920x720, five names went and five others
+  came, against the style with every name first.
+- `MapStyleTest` checks the order of these layers, and
+  `MapRoadNumbersTest` checks which road goes to which.
 
 | Where | Sign |
 | --- | --- |
