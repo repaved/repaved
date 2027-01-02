@@ -6,7 +6,7 @@ fine. Bring evidence against the reason, not a preference.
 - **Niko** at the end means the owner decided it. Only he changes it.
 - **Agent** means an agent picked it while planning. Any agent may
   change it with a good reason, in the same pull request as the code.
-- Dates run from Dec. 29, 2026, to Jan. 1, 2027.
+- Dates run from Dec. 29, 2026, to Jan. 2, 2027.
 - "After 1.0" and "later" mean logged, not scheduled.
 
 Add new entries at the end of their section. When one replaces another,
