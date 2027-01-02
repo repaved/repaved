@@ -45,15 +45,18 @@ jobs:
           sum=621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8
           echo "$sum  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check
 
+      # Each command has --no-build-cache, so that this check formats,
+      # tests and builds for real. Without it, Gradle reuses the saved
+      # result of an earlier run and the step proves nothing new.
       - name: Check formatting
-        run: ./gradlew spotlessCheck
+        run: ./gradlew --no-build-cache spotlessCheck
 
       - name: Run the unit tests
-        run: ./gradlew :app:testDebugUnitTest
+        run: ./gradlew --no-build-cache :app:testDebugUnitTest
 
       - name: Build all three builds
         run: >
-          ./gradlew
+          ./gradlew --no-build-cache
           :app:assembleDebug
           :app:assembleCar
           :app:assembleRelease
