@@ -417,9 +417,47 @@ const SHORTEST_PLATE = 2;
 // a Japanese one, would run off its plate, so it gets no sign.
 const FIRST_WIDE_LETTER = "\u0530";
 
-// How far apart signs repeat along a road outside the United States,
-// in pixels. The lab's American signs keep their own spacing.
-const SIGN_SPACING = 900;
+// How often a street name repeats along its road, in pixels.
+const NAME_SPACING = 700;
+
+// The zoom from which the names of main roads are drawn.
+const MAIN_NAMES_FROM = 12;
+
+// The biggest roads, where a driver follows a number: "take the
+// A501". Outside the United States, such a road with a number and a
+// name shows the two in turn. See SIGN_SPACINGS.
+const MAIN_ROADS = ["motorway", "trunk", "primary"];
+
+// The two ways a sign is spaced outside the United States. The lab's
+// American signs keep their own spacing.
+//
+// The engine cuts a road into stretches: one name, inside one map
+// tile, often only a block or two long. A name or a sign repeats at
+// its layer's distance along a stretch. Where the first one falls
+// depends on the length of the label, so a name and a sign do not
+// line up. The engine places the style's top layer first, and
+// whatever is placed keeps its room.
+//
+// "rest": every road but a named one of the biggest. A road with no
+// name has only its signs. On a smaller road with a name, all the
+// names go first and a sign goes where room is left.
+//
+// "turns": one of the biggest roads, with a name. If all its names
+// went first, they would leave a sign no room: the gap between two
+// names is too short for a sign to be sure to fall in it. So the
+// name is placed first at twice the distance, which leaves a gap
+// longer than the distance between two signs. The signs go next, and
+// one always falls in the gap. Then the name goes once more at the
+// single distance, and fills each place a sign left. The road reads
+// name, sign, name, sign. This holds for a name of up to about 30
+// letters, on a stretch long enough for two labels.
+const SIGN_SPACINGS = [
+  { id: "shield-world", road: "rest", spacing: 900 },
+  { id: "shield-world-taking-turns", road: "turns", spacing: NAME_SPACING },
+];
+
+// The room kept clear around a sign, which is the lab's.
+const SIGN_MARGIN = 30;
 
 const SIGN_WHITE = "#ffffff";
 
@@ -991,43 +1029,6 @@ function placeLayer(place, colors, time) {
   };
 }
 
-function roadNameLayer(id, classes, size, minzoom, colors) {
-  return {
-    id,
-    type: "symbol",
-    source: SOURCE,
-    "source-layer": "transportation_name",
-    minzoom,
-    filter: isClass(...classes),
-    layout: {
-      "symbol-placement": "line",
-      "symbol-spacing": 700,
-      "text-field": shortName(),
-      "text-font": [`${FONT}-${NAME_WEIGHT}`],
-      "text-size": size * SIZE,
-      "text-pitch-alignment": "viewport",
-      "text-rotation-alignment": "map",
-      "text-max-angle": 18,
-      "text-padding": 24,
-    },
-    paint: {
-      "text-color": colors.text,
-      "text-halo-color": colors.halo,
-      "text-halo-width": 3,
-    },
-  };
-}
-
-function roadNameLayers(colors) {
-  const small = ["minor", "tertiary"];
-  const big = ["secondary", "primary", "trunk", "motorway"];
-
-  return [
-    roadNameLayer("street-name", small, 23, 16.2, colors),
-    roadNameLayer("main-road-name", big, 29, 12, colors),
-  ];
-}
-
 // ---- Road numbers -------------------------------------------------------
 
 // The road's number. Where a road carries several, it is the first.
@@ -1036,11 +1037,6 @@ function firstNumber() {
   const first = ["slice", all, 0, ["index-of", ";", all]];
 
   return ["case", ["in", ";", all], first, all];
-}
-
-// Runs a rule with the road's number at hand, as "r".
-function withNumber(rule) {
-  return ["let", "r", firstNumber(), rule];
 }
 
 function startsWithDigit(text) {
@@ -1065,19 +1061,6 @@ function isPlateText(text) {
   return ["all", ...letters];
 }
 
-// Whether this text can go on a sign on this road: the road is one
-// that gets signs, and the text is short and in letters that fit.
-// The quick checks come first.
-function canBeSigned(text) {
-  return [
-    "all",
-    ["has", "ref"],
-    isClass(...SIGNED_ROADS),
-    fits(text, LONGEST_NUMBER),
-    isPlateText(text),
-  ];
-}
-
 // The picture of a plate in one color, wide enough for the number.
 function plate(color, text) {
   const length = ["max", SHORTEST_PLATE, ["length", text]];
@@ -1090,6 +1073,14 @@ function isCountyRoad() {
   const number = ["to-string", ["get", "ref"]];
 
   return ["all", startsWith(number, "CR "), isIn("us")];
+}
+
+// A road that wears one of the lab's three American signs.
+function hasAmericanSign() {
+  const lab = ["us-interstate", "us-highway"];
+  const isOnNetwork = ["match", ["get", "network"], lab, true, false];
+
+  return ["any", isOnNetwork, isCountyRoad()];
 }
 
 // Germany writes "A 100" for an Autobahn and "B 96" for a federal
@@ -1111,6 +1102,144 @@ function isAustralianNumber() {
 
   return ["all", isLettered, startsWithDigit(rest), isIn("au")];
 }
+
+// Runs a rule with the road's number at hand, as "r", and with what
+// its sign would say, as "t". A German sign drops the letter.
+function withSign(rule) {
+  const number = ["var", "r"];
+  const text = ["case", isGermanNumber(), ["slice", number, 2], number];
+
+  return ["let", "r", firstNumber(), ["let", "t", text, rule]];
+}
+
+// Whether a road outside the lab's American signs can be signed at
+// all: it is a kind of road that carries its number, and the number
+// is short and in letters that fit a plate. The quick checks come
+// first.
+function canBeSigned() {
+  const text = ["var", "t"];
+
+  return [
+    "all",
+    ["has", "ref"],
+    isClass(...SIGNED_ROADS),
+    ["!", hasAmericanSign()],
+    withSign(["all", fits(text, LONGEST_NUMBER), isPlateText(text)]),
+  ];
+}
+
+// Whether a road's name and sign take turns: one of the biggest
+// roads, with a name and a number, outside the lab's American roads.
+// Those keep their names and signs as the lab had them, and so does a
+// state road there.
+//
+// This is in the filter of the name layers, so it asks nothing slow:
+// it takes a "CR" number for American without looking at the place,
+// and does not ask whether the number fits a plate. A miss costs
+// nothing. Where no sign is drawn, the second round of names fills
+// every place the first round left.
+function takesTurns() {
+  const number = ["to-string", ["get", "ref"]];
+  const american = ["us-interstate", "us-highway", "us-state"];
+
+  return [
+    "all",
+    ["has", "ref"],
+    ["has", "name"],
+    isClass(...MAIN_ROADS),
+    ["match", ["get", "network"], american, false, true],
+    ["!", startsWith(number, "CR ")],
+  ];
+}
+
+// ---- Street names -------------------------------------------------------
+
+function roadNameLayer({ id, filter, size, minzoom, spacing }, colors) {
+  return {
+    id,
+    type: "symbol",
+    source: SOURCE,
+    "source-layer": "transportation_name",
+    minzoom,
+    filter,
+    layout: {
+      "symbol-placement": "line",
+      "symbol-spacing": spacing,
+      "text-field": shortName(),
+      "text-font": [`${FONT}-${NAME_WEIGHT}`],
+      "text-size": size * SIZE,
+      "text-pitch-alignment": "viewport",
+      "text-rotation-alignment": "map",
+      "text-max-angle": 18,
+      "text-padding": 24,
+    },
+    paint: {
+      "text-color": colors.text,
+      "text-halo-color": colors.halo,
+      "text-halo-width": 3,
+    },
+  };
+}
+
+// The names that are placed before any sign from outside the United
+// States. The last of them is the first round for a road that takes
+// turns with its signs.
+function namesBeforeSigns(colors) {
+  const small = isClass("minor", "tertiary");
+  const big = isClass("secondary", "primary", "trunk", "motorway");
+
+  return [
+    roadNameLayer(
+      {
+        id: "street-name",
+        filter: small,
+        size: 23,
+        minzoom: 16.2,
+        spacing: NAME_SPACING,
+      },
+      colors,
+    ),
+    roadNameLayer(
+      {
+        id: "main-road-name",
+        filter: ["all", big, ["!", takesTurns()]],
+        size: 29,
+        minzoom: MAIN_NAMES_FROM,
+        spacing: NAME_SPACING,
+      },
+      colors,
+    ),
+    roadNameLayer(
+      {
+        id: "main-road-name-first",
+        filter: takesTurns(),
+        size: 29,
+        minzoom: MAIN_NAMES_FROM,
+        spacing: NAME_SPACING * 2,
+      },
+      colors,
+    ),
+  ];
+}
+
+// The second round of names for a road that takes turns. It is
+// placed after the signs, and fills each place a sign did not take.
+function namesAfterSigns(colors) {
+  return [
+    roadNameLayer(
+      {
+        id: "main-road-name-again",
+        filter: takesTurns(),
+        size: 29,
+        minzoom: MAIN_NAMES_FROM,
+        spacing: NAME_SPACING,
+      },
+      colors,
+    ),
+  ];
+}
+
+// ---- Road signs ---------------------------------------------------------
 
 // A road number on its sign. The sign stays upright and faces the
 // driver, however the map is turned.
@@ -1134,8 +1263,8 @@ function shieldLayer({ id, filter, text, icon, color, spacing }) {
       "text-field": text,
       "text-font": [`${FONT}-${NUMBER_WEIGHT}`],
       "text-size": 19 * SIZE,
-      "text-padding": 30,
-      "icon-padding": 30,
+      "text-padding": SIGN_MARGIN,
+      "icon-padding": SIGN_MARGIN,
     },
     paint: { "text-color": color },
   };
@@ -1179,160 +1308,146 @@ function americanShields() {
   ];
 }
 
-// Germany: a blue sign for the Autobahn and a yellow plate for
-// federal roads. Both show the number without its letter. A number
-// too long for the Autobahn's own shape goes on a blue plate.
-function germanShield() {
-  const number = ["var", "r"];
-  const digits = ["slice", number, 2];
-  const isAutobahn = startsWith(number, "A ");
-  const fitsShape = fits(digits, LONGEST_IN_SHAPE);
-
-  return shieldLayer({
-    id: "shield-de",
-    filter: withNumber(["all", canBeSigned(digits), isGermanNumber()]),
-    text: withNumber(digits),
-    icon: withNumber([
-      "case",
-      ["all", isAutobahn, fitsShape],
-      "sh-de-a",
-      isAutobahn,
-      plate("blue", digits),
-      plate("yellow", digits),
-    ]),
-    color: withNumber(["case", isAutobahn, SIGN_WHITE, SIGN_BLACK]),
-    spacing: SIGN_SPACING,
-  });
-}
-
-// The United Kingdom: white on blue for motorways, yellow on green
-// for main roads, and black on white for the rest.
-function britishShield() {
-  const number = ["var", "r"];
-  const kind = ["get", "class"];
-
-  return shieldLayer({
-    id: "shield-uk",
-    filter: withNumber(["all", canBeSigned(number), isIn("uk")]),
-    text: withNumber(number),
-    icon: withNumber([
-      "match",
-      kind,
-      "motorway",
-      plate("blue", number),
-      "trunk",
-      plate("green", number),
-      plate("plain", number),
-    ]),
-    color: [
-      "match",
-      kind,
-      "motorway",
-      SIGN_WHITE,
-      "trunk",
-      SIGN_YELLOW,
-      SIGN_BLACK,
-    ],
-    spacing: SIGN_SPACING,
-  });
-}
-
-// Australia: yellow on green for lettered routes. Routes with only a
-// number wear several signs there, and the tiles do not say which, so
-// those get the plain plate.
-function australianShield() {
-  const number = ["var", "r"];
-  const isOurs = ["all", canBeSigned(number), isAustralianNumber()];
-
-  return shieldLayer({
-    id: "shield-au",
-    filter: withNumber(isOurs),
-    text: withNumber(number),
-    icon: withNumber(plate("green", number)),
-    color: SIGN_YELLOW,
-    spacing: SIGN_SPACING,
-  });
-}
-
-// Japan: a blue triangle for national routes, a blue hexagon for
-// prefectural routes, and white on green for expressways. Mappers in
-// Japan mark national routes as trunk roads and prefectural routes
-// as primary or secondary roads. Expressways have a letter, as in
-// "E20" and "C2", or are motorways.
-function japaneseShield() {
+// Japan's three kinds of numbered road. Mappers there mark national
+// routes as trunk roads and prefectural routes as primary or
+// secondary roads. Expressways have a letter, as in "E20" and "C2",
+// or are motorways.
+function japaneseKinds() {
   const number = ["var", "r"];
   const kind = ["get", "class"];
   const fitsShape = fits(number, LONGEST_IN_SHAPE);
   const isPlain = ["all", startsWithDigit(number), ["!=", kind, "motorway"]];
-  const isNational = ["all", isPlain, fitsShape, ["==", kind, "trunk"]];
-  const isLocal = ["all", isPlain, fitsShape, isClass("primary", "secondary")];
 
-  return shieldLayer({
-    id: "shield-jp",
-    filter: withNumber(["all", canBeSigned(number), isIn("jp")]),
-    text: withNumber(number),
-    icon: withNumber([
-      "case",
-      isNational,
-      "sh-jp-n",
-      isLocal,
-      "sh-jp-p",
-      isPlain,
-      plate("plain", number),
-      plate("green", number),
-    ]),
-    color: withNumber([
-      "case",
-      isNational,
-      SIGN_WHITE,
-      isLocal,
-      SIGN_WHITE,
-      isPlain,
-      SIGN_BLACK,
-      SIGN_WHITE,
-    ]),
-    spacing: SIGN_SPACING,
-  });
+  return {
+    isPlain,
+    isNational: ["all", isPlain, fitsShape, ["==", kind, "trunk"]],
+    isLocal: ["all", isPlain, fitsShape, isClass("primary", "secondary")],
+  };
 }
 
-// Everywhere else, and every road above that has no sign of its own:
-// the number as it is written, on a plain plate.
-function plainShield() {
+// The picture for a road's sign, by country.
+//
+// Germany: a blue sign for the Autobahn and a yellow plate for
+// federal roads. A number too long for the Autobahn's own shape goes
+// on a blue plate.
+// Australia: green for lettered routes. Routes with only a number
+// wear several signs there, and the tiles do not say which, so those
+// get the plain plate.
+// The United Kingdom: blue for motorways, green for main roads and
+// the plain plate for the rest.
+// Japan: a blue triangle for national routes, a blue hexagon for
+// prefectural routes, and green for expressways.
+// Everywhere else: the plain plate.
+function signPicture() {
   const number = ["var", "r"];
-  const network = ["get", "network"];
-  const american = ["us-interstate", "us-highway"];
-  const isSigned = [
-    "any",
-    ["match", network, american, true, false],
-    isCountyRoad(),
-    isGermanNumber(),
-    isAustralianNumber(),
-    isIn("uk"),
-    isIn("jp"),
+  const text = ["var", "t"];
+  const kind = ["get", "class"];
+  const isAutobahn = startsWith(number, "A ");
+  const fitsShape = fits(text, LONGEST_IN_SHAPE);
+  const japanese = japaneseKinds();
+
+  const german = [
+    "case",
+    ["all", isAutobahn, fitsShape],
+    "sh-de-a",
+    isAutobahn,
+    plate("blue", text),
+    plate("yellow", text),
+  ];
+  const british = [
+    "match",
+    kind,
+    "motorway",
+    plate("blue", text),
+    "trunk",
+    plate("green", text),
+    plate("plain", text),
+  ];
+  const inJapan = [
+    "case",
+    japanese.isNational,
+    "sh-jp-n",
+    japanese.isLocal,
+    "sh-jp-p",
+    japanese.isPlain,
+    plate("plain", text),
+    plate("green", text),
   ];
 
-  return shieldLayer({
-    id: "shield-plain",
-    filter: withNumber(["all", canBeSigned(number), ["!", isSigned]]),
-    text: withNumber(number),
-    icon: withNumber(plate("plain", number)),
-    color: SIGN_BLACK,
-    spacing: SIGN_SPACING,
-  });
+  return withSign([
+    "case",
+    isGermanNumber(),
+    german,
+    isAustralianNumber(),
+    plate("green", text),
+    isIn("uk"),
+    british,
+    isIn("jp"),
+    inJapan,
+    plate("plain", text),
+  ]);
 }
 
-// The signs for everywhere but the United States. They sit below the
-// street names in the style. The engine places what is on top first,
-// so a name always gets its room, and a sign goes only where there is
-// room left.
-function worldShields() {
-  return [
-    plainShield(),
-    germanShield(),
-    britishShield(),
-    australianShield(),
-    japaneseShield(),
+// The color of the number on a road's sign, by country.
+function signColor() {
+  const number = ["var", "r"];
+  const kind = ["get", "class"];
+  const isAutobahn = startsWith(number, "A ");
+  const japanese = japaneseKinds();
+
+  const british = [
+    "match",
+    kind,
+    "motorway",
+    SIGN_WHITE,
+    "trunk",
+    SIGN_YELLOW,
+    SIGN_BLACK,
   ];
+  const inJapan = [
+    "case",
+    japanese.isNational,
+    SIGN_WHITE,
+    japanese.isLocal,
+    SIGN_WHITE,
+    japanese.isPlain,
+    SIGN_BLACK,
+    SIGN_WHITE,
+  ];
+
+  return withSign([
+    "case",
+    isGermanNumber(),
+    ["case", isAutobahn, SIGN_WHITE, SIGN_BLACK],
+    isAustralianNumber(),
+    SIGN_YELLOW,
+    isIn("uk"),
+    british,
+    isIn("jp"),
+    inJapan,
+    SIGN_BLACK,
+  ]);
+}
+
+// The signs for everywhere but the United States, once for each way
+// of spacing them. They sit below the first names in the style, so a
+// name that is placed first always gets its room.
+function worldShields() {
+  const roads = {
+    rest: ["!", takesTurns()],
+    turns: takesTurns(),
+  };
+
+  return SIGN_SPACINGS.map(({ id, road, spacing }) =>
+    shieldLayer({
+      id,
+      filter: ["all", canBeSigned(), roads[road]],
+      text: withSign(["var", "t"]),
+      icon: signPicture(),
+      color: signColor(),
+      spacing,
+    }),
+  );
 }
 
 // ---- The whole style ------------------------------------------------------
@@ -1374,8 +1489,9 @@ function makeStyle(time) {
       waterNameLayer(colors),
       ...townLayers(colors),
       ...PLACES.map((place) => placeLayer(place, colors, time)),
+      ...namesAfterSigns(colors),
       ...worldShields(),
-      ...roadNameLayers(colors),
+      ...namesBeforeSigns(colors),
       ...americanShields(),
     ],
     name: `Repaved ${time}`,

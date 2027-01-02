@@ -22,7 +22,12 @@ private const val DEVICE_FONTS = "file:///system/fonts/"
 // number on it, such as "sh-green-3".
 private val PLATE_LENGTHS = 2..8
 
-private val NAME_LAYERS = listOf("street-name", "main-road-name")
+// The names that are placed before any sign from outside the United
+// States, and the second round that is placed after them.
+private val NAMES_FIRST =
+    listOf("street-name", "main-road-name", "main-road-name-first")
+
+private const val NAMES_AGAIN = "main-road-name-again"
 
 // The lab's signs for the United States, which it drew above names.
 private val LAB_SIGNS = listOf("shield-county", "shield-us", "shield-i")
@@ -99,20 +104,39 @@ class MapStyleTest {
     fun `street names are placed before the new road signs`() {
         for (file in STYLES) {
             val ids = layers(readStyle(file)).map { it.get("id").asString }
-            val firstName = NAME_LAYERS.minOf { name -> ids.indexOf(name) }
+            val firstName = NAMES_FIRST.minOf { name -> ids.indexOf(name) }
             val signs = ids.filter { id -> id.startsWith("shield-") }
+            val newSigns = signs - LAB_SIGNS.toSet()
 
             // The engine places the layers on top first. A sign that
             // sits below the names can never take a name's room.
-            for (sign in signs - LAB_SIGNS.toSet()) {
+            for (sign in newSigns) {
                 assertTrue(
                     "$file has $sign above a street name",
                     ids.indexOf(sign) < firstName,
                 )
             }
 
+            // The second round of a big road's name comes after the
+            // signs, so a sign gets its turn between two names.
+            for (sign in newSigns) {
+                assertTrue(
+                    "$file has $sign below the second round of names",
+                    ids.indexOf(NAMES_AGAIN) < ids.indexOf(sign),
+                )
+            }
+
             assertTrue(signs.containsAll(LAB_SIGNS))
-            assertTrue(signs.size > LAB_SIGNS.size)
+            assertEquals(2, newSigns.size)
+        }
+    }
+
+    @Test
+    fun `the lab's American signs stay on top, as the lab drew them`() {
+        for (file in STYLES) {
+            val ids = layers(readStyle(file)).map { it.get("id").asString }
+
+            assertEquals(LAB_SIGNS, ids.takeLast(LAB_SIGNS.size))
         }
     }
 

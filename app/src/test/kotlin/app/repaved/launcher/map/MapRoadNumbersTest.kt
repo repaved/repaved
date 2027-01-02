@@ -61,17 +61,31 @@ private fun road(
     kind: String,
     spot: Pair<Double, Double>,
     network: String = "road",
+    name: String? = null,
 ): MapRoad {
     val details =
-        mapOf(
+        mutableMapOf<String, Any>(
             "ref" to number,
             "ref_length" to number.length,
             "class" to kind,
             "network" to network,
         )
 
+    if (name != null) {
+        details["name"] = name
+    }
+
     return MapRoad(details, spot.first, spot.second)
 }
+
+private fun layersThatDraw(
+    start: String,
+    road: MapRoad,
+): List<String> =
+    layers(readStyle("day.json"))
+        .filter { layer -> layer.get("id").asString.startsWith(start) }
+        .filter { layer -> draws(layer, road) }
+        .map { layer -> layer.get("id").asString }
 
 private fun signsIn(
     file: String,
@@ -399,6 +413,69 @@ class MapRoadNumbersTest {
             assertEquals(kind, null, sign(road("A 100", kind, BERLIN)))
             assertEquals(kind, null, sign(road("M8", kind, SYDNEY)))
         }
+    }
+
+    @Test
+    fun `a named main road has its own sign layer`() {
+        val unnamed = road("A4200", "primary", LONDON)
+        val small = road("B504", "secondary", LONDON, name = "Judd Street")
+        val big = road("A4200", "primary", LONDON, name = "Eversholt Street")
+
+        assertEquals(listOf("shield-world"), layersThatDraw("shield-", unnamed))
+        assertEquals(listOf("shield-world"), layersThatDraw("shield-", small))
+        assertEquals(
+            listOf("shield-world-taking-turns"),
+            layersThatDraw("shield-", big),
+        )
+    }
+
+    @Test
+    fun `a named and numbered main road has its name placed in two rounds`() {
+        val turns = listOf("main-road-name-again", "main-road-name-first")
+        val plain = listOf("main-road-name")
+
+        val euston =
+            road("A501", "trunk", LONDON, "gb-trunk", "Euston Road")
+        val linden =
+            road("B 2;B 5", "primary", BERLIN, name = "Unter den Linden")
+        val cahill =
+            road("M1", "motorway", SYDNEY, name = "Cahill Expressway")
+
+        for (road in listOf(euston, linden, cahill)) {
+            assertEquals(turns, layersThatDraw("main-road", road).sorted())
+        }
+
+        // A smaller road, and a big one with no number, keep one round.
+        val judd = road("B504", "secondary", LONDON, name = "Judd Street")
+        val unnumbered =
+            MapRoad(
+                mapOf("class" to "primary", "name" to "Kingsway"),
+                LONDON.first,
+                LONDON.second,
+            )
+
+        assertEquals(plain, layersThatDraw("main-road", judd))
+        assertEquals(plain, layersThatDraw("main-road", unnumbered))
+    }
+
+    @Test
+    fun `American roads keep their names in one round, as the lab had them`() {
+        val plain = listOf("main-road-name")
+        val highway =
+            road("6", "primary", DENVER, "us-highway", "West Colfax Avenue")
+        val interstate =
+            road("25", "motorway", DENVER, "us-interstate", "Valley Highway")
+        val state =
+            road("2", "primary", DENVER, "us-state", "Colorado Boulevard")
+        val county =
+            road("CR 510", "primary", MORRISTOWN, name = "Washington Street")
+
+        for (american in listOf(highway, interstate, state, county)) {
+            assertEquals(plain, layersThatDraw("main-road", american))
+        }
+
+        // A state road's plain plate is placed after the names.
+        assertEquals(listOf("shield-world"), layersThatDraw("shield-", state))
     }
 
     @Test

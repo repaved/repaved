@@ -3,7 +3,13 @@ package app.repaved.launcher.map
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-private val NAME_LAYERS = listOf("street-name", "main-road-name")
+private val NAME_LAYERS =
+    listOf(
+        "street-name",
+        "main-road-name",
+        "main-road-name-first",
+        "main-road-name-again",
+    )
 
 // Public city centers, as latitude and longitude.
 private val SEATTLE = 47.6062 to -122.3321
