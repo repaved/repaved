@@ -127,6 +127,13 @@ private fun isWithin(
     }
 }
 
+/** Whether a spot lies inside a shape, which is GeoJSON. */
+internal fun isInShape(
+    latitude: Double,
+    longitude: Double,
+    shape: JsonObject,
+): Boolean = isWithin(MapRoad(emptyMap(), latitude, longitude), shape)
+
 private fun slice(
     text: String,
     from: Int,
