@@ -1020,6 +1020,24 @@ h3 {
   display: none;
 }
 
+/* That table stands in for the picker, so all of it must show with
+   no scrolling inside it, even in the narrow column beside the
+   close-up and on a phone. It gives up the wide table's floor and
+   some of its spacing to fit. */
+.signs .signs__plain .table {
+  min-width: 0;
+}
+
+.signs .signs__plain th,
+.signs .signs__plain td {
+  padding-right: var(--space-3);
+  font-size: 16px;
+}
+
+.signs .signs__plain tbody td:first-child {
+  width: 56px;
+}
+
 .pick {
   display: flex;
   flex-wrap: wrap;
