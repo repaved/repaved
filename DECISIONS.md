@@ -103,6 +103,19 @@ sometimes send none. Use Open-Meteo's instead. *Agent, Dec. 29.*
 **Weather warnings hide where there is no source for them.** *Agent,
 Jan. 1.*
 
+**With keys, the map is one stop, and moving it is a mode.** When the
+arrow keys reach the map, it shows the focus ring at the edge of the
+screen and one line that says what to press. Enter starts moving the
+map, the arrows move it, and Enter or Back ends it. If the arrows
+moved the map whenever it held the focus, they could never leave it to
+reach a button. Vela's D-pad rules record that mistake. After a drag,
+Back goes back to following the car. *Agent, Jan. 1.*
+
+**The focus ring is white at night, as drawn, and dark by day.** The
+drawings show it only at night. A white ring cannot be seen around a
+white button on a light map. It shows only while the driver uses keys,
+and is gone from the next touch on. *Agent, Jan. 1.*
+
 ## App grid
 
 **A to Z, and always what is installed.** Apps appear by themselves. An
@@ -164,6 +177,57 @@ its logo. *Agent, Jan. 1.*
 **On a bigger screen, the extra room goes to the map.** The room kept
 for the bar and the cards stays the same in dp, and the car keeps its
 share of the height. The drawings cover only 1280x480. *Agent, Jan. 1.*
+
+**Before GPS knows where the car is, the map says so with a gray
+arrow, or with no arrow.** Until the first fix, it shows the place
+where Android last saw the car, with the arrow in gray, as on screen 4.
+With no fix for 5 seconds, as in a tunnel, the arrow stands still and
+turns gray again. When no place is known at all, and when the driver
+refuses location, the map rests on the start spot, a public city
+center, with no car on it. Nothing else says that GPS is missing.
+*Agent, Jan. 1.*
+
+**The car is the arrow from screen 5,** with a white edge and a soft
+circle. The map lab's pictures show a white disc with a blue arrow
+instead. The brief names screen 5 for following the car, and only the
+arrow has a gray form. By day the blue is the deeper one from the lab,
+because the pale blue of the night drawings is weak on a light map.
+The app draws the arrow over the map. It is not a layer of the map
+style. *Agent, Jan. 1.*
+
+**The map turns only when the car moves faster than 3 meters a
+second,** about 11 km/h (7 mph). Slower than that, a GPS heading is
+mostly noise, so the last good heading is kept, and a parked car never
+spins the map. A stopped car is held at the spot where it stopped. The
+number is Vela's. *Agent, Jan. 1.* To undo: if the map fails to turn
+in a parking lot, derive the heading from the last few meters driven
+before lowering the number.
+
+**The drawn car trails the real one by about a second.** The map
+glides from each GPS position to the next and never guesses ahead. A
+guess overshoots every stop and is wrong through a bend. *Agent,
+Jan. 1.* To undo: guess ahead along the road once there is a route to
+follow.
+
+**MapLibre moves the camera between positions by itself.** Each new
+position is one order: move there in about a second. The app does not
+set the camera on every frame. *Agent, Jan. 1.*
+
+**A drag stops the following, and two fingers cannot tilt or turn the
+map.** The map is always tilted and turned the way the car heads, and
+neither gesture could be done with keys. A pinch zooms. Recenter puts
+the zoom back. *Agent, Jan. 1.*
+
+**Recenter sits just above the map credit,** 18 higher than on screen
+5. The drawing has no credit, and the button would cover half of it.
+*Agent, Jan. 1.*
+
+**Location is asked with our own card first, once.** It is the
+Location card from screen 33, with its words. Allow brings up
+Android's own question. "Not now" and Back put the card away. Either
+way the app never asks again, and Android's own settings are the place
+to change the answer until a settings screen exists. The asking itself
+is the brief's. *Agent, Jan. 1.*
 
 ## Search and places
 
@@ -293,19 +357,29 @@ can then work side by side without a maze of modules. *Agent, Jan. 1.*
 agent's build can update another's. It protects nothing. The release key
 is Niko's and never comes near the repo. *Agent, Jan. 1.*
 
-**The app keeps two of the map library's five permissions:** internet,
-and network state, which the library reads before it tries a download.
-Android grants both at install and never asks. The two location
-permissions and Wi-Fi state are taken out of the manifest. Location
-comes back when the map follows the car. AndroidX adds a third
-permission of its own, the app's ID followed by
-`.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. It is signature-level, so
-only the app itself can hold it, and the driver never sees it. *Niko,
-Jan. 1.* It was an agent's pick until he confirmed it.
+**The app holds four permissions.** Two are internet, and network
+state, which the map library reads before it tries a download. Android
+grants both at install and never asks. *Niko, Jan. 1.* It was an
+agent's pick until he confirmed it. The other two are location,
+precise and approximate, so that the map can follow the car. The 0.1
+brief decides them: "Ask for location, once, in plain words." Android
+12 and later ignore a request for the precise one alone, so both are
+listed, and the driver sees one question. *The 0.1 brief, Jan. 1.*
+Wi-Fi state, which the map library also lists, stays out of the
+manifest. AndroidX adds a permission of its own, the app's ID followed
+by `.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. It is signature-level,
+so only the app itself can hold it, and the driver never sees it. This
+entry used to say that the app kept two permissions, and that location
+would come back when the map follows the car.
 
 **Spotless with ktlint checks the format,** at 80 columns from
 `.editorconfig`. It is told which files to check, so it does not depend
 on how the Android plugin lays out its folders. *Agent, Jan. 1.*
+
+**GPS comes straight from Android's location manager,** with no
+Google Play services, and only while the app is on the screen. Each fix
+goes through Vela's position filter, cut down to a car's tuning.
+*Agent, Jan. 1.*
 
 **Services are plug-ins.** Search, routes, weather and the pack list
 each sit behind a small interface with a fake for tests. *Agent,
