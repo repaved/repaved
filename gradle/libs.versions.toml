@@ -1,0 +1,95 @@
+# Every version number in the build lives here, exact. No ranges and no
+# "latest". These were the current stable releases on Jan. 1, 2027.
+
+[versions]
+
+# The Android versions we build for. 29 is Android 10, the head unit's.
+# Compose 1.13 needs to be compiled against 37.1 or later.
+sdk-min = "29"
+sdk-compile-major = "37"
+sdk-compile-minor = "2"
+sdk-target = "37"
+
+# The app's own version.
+app-code = "1"
+app-name = "0.1.0"
+
+# The Java level that the code is compiled to. The build itself runs on
+# JDK 21.
+java = "17"
+
+# Build tools.
+android-gradle-plugin = "9.5.3"
+kotlin = "2.5.0"
+spotless = "8.12.0"
+ktlint = "1.8.0"
+
+# What ships in the app.
+activity-compose = "1.13.1"
+compose-bom = "2026.12.00"
+
+# Coroutines and flows. Compose and the map each bring in a version of
+# their own. Naming one here makes the whole build use it.
+kotlinx-coroutines = "1.11.0"
+
+# The map. 13.6.1 is the version that ran well on the head unit in
+# another app. Try a newer one only after the first numbers are in.
+maplibre = "13.6.1"
+
+# Tests.
+junit = "4.13.2"
+
+# Each entry is a small table of its own, so that no line runs past 80
+# columns.
+
+[libraries.activity-compose]
+module = "androidx.activity:activity-compose"
+version.ref = "activity-compose"
+
+[libraries.compose-bom]
+module = "androidx.compose:compose-bom"
+version.ref = "compose-bom"
+
+# The two below take their version from the Compose BOM.
+
+[libraries.compose-foundation]
+module = "androidx.compose.foundation:foundation"
+
+[libraries.compose-ui]
+module = "androidx.compose.ui:ui"
+
+[libraries.kotlinx-coroutines-bom]
+module = "org.jetbrains.kotlinx:kotlinx-coroutines-bom"
+version.ref = "kotlinx-coroutines"
+
+# The two below take their version from the coroutines BOM.
+
+[libraries.kotlinx-coroutines-core]
+module = "org.jetbrains.kotlinx:kotlinx-coroutines-core"
+
+[libraries.kotlinx-coroutines-test]
+module = "org.jetbrains.kotlinx:kotlinx-coroutines-test"
+
+[libraries.junit]
+module = "junit:junit"
+version.ref = "junit"
+
+[libraries.maplibre]
+module = "org.maplibre.gl:android-sdk-opengl"
+version.ref = "maplibre"
+
+[plugins.android-application]
+id = "com.android.application"
+version.ref = "android-gradle-plugin"
+
+[plugins.kotlin-android]
+id = "org.jetbrains.kotlin.android"
+version.ref = "kotlin"
+
+[plugins.kotlin-compose]
+id = "org.jetbrains.kotlin.plugin.compose"
+version.ref = "kotlin"
+
+[plugins.spotless]
+id = "com.diffplug.spotless"
+version.ref = "spotless"

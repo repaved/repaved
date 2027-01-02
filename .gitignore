@@ -16,6 +16,10 @@ captures/
 *.keystore
 keystore.properties
 
+# The one key that is meant to be here. It signs test builds only, so
+# that one agent's build can update another's. It protects nothing.
+!app/test-builds.keystore
+
 # The site
 node_modules/
 _site/

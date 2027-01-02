@@ -4,8 +4,8 @@ Repaved is a free, open-source car launcher for Android head units. It
 needs no account and no Google. The map is the home screen, and cards
 for music, weather and turns float on top of it.
 
-**Status, Jan. 1, 2027: in design.** There is no app code yet. Nothing
-here has run on a head unit.
+**Status, Jan. 1, 2027: in design.** The app only draws a map so far.
+Nothing here has run on a head unit.
 
 These rules are for every agent and every person who works here. You
 are not the only one. Assume someone else is in this repo right now.

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Repaved</string>
+
+    <!-- The credit that the map's data sources ask for. -->
+    <string name="map_credit">© OpenStreetMap contributors, OpenMapTiles, OpenFreeMap</string>
+</resources>

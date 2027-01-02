@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="768"
+    android:viewportHeight="768">
+    <group android:translateX="128" android:translateY="128">
+        <path
+            android:fillColor="#E06A00"
+            android:pathData="M358.7 121.1l760 760L980.9 1218.5L220.9 458.5Z" />
+        <path
+            android:fillColor="#FFB054"
+            android:pathData="M223.5 50.9A46 46 0 0 1 288.5 50.9L461.1 223.5A46 46 0 0 1 461.1 288.5L288.5 461.1A46 46 0 0 1 223.5 461.1L50.9 288.5A46 46 0 0 1 50.9 223.5Z" />
+        <path
+            android:strokeColor="#14181D"
+            android:strokeWidth="13"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M232 69.3A34 34 0 0 1 280 69.3L442.7 232A34 34 0 0 1 442.7 280L280 442.7A34 34 0 0 1 232 442.7L69.3 280A34 34 0 0 1 69.3 232Z" />
+        <path
+            android:strokeColor="#14181D"
+            android:strokeWidth="57.1"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M212.5 319.9V192.1H262.8A38.1 38.1 0 0 1 262.8 268.2H212.5M254.6 268.2L299.5 319.9" />
+        <path
+            android:strokeColor="#FFB054"
+            android:strokeWidth="8.2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M212.5 319.9L212.5 303.6M212.5 285.4L212.5 269.1M212.5 250.9L212.5 234.6M212.5 216.4L212.5 200M222.7 192.1L239 192.1M257.2 192.1L262.8 192.1L265.2 192.2L267.6 192.4L269.9 192.7L272.2 193.3L273.4 193.6M289 202.6L290.5 204L292 205.8L293.5 207.6L294.9 209.6L296.1 211.7L297.2 213.8L298.1 215.9L298.1 216M300.7 233.8L300.6 234.6L300.3 237L299.8 239.3L299.1 241.6L298.3 243.9L297.4 246.1L296.3 248.2L295.7 249.2M283.3 262.2L281.6 263.3L279.4 264.4L277.3 265.4L275 266.2L272.8 266.9L270.4 267.5L268.1 267.9M275.7 292.7L299.5 319.9" />
+    </group>
+</vector>

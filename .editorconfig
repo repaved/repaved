@@ -12,6 +12,11 @@ trim_trailing_whitespace = true
 [*.{kt,kts,xml}]
 indent_size = 4
 
+# Compose names the functions that draw a screen like types. This tells
+# the Kotlin formatter to allow it.
+[*.{kt,kts}]
+ktlint_function_naming_ignore_when_annotated_with = Composable
+
 [*.xml]
 max_line_length = off
 

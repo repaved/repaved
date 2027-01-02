@@ -108,10 +108,19 @@ These are known and accepted for now.
 - No way to name the road you want, such as "take I-75 to I-4."
 - No region packs until 0.7, unless 0.2 needs them.
 - English only, and map names show only in the local language.
+- The map's font lacks most Vietnamese and Greek letters, and all
+  Arabic, Hebrew, Thai, Korean, Chinese and Japanese. Names in those
+  scripts lose letters or do not show. Step 6 of 0.1 has to fill that
+  in.
 - Weather warnings cover only the United States.
 - No folders, custom icons, icon packs or dragging in the app grid.
 - Night mode does not follow the headlights.
 - Seven cases in `scenarios/` still pick the wrong place first.
+- Each build carries the map engine for four kinds of processor, so
+  the `car` build is about 43 MB and `debug` about 69 MB. One for the
+  head unit's kind alone would be near a third of that.
+- No speed-up profile ships yet. `app/AGENTS.md` asks for one.
+- The GitHub check does not run Android lint.
 
 ## Ideas, not scheduled
 
