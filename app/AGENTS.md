@@ -20,10 +20,14 @@ pull request, from `.github/workflows/app.yml`. It adds
 ./gradlew spotlessCheck
 ./gradlew :app:testDebugUnitTest
 ./gradlew :app:assembleDebug :app:assembleCar :app:assembleRelease
+node app/map/make.style.mjs --check
 ```
 
 - `./gradlew spotlessApply` fixes most of what the format check finds.
   It does not shorten a long line for you.
+- The last command needs Node 22 or later. It fails when one of the
+  map's two style files is not what its tool makes. See
+  [The map's tools](#the-maps-tools).
 - You need JDK 21 and an Android SDK. Point the build at the SDK with
   `sdk.dir=` in a `local.properties` file at the top of the repo, which
   Git ignores, or with `ANDROID_HOME`. The file wins over the variable.
@@ -80,6 +84,7 @@ in `app/src/test/kotlin/` under the same package names.
 | `map/MapNight.kt` | Picks day or night colors. Follows the system for now. | Step 5, for the switch |
 | `map/MapEngine.kt` | Makes MapLibre's view and sets its options | Step 6, for the letters that DINish lacks |
 | `map/MapStyle.kt` | Loads the style and its icons from the app's files | Step 6 |
+| `map/MapFonts.kt` | Takes font files that the device lacks out of the style | Nobody |
 | `map/MapLifecycle.kt` | Tells the map when the screen starts and stops | Nobody |
 | `map/MapCredit.kt` | The credit line | Nobody |
 | `drive/CarPosition.kt` | One moment of a drive: two times, place, heading, speed, accuracy. What is not known is null. | Nobody. Steps 3 and 4 both build on it. |
@@ -111,8 +116,9 @@ in `app/src/test/kotlin/` under the same package names.
   in a commit of their own, keep it small, and do not reorder what is
   there.
 - The map's files are in `app/src/main/assets/map/`: `day.json`,
-  `night.json`, `icons/` and `fonts/`. Font licenses are in
-  `app/src/main/assets/licenses/`.
+  `night.json`, `icons/` and `glyphs/`. Font licenses are in
+  `app/src/main/assets/licenses/`. The tools that make them are in
+  `app/map/`. See [The map's tools](#the-maps-tools).
 - The start spot in `drive/FixedSpot.kt` is a public city center.
   Never put a place where someone tests or lives in a tracked file, a
   test or a commit message. Pass it when you start the app instead.
@@ -215,29 +221,25 @@ What the app has for this, and what was learned building it:
 
 ## Map
 
-- The style that ships is in `app/src/main/assets/map/`. Change it
-  there. The target pictures and a working browser version are in
-  `.scratch/designs/map/`.
+- The style that ships is in `app/src/main/assets/map/`. A tool makes
+  both files, so never edit them by hand. See
+  [The map's tools](#the-maps-tools). The target pictures and a working
+  browser version are in `.scratch/designs/map/`.
 - The pixel ratio is 0.67 times the screen's density. The lab draws at
   1920x720 and shrinks by a third, and this matches it.
 - Camera padding is in screen pixels. MapLibre 13.6.1 does not scale
   it by the pixel ratio. Measured on the emulator, the car lands 543
   across and 350 down at 1280x480, and 863 across and 525 down at
   1920x720.
-- MapLibre cannot use the system's fonts. The app ships DINish, and the
-  style names the two files in `font-faces`. That works on an Android
-  10 emulator with MapLibre 13.6.1, so there are no letter files.
-- **DINish covers less of the world than it seems to.** The two files
-  hold every Western and Central European letter and the Russian
-  alphabet. Vietnamese has 102 letters that Western European languages
-  do not share, and the files hold 22 of them, about a fifth. They
-  hold one Greek letter, and no Arabic, Hebrew, Thai, Korean, Chinese
-  or Japanese at all.
-- MapLibre drops each letter that the font lacks and draws the rest,
-  and logs nothing. So Hanoi reads "Đng Trần Quang Khi", Athens reads
-  "α Ααα", and Seoul, Cairo and Tokyo show little more than digits and
-  icons. Berlin, London, Sydney and Moscow draw right. Step 6 of 0.1
-  decides what fills in. The gap is far wider than Tokyo.
+- The label font, DINish, ships as letter files, not as font files.
+  It has Western and Central European letters and the Russian
+  alphabet, and little else. [Letters](#letters) says what draws the
+  rest of the world.
+- **A missing file blanks the map.** When MapLibre is sent to a letter
+  file or a font file that is not there, it logs an error and never
+  finishes that piece of the map. Not even the roads draw. So all 256
+  letter files ship for each weight, and the app takes out of the
+  style any device font that the device lacks.
 - MapLibre's own view takes the arrow keys and moves the map with
   them, so no key reaches a button. It switches that on when it builds
   the map, after the view is made. `leaveKeysToTheLauncher` in
@@ -268,6 +270,246 @@ What the app has for this, and what was learned building it:
 - The built-in cache starts at 50 MB and can be raised.
 - Credit "© OpenStreetMap contributors, OpenMapTiles, OpenFreeMap" on
   the map.
+
+### The map's tools
+
+Everything that makes the map's files is in `app/map/`. Run each from
+the top of the repo, and commit what it writes.
+
+| To change | Edit | Then run |
+| --- | --- | --- |
+| Colors, layers, street words, which sign a road gets | `make.style.mjs` | `node app/map/make.style.mjs` |
+| The shape of a country, or a plain box inside it | `make.regions.mjs` | `node app/map/make.regions.mjs` with Natural Earth's countries file, then the style tool |
+| A road sign's picture | `make.shields.mjs` | `node app/map/make.shields.mjs` |
+| The fonts that ship | `fonts/`, `make.glyphs.sh` | `sh app/map/make.glyphs.sh`, then the style tool |
+
+- The style tool needs Node 22 or later and nothing else. The sign
+  tool also needs `rsvg-convert`, from librsvg. The letter tool needs
+  `build_pbf_glyphs` 1.5.1, which `cargo install build_pbf_glyphs
+  --version 1.5.1 --locked` builds.
+- `regions.json` is made, not written. `make.regions.mjs` reads
+  Natural Earth's 1:10m countries, which is 13 MB and not in the repo.
+  Take the file from release v5.1.2. The tool's first lines say where
+  it is and give its checksum. Two countries share
+  every point of a land border there, so the tool keeps those runs,
+  thins them, nudges them and closes each shape with points at sea
+  that are written in the tool. After a change, `MapRegionsTest`
+  says whether 163 towns are still on the right side.
+- `node app/map/make.style.mjs --check` fails when a style file is not
+  what the tool makes. GitHub runs it on every pull request.
+- **Some tests read files straight from their folders:** the map's
+  files, and the drives in `scenarios/drives/`. `app/build.gradle.kts`
+  names each folder as an input of the test task. Without that,
+  Gradle called the tests up to date after such a file changed, and
+  they passed on broken files. If a test reads a new folder, add it
+  there.
+- The unit tests read the two style files and work out their rules
+  for sample roads: `MapWordsTest`, `MapRoadNumbersTest` and
+  `MapStyleTest`. Add a case when you add a rule. Their helper,
+  `MapStyleRules.kt`, knows only the style words we use. A new word
+  needs a line there.
+- The tests are our reading of the style rules, not the engine. After
+  a change, look at a city with the real app too.
+
+### Letters
+
+Each script is drawn one of three ways.
+
+| Script | Drawn from | Why |
+| --- | --- | --- |
+| The Latin and Cyrillic letters that DINish has | Our letter files, in `assets/map/glyphs/` | It is the look of the map |
+| Arabic and Hebrew | Our letter files, made from Noto Sans Arabic and Noto Sans Hebrew | MapLibre puts right-to-left letters in order only on this path |
+| Chinese, Japanese and Korean | The device's font, by MapLibre itself. `map/MapEngine.kt` sets it. | There are too many letters to ship |
+| 22 more, such as Greek, Thai, Hindi and the rest of Vietnamese | The device's fonts in `/system/fonts`, listed in the style's `font-faces` | It costs the app no room |
+
+- Every script is drawn at the same size as the label font.
+- A name from letter files wraps onto a second line, as the drawings
+  show. A name from a font file never wraps, and cannot run right to
+  left. That is MapLibre 13.6.1, not the style.
+- `font-faces` gets a letter before the letter files do. So the style
+  tool reads the letter files and gives device fonts only the letters
+  we do not ship. Run it again after the letter tool.
+- A letter is filled in one at a time. A Vietnamese word mixes DINish
+  with Roboto, which shows if you look closely.
+- The device fonts were checked on the Android 10 emulator only. Their
+  file names changed in later versions, so the style lists each name a
+  font has gone by, and the app keeps the ones that are there. The
+  later names are from memory of Android's source and are not checked.
+- When a device has no font for a script, a name with a letter of
+  that script is not drawn at all. MapLibre would drop the letters
+  and draw the rest, and a Thai street name would be left as "8/1",
+  which reads as a road number. `map/MapFonts.kt` adds the rule as
+  the style loads, for the first 64 letters of a name. The app says
+  which scripts once in Android's log, under the tag `RepavedMap`.
+  The rule is long: with one script missing, the style that reaches
+  the engine is about twice the size.
+- The label font is a Medium. Where Android 10 has a Medium for a
+  script, the style asks for it first: Armenian, Bengali, Devanagari,
+  Georgian, Malayalam, Sinhala and Tamil. The other scripts have only
+  Regular and Bold there, so they are drawn in Regular.
+- Not drawn at all: scripts that run right to left other than Arabic
+  and Hebrew, such as Thaana and Syriac, and traditional Mongolian.
+
+### Road numbers and street words
+
+- The tiles do not say which country a road is in, and France writes
+  "A 13" the way Germany writes "A 100". So the style asks whether a
+  road lies inside a rough shape from `app/map/regions.json`. The
+  shapes are small, because MapLibre walks a whole shape every time
+  it asks. The style checks the number or the words first and the
+  place second.
+- The thinned borders stray up to about 4 kilometers (2.5 miles) from
+  the real ones, and about 1 kilometer along France and Luxembourg.
+  Then each is nudged. Most go out by about 4 kilometers, so a town on
+  the line is in. That costs little where the neighbor's roads could
+  not be mistaken for ours. Two borders go in by about 2 kilometers:
+  Germany's with France and Luxembourg, which write motorway numbers
+  as Germany does, and the United Kingdom's with Ireland. A town on
+  such a line gets plain plates: Kehl, Breisach, which is 3
+  kilometers outside the shape, and Strabane. A road that crosses a
+  shape's edge is outside it.
+- A country can also list plain boxes that lie wholly inside it, as
+  its `core`. The style asks about the boxes first, because a box has
+  five points and a border has hundreds. `MapRegionsTest` fails if a
+  box pokes out of its shape, or if a border town lands on the wrong
+  side.
+- **What the lookup costs, as read in MapLibre's source and not
+  measured.** It runs where a tile is laid out, on the engine's worker
+  threads, not on the thread that draws. Each time it is asked, the
+  engine turns every point of the shape into tile units and then
+  tests the road against it. The boxes are 55 points for the five
+  English-speaking countries together. The shapes are about 220
+  points for the United States, 230 for Germany, 91 for the United
+  Kingdom, 24 for Japan, 12 for Ireland, 11 for Australia and 5 for
+  New Zealand. In a tile, a street
+  asks only if its name ends in an English street word, and a
+  numbered road asks about the United Kingdom and Japan, and about
+  Germany, Australia or the United States only if its number looks
+  like theirs. A road inside a box never reaches a whole shape.
+- **Outside the United States a sign goes only on a road that is
+  signed on the ground:** motorway, trunk, primary, secondary or
+  tertiary. The tiles also number footpaths, steps, platforms, rail
+  lines, roads still being built and small local streets. Tokyo
+  Station alone has 55 numbered footways. None of those get a sign.
+  The style lists the roads that do, because the tiles' list of
+  everything else keeps growing.
+- **The lab's three American signs are left exactly as the lab had
+  them:** on any kind of road, and above the street names. Many
+  county roads are classed as small roads, and a filter by kind took
+  their signs away once.
+- **How names and signs share a road.** MapLibre cuts a road into
+  stretches: one name, inside one map tile, often a block or two long.
+  A name or a sign repeats at its layer's distance along a stretch.
+  Where the first one falls depends on the label's length
+  (`get_anchors.cpp`), so a name and a sign do not line up. MapLibre
+  places the style's top layer first, and whatever is placed keeps
+  its room. Outside the United States there are two cases, and the
+  sign layer's name says which.
+  - `shield-world`: every road but a named motorway, trunk or primary
+    road. A road with no name has only its signs. On a named smaller
+    road, all the names are placed first, every 700 pixels, and a sign
+    goes where room is left.
+  - `shield-world-taking-turns`: a named motorway, trunk or primary
+    road. Its name is placed first at every 1,400 pixels
+    (`main-road-name-first`), then its signs at every 700, then its
+    name again at every 700 (`main-road-name-again`). The gap between
+    two names of the first round is longer than the distance between
+    two signs, so a sign always falls in it. The second round of
+    names only fills a place that a sign left. The road reads name,
+    sign, name, sign.
+- **The order, from first placed to last:** the lab's American signs,
+  the main roads' names, the signs that take turns, the main roads'
+  names again, the small streets' names, every other sign. A main
+  road's name comes before a small street's in both rounds, as the
+  lab had it. So a sign that takes turns is placed before a small
+  street's name and can take its room where the two meet. No other
+  sign can take a name's room.
+- **Why the biggest roads take turns.** With all names first, the gap
+  between two names is about 400 pixels, and a sign with its margins
+  needs about 180. A sign is tried every 700 or 900 pixels, at a
+  place that has nothing to do with the names, so most tries miss.
+  Berlin's Unter den Linden showed its name three to five times and
+  its number never. Trying a sign more often does not fix that: then
+  a wide gap takes two or three signs. Do not tune the distances.
+  The rule is that the first round's gap, 1,400 pixels less the name,
+  must be longer than 700 plus the sign's 180. That holds for a name
+  of up to about 30 letters.
+- **What still goes wrong.** The turn needs a stretch with two places.
+  A shorter stretch has one or none, and the name or the sign gets
+  it, whichever falls there. The road being driven is the worst case:
+  it runs up the screen, and only its far end has a place in view.
+  At London's Euston Road at 1280x480, the A501 shows two signs and
+  no name, and the A4200 shows three names and no sign. At 1920x720
+  both show both. `main` shows the A501's name once there. One label
+  that held both would fix it, and the engine cannot draw one: the
+  number is text on a picture.
+- **A main road with fewer names can lose one.** Where two main
+  roads meet, a sign on one can take the room of the other's name.
+  At Trafalgar Square at 1920x720, five names went and five others
+  came, against the style with every name first.
+- `MapStyleTest` checks the order of these layers, and
+  `MapRoadNumbersTest` checks which road goes to which.
+
+| Where | Sign |
+| --- | --- |
+| United States | The lab's three: interstate, U.S. highway, county road |
+| Germany | Blue sign for "A", yellow plate for "B", number only |
+| United Kingdom | White on blue for motorways, yellow on green for trunk roads, black on white for the rest |
+| Australia | Yellow on green for "M", "A", "B" and "C" routes |
+| Japan | Blue triangle for trunk roads, blue hexagon for primary and secondary roads, white on green for expressways |
+| Everywhere else, and any road above with no sign of its own | The number as written, on a plain white plate |
+
+- A road with several numbers shows the first. A number longer than
+  eight letters gets no sign, and neither does one with a letter
+  outside Latin, Greek and Cyrillic, since the plates are sized for
+  those. A Japanese number would run off its plate.
+- To add a country: add its shape, draw its signs, add a layer to the
+  style tool, add it to the plain plate's list of places that have
+  their own, and add cases to `MapRoadNumbersTest`.
+- English street words are shortened in the United States, the United
+  Kingdom, Ireland, Australia and New Zealand. Other places where
+  English is on the street signs, such as Canada, have no shape yet
+  and are left long. German ones are shortened anywhere, since no
+  other language ends a name in "straße". Every other language is
+  left as written. Add a language only with its own list.
+- Never put a length in the style as a number. Some versions of
+  MapLibre count bytes and some count letters, and "ß" is one letter
+  and two bytes. The style tool has the engine measure each word.
+
+### Why a street name flips, or comes and goes
+
+- MapLibre turns a street name around when its first letter lands to
+  the right of its last. There is no slack in that rule. On a street
+  that runs straight up the screen the two letters sit almost one
+  above the other, so a fraction of a pixel decides which way the name
+  reads.
+- The map turns with the car, so the street being driven always runs
+  straight up the screen. Its name can read up on one label and down
+  on the next, and can flip as the heading moves by a degree. At
+  1920x720 more of that street is in view, so two such labels show at
+  once. This is the engine's rule and the style cannot change it.
+- A name is hidden on any frame where it does not fit on the part of
+  its street that is in view. A name that is turned around is laid
+  out from the other end, so it can fit one way and not the other.
+- **A picture taken before the last tile arrives shows other labels.**
+  Until a tile is in, MapLibre draws that patch from a coarser tile,
+  which has fewer names, road signs in other spots and sometimes no
+  buildings. One start over Tokyo had a place name and a street name
+  that the next lacked, in a corner with no buildings. A tile can take
+  more than 8 seconds, so a picture script must wait until the map has
+  been still for about 15.
+- **Where signs crowd, two starts can still differ.** Over one spot in
+  Tokyo, 10 starts gave two pictures, four of one and six of the
+  other, each still for 15 seconds and with every tile in. One had a
+  "C1" sign where the other had "Y", and one "405" more. The cause
+  was not found. The tiles and the style's rules are the same in
+  both, so it is the order in which the engine places signs that want
+  the same room. The "Y" was on an expressway that is still being
+  built, which gets no sign now. Two starts at that spot since then
+  gave one picture, which is too few to call it gone.
+- Where signs do not crowd, the picture did not change. Thirteen
+  starts at one crossing in Naples, heading 270, were the same: eight
+  with a full cache and five with an empty one.
 
 ## Recording and replay
 

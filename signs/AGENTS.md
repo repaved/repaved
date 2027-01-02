@@ -2,7 +2,10 @@
 
 One JSON file per country. This is the only place that holds a country's
 colors, shapes, units and time zones. The app and the site both read
-these files. Nothing else repeats them.
+these files. Nothing else repeats them. Two things on the map are kept
+apart from these files: road-number signs, whose pictures and rules
+live in `app/map/`, and street words, which follow the language of the
+street.
 
 `detour.json` is not a country. It is the orange diamond for test
 builds, so nobody mistakes one for a release. It has `"country": false`

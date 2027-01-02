@@ -5,9 +5,19 @@ import org.maplibre.android.MapLibre
 import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 
+// Android's name for the font it uses by default. On every device it
+// falls back, letter by letter, to whatever font has the letter.
+private const val DEVICE_FONT = "sans-serif"
+
 /**
  * Makes the map view. MapLibre's own logo, credit button and compass
  * are off. We draw the credit ourselves, in our own words and type.
+ *
+ * Chinese, Japanese and Korean letters come from the device's own
+ * font. There are tens of thousands of them, far too many to ship,
+ * and MapLibre can draw these scripts from the device by itself. It
+ * does so by default. It is set here so that a later change to the
+ * options cannot lose it without anyone noticing.
  */
 internal fun newMapView(context: Context): MapView {
     MapLibre.getInstance(context)
@@ -18,6 +28,8 @@ internal fun newMapView(context: Context): MapView {
         MapLibreMapOptions
             .createFromAttributes(context)
             .pixelRatio(MAP_SCALE * density)
+            .localIdeographFontFamilyEnabled(true)
+            .localIdeographFontFamily(DEVICE_FONT)
             .attributionEnabled(false)
             .logoEnabled(false)
             .compassEnabled(false)
