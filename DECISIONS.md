@@ -319,6 +319,27 @@ The app keeps its own log and crash record, because Android 10 cannot
 say why an app last died. The log stays on the unit, and a "Mark a
 problem now" button flags a moment. *Agent, Dec. 29.*
 
+**A recorded drive is a CSV file,** with one position on a line and an
+empty value for what was not measured. A person can read it, a
+spreadsheet can make one, and it needed no new library. GPX was the
+other choice. It has no place for a clock that never jumps, and its
+current version dropped heading and speed. The rules are in
+`app/AGENTS.md`. *Agent, Jan. 1.*
+
+**Recorded drives stay in the app's own storage.** That needs no
+permission, and no other app can read it. A drive says where someone
+has been, so nothing sends one anywhere. *Agent, Jan. 1.*
+
+**A faster replay shortens the waits and leaves the positions as they
+were recorded.** A filter that does its math on elapsed time then sees
+the same drive at any speed. The cost: in a faster replay, a position's
+elapsed time runs ahead of the unit's clock. *Agent, Jan. 1.* To undo:
+squeeze the elapsed times instead, and scale the speeds to match.
+
+**Both test builds carry the made-up drives** from `scenarios/drives/`,
+44 KB in all, so a replay needs no file copied to the unit. The release
+build carries none. *Agent, Jan. 1.*
+
 ## Publishing
 
 **Our own F-Droid repo first,** at `fdroid.repaved.app`, on free GitHub
