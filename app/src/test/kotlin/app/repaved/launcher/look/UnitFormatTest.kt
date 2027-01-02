@@ -36,6 +36,7 @@ private fun inMiles() =
         clockOf24 = false,
         zone = NEW_YORK,
         datePattern = "MMM d",
+        dateWithYearPattern = "MMM d, y",
         words = ENGLISH,
     )
 
@@ -46,6 +47,7 @@ private fun inKilometers() =
         clockOf24 = true,
         zone = BERLIN,
         datePattern = "d. MMM",
+        dateWithYearPattern = "d. MMM y",
         words = ENGLISH,
     )
 
@@ -121,6 +123,7 @@ class UnitFormatTest {
                 clockOf24 = true,
                 zone = TOKYO,
                 datePattern = "M/d",
+                dateWithYearPattern = "y/M/d",
                 words = ENGLISH,
             )
 
@@ -138,6 +141,21 @@ class UnitFormatTest {
 
         assertEquals("9:35:12", inMiles().moment(at(NEW_YORK, 29, 9), now))
         assertEquals("Dec 27", inMiles().moment(at(NEW_YORK, 27, 9), now))
+    }
+
+    @Test
+    fun `a day in another year shows its year`() {
+        // A unit with a wrong clock stamped this line six years ago.
+        val wrongClock =
+            ZonedDateTime
+                .of(2020, 1, 1, 9, 0, 0, 0, NEW_YORK)
+                .toInstant()
+                .toEpochMilli()
+
+        val now = at(NEW_YORK, 29, 16)
+
+        assertEquals("Jan 1, 2020", inMiles().moment(wrongClock, now))
+        assertEquals("1. Jan. 2020", inKilometers().moment(wrongClock, now))
     }
 
     @Test

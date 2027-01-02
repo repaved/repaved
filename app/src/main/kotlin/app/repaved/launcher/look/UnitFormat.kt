@@ -21,8 +21,11 @@ private const val CLOCK_OF_12 = "h:mm:ss"
 private const val CLOCK_OF_24 = "H:mm:ss"
 
 // What Android is asked for to get a short date, such as "Dec 27" in
-// the United States and "27. Dez." in Germany.
+// the United States and "27. Dez." in Germany, and the same with its
+// year.
 private const val SHORT_DATE = "MMMd"
+
+private const val SHORT_DATE_WITH_YEAR = "yMMMd"
 
 private const val MILLIS_IN_SECOND = 1_000L
 
@@ -100,6 +103,7 @@ class UnitFormat(
     private val clockOf24: Boolean,
     private val zone: ZoneId,
     private val datePattern: String,
+    private val dateWithYearPattern: String,
     private val words: UnitWords,
 ) {
     private fun number(
@@ -141,7 +145,10 @@ class UnitFormat(
 
     /**
      * When something happened, as a list shows it: the time of day for
-     * something that happened today, and the day for anything older.
+     * something that happened today, and the day for anything else.
+     * A day in another year shows its year. A unit whose clock was
+     * wrong can stamp a line with a day years away, and a bare "Jan 1"
+     * would pass for this year's.
      */
     fun moment(
         time: Long,
@@ -152,6 +159,10 @@ class UnitFormat(
 
         if (thatDay == today) {
             return clock(time)
+        }
+
+        if (thatDay.year != today.year) {
+            return timeText(time, dateWithYearPattern)
         }
 
         return day(time)
@@ -286,6 +297,8 @@ fun unitFormat(context: Context): UnitFormat {
         clockOf24 = DateFormat.is24HourFormat(context),
         zone = ZoneId.systemDefault(),
         datePattern = DateFormat.getBestDateTimePattern(locale, SHORT_DATE),
+        dateWithYearPattern =
+            DateFormat.getBestDateTimePattern(locale, SHORT_DATE_WITH_YEAR),
         words = unitWords(context),
     )
 }
