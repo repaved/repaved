@@ -6,7 +6,7 @@ fine. Bring evidence against the reason, not a preference.
 - **Niko** at the end means the owner decided it. Only he changes it.
 - **Agent** means an agent picked it while planning. Any agent may
   change it with a good reason, in the same pull request as the code.
-- Dates run from Dec. 29, 2026, to Jan. 1, 2027.
+- Dates run from Dec. 29, 2026, to Jan. 2, 2027.
 - "After 1.0" and "later" mean logged, not scheduled.
 
 Add new entries at the end of their section. When one replaces another,
@@ -298,7 +298,9 @@ last country. *Agent, Dec. 30.*
 
 **`signs/*.json` is the only place** for a country's colors, shapes,
 units and time zones. The app and the site both read it. *Agent,
-Jan. 1.*
+Jan. 1.* Two things on the map are kept apart from it: road-number
+signs, whose pictures and rules live in `app/map/`, and street words,
+which follow the language of the street. *Agent, Jan. 2.*
 
 **The home screen entry never moves.** `CATEGORY_HOME` stays on one
 permanent activity. Only `CATEGORY_LAUNCHER` aliases may be switched,
