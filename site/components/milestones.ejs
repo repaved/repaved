@@ -1,0 +1,8 @@
+<ol class="ahead">
+<% for (const stop of stops) { -%>
+  <li class="ahead__stop">
+    <strong class="ahead__version"><%- stop.version %></strong>
+    <span class="ahead__brings"><%- stop.brings %></span>
+  </li>
+<% } -%>
+</ol>

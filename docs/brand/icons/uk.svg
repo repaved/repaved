@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"
+  role="img" aria-label="Repaved, United Kingdom">
+<clipPath id="tile-uk"><rect width="512" height="512" rx="154"/></clipPath>
+<g clip-path="url(#tile-uk)">
+<rect width="512" height="512" rx="154" fill="#3B82E0"/>
+<path d="M399.7 111.2l760 760L872.3 1160.8L112.3 400.8Z" fill="#2A6BC2"/>
+<path d="M256 52H256A204 204 0 0 1 460 256V256A204 204 0 0 1 256 460H256A204 204 0 0 1 52 256V256A204 204 0 0 1 256 52Z" fill="#0A3C86"/>
+<path d="M256 75H256A181 181 0 0 1 437 256V256A181 181 0 0 1 256 437H256A181 181 0 0 1 75 256V256A181 181 0 0 1 256 75Z" fill="none" stroke="#FFFFFF"
+  stroke-width="13" stroke-linejoin="round"/>
+<path d="M202.2 335V177H264.4A47 47 0 0 1 264.4 271.1H202.2M254.3 271.1L309.8 335" fill="none" stroke="#FFFFFF"
+  stroke-width="70.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M202.2 335L202.2 314.8M202.2 292.3L202.2 272.2M202.2 249.7L202.2 229.5M202.2 207L202.2 186.9M214.9 177L235 177M257.5 177L264.4 177L267.3 177.1L270.3 177.4L273.2 177.9L276 178.5L277.5 178.9M296.8 190L298.6 191.7L300.5 193.9L302.3 196.3L304 198.7L305.5 201.2L306.9 203.8L308 206.5L308 206.5M311.2 228.6L311.1 229.6L310.7 232.5L310.1 235.4L309.3 238.2L308.3 241L307.1 243.7L305.8 246.3L305.1 247.6M289.7 263.7L287.6 265L285 266.4L282.3 267.6L279.5 268.6L276.7 269.5L273.8 270.2L270.9 270.7M280.4 301.4L309.8 335" fill="none" stroke="#0A3C86"
+  stroke-width="10.1" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>

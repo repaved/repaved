@@ -1,0 +1,13 @@
+<%#
+  One sample per row, each set in the type class its row names. The
+  data comes from specimen.js. Adapted from
+  site/components/specimen.ejs in hermes-onsite, at commit 9e305ce.
+-%>
+<div class="specimens">
+<% for (const row of rows) { -%>
+  <div class="specimen">
+    <p class="specimen__name"><code>.<%= row.name %></code></p>
+    <p class="<%= row.name %>"><%- row.sample %></p>
+  </div>
+<% } -%>
+</div>

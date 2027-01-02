@@ -7,6 +7,7 @@ commit that brings it in.
 
 | Project | License | What we took | Where it is |
 | --- | --- | --- | --- |
+| [hermes-onsite](https://github.com/saxby-tools/hermes-onsite), commit `9e305ce` | AGPL-3.0-or-later. Its owner also owns Repaved and reuses it here under GPL-3.0. | The site's build: the Eleventy config, the link and mark plugins, the layouts' outline, the design page's test and samples, and the workflow | `site/` and `.github/workflows/pages.yml` |
 | [Kotlin](https://kotlinlang.org), [Jetpack Compose](https://developer.android.com/compose) and AndroidX | Apache-2.0 | The language and the screen toolkit, as libraries | `gradle/libs.versions.toml` |
 | [MapLibre Native](https://github.com/maplibre/maplibre-native) | BSD-2-Clause | The map engine, as a library | `gradle/libs.versions.toml` |
 | [OkHttp](https://github.com/square/okhttp) and [Okio](https://github.com/square/okio) | Apache-2.0 | Downloads for the map engine, as libraries that it brings in | Inside the app |
@@ -24,7 +25,13 @@ commit that brings it in.
 
 ## Fonts
 
+The license texts sit beside the font files in `site/static/fonts/`.
+The app's are in `app/src/main/assets/licenses/`.
+
 | Font | License | Used for |
 | --- | --- | --- |
+| [Overpass](https://github.com/RedHatOfficial/Overpass), by The Overpass Project Authors | SIL Open Font License 1.1 | Headings on the site |
+| [Overpass Mono](https://github.com/RedHatOfficial/Overpass), by The Overpass Project Authors | SIL Open Font License 1.1 | Code on the site |
+| [Figtree](https://github.com/erikdkennedy/figtree), by The Figtree Project Authors | SIL Open Font License 1.1 | Reading text on the site, and the drawings of the app's screens |
 | [DINish](https://github.com/playbeing/dinish) Medium and Bold, version 4.007 | SIL Open Font License 1.1 | Labels on the map |
 | [Figtree](https://github.com/erikdkennedy/figtree), version 2.001 | SIL Open Font License 1.1 | The launcher's own screens |

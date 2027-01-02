@@ -1,0 +1,22 @@
+<%#
+  One bar or one corner per token, sized by the token itself. The
+  data comes from scale.js. Adapted from site/components/scale.ejs in
+  hermes-onsite, at commit 9e305ce.
+-%>
+<ul class="scale scale-<%= shows %>">
+<% for (const step of steps) { -%>
+  <li class="scale__step">
+<% if (shows === "corners") { -%>
+    <span class="scale__corner"
+      style="border-radius: var(<%= step.token %>)"></span>
+<% } else { -%>
+    <span class="scale__bar" style="width: var(<%= step.token %>)"></span>
+<% } -%>
+    <code><%= step.token %></code>
+    <span class="scale__value"><%= step.value %></span>
+<% if (step.use) { -%>
+    <span class="scale__use"><%- step.use %></span>
+<% } -%>
+  </li>
+<% } -%>
+</ul>

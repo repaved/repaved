@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"
+  role="img" aria-label="Repaved, Australia">
+<clipPath id="tile-au"><rect width="512" height="512" rx="154"/></clipPath>
+<g clip-path="url(#tile-au)">
+<rect width="512" height="512" rx="154" fill="#00915F"/>
+<path d="M381.9 130.1l760 760L890.1 1141.9L130.1 381.9Z" fill="#007A4F"/>
+<path d="M256 78H256A178 178 0 0 1 434 256V390A44 44 0 0 1 390 434H256A178 178 0 0 1 78 256V256A178 178 0 0 1 256 78Z" fill="#00402E"/>
+<path d="M256 99H256A157 157 0 0 1 413 256V383A30 30 0 0 1 383 413H256A157 157 0 0 1 99 256V256A157 157 0 0 1 256 99Z" fill="none" stroke="#FFCB2E"
+  stroke-width="13" stroke-linejoin="round"/>
+<path d="M207.4 327.4V184.6H263.6A42.6 42.6 0 0 1 263.6 269.7H207.4M254.5 269.7L304.6 327.4" fill="none" stroke="#FFCB2E"
+  stroke-width="63.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M207.4 327.4L207.4 309.2M207.4 288.9L207.4 270.6M207.4 250.3L207.4 232M207.4 211.7L207.4 193.5M218.8 184.6L237 184.6M257.4 184.6L263.6 184.6L266.3 184.6L268.9 184.9L271.5 185.3L274.1 185.9L275.4 186.3M292.9 196.3L294.5 197.9L296.3 199.9L297.9 202L299.4 204.1L300.8 206.4L302 208.8L303.1 211.2L303.1 211.3M305.9 231.2L305.9 232.1L305.5 234.8L304.9 237.4L304.2 239.9L303.3 242.4L302.3 244.9L301.1 247.3L300.4 248.4M286.5 263L284.6 264.2L282.2 265.4L279.8 266.5L277.3 267.4L274.7 268.2L272.1 268.8L269.5 269.3M278 297L304.6 327.4" fill="none" stroke="#00402E"
+  stroke-width="9.1" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>

@@ -1,0 +1,2163 @@
+/* The Repaved site's one stylesheet, linked by site/layouts/head.ejs.
+   There is no bundler and nothing loads from another site.
+
+   The colors that follow the country are not here. They come from
+   signs/*.json, through the <style> that head.ejs writes into every
+   page: --sign, --sign-ink, --tile, --tile-shade, --plate,
+   --plate-ink, --link, --tint and --paint, plus --marker, which is
+   a picture drawn from the same files. The same <style> gives
+   `.app-icon` its picture. Never repeat one of those values in this
+   file.
+
+   Classes use single hyphens and at most one `__`, such as
+   `screen__map`. docs/design.md shows every token below, and
+   design.test.js fails when the two drift apart. */
+
+/* ---- Tokens --------------------------------------------------------- */
+
+:root {
+  --paper: #FFFFFF;
+  --ink: #14181D;
+  --ink-soft: #4C5763;
+  --line: #D3D9DE;
+  --control: #76828E;
+  --asphalt: #1B2027;
+  --asphalt-2: #262D36;
+  --on-asphalt: #EEF1F5;
+  --on-asphalt-soft: #B4BFCA;
+  --focus: #1F63D6;
+  --focus-asphalt: #8DB8FF;
+  --bezel: #0A0D10;
+  --bezel-line: #39434F;
+  --map: #EEF0EE;
+  --caution: #FFC21A;
+  --key: #2B323B;
+  --key-ink: #F4F6F8;
+  --key-top: #57626F;
+  --key-base: #0D1013;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 40px;
+  --space-7: 72px;
+  --space-8: 120px;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 27px;
+
+  --font-sign: Overpass, "Arial Narrow", Arial, sans-serif;
+  --font-read: Figtree, system-ui, sans-serif;
+  --font-code: "Overpass Mono", ui-monospace, monospace;
+
+  --column: 1240px;
+  --column-wide: 1328px;
+  --gutter: 24px;
+  --band: clamp(64px, 8vw, 120px);
+
+  --wipe: 600ms;
+  --wipe-first: 1000ms;
+  --wipe-wait: 350ms;
+  --wipe-ease: cubic-bezier(0.45, 0, 0.2, 1);
+  --loader-pass: 1700ms;
+}
+
+/* ---- Fonts ---------------------------------------------------------- */
+
+@font-face {
+  font-family: Overpass;
+  src: url("fonts/overpass.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Figtree;
+  src: url("fonts/figtree.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Overpass Mono";
+  src: url("fonts/overpass-mono.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+/* ---- Base ----------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* The ring color changes with the ground. See "Focus". */
+  --ring: var(--focus);
+
+  scroll-padding-top: var(--space-5);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* The body is a column as tall as the window at least, so the footer
+   sits at the bottom of a short page and not in the middle. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: clip;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-read);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--column);
+  margin: 0 auto;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Dark grounds. Text and rings switch to the asphalt pair. */
+.dark {
+  --ring: var(--focus-asphalt);
+
+  background: var(--asphalt);
+  color: var(--on-asphalt);
+}
+
+/* ---- Focus ---------------------------------------------------------- */
+
+/* Every control wears the same 3 pixel ring. Its color is --focus on
+   paper, --focus-asphalt on asphalt, and the sign's own ink on the
+   sign's color, where neither blue is sure to show. */
+:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.skip {
+  position: absolute;
+  left: var(--gutter);
+  top: -100px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.skip:focus {
+  top: var(--space-2);
+}
+
+/* ---- Type ----------------------------------------------------------- */
+
+/* The scale, as classes. docs/design.md sets a sample in each. The
+   three largest shrink with the window, so a phone never has to
+   scroll sideways to read one. */
+.type-display {
+  font-family: var(--font-sign);
+  font-size: clamp(40px, 6.1vw, 88px);
+  line-height: 0.98;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.type-h1 {
+  font-family: var(--font-sign);
+  font-size: clamp(36px, 3.6vw, 52px);
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.type-h2 {
+  font-family: var(--font-sign);
+  font-size: clamp(28px, 2.5vw, 36px);
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.type-h3 {
+  font-family: var(--font-sign);
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.type-lead {
+  font-family: var(--font-read);
+  font-size: 21px;
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+.type-body {
+  font-family: var(--font-read);
+  font-size: 17px;
+  line-height: 1.6;
+  font-weight: 400;
+}
+
+.type-small {
+  font-family: var(--font-read);
+  font-size: 15px;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+.type-code {
+  font-family: var(--font-code);
+  font-size: 15px;
+  line-height: 1.6;
+  font-weight: 500;
+}
+
+/* ---- Icon and marker ------------------------------------------------ */
+
+/* The Repaved icon in the visitor's country. The picture is set by
+   head.ejs, which points it at a file in docs/brand/icons/. The
+   short form `background` would wipe that picture out, so each part
+   is set by name. */
+.app-icon {
+  display: block;
+  flex: none;
+  aspect-ratio: 1;
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+  print-color-adjust: exact;
+}
+
+/* A route marker behind a number. The picture is --marker: the
+   country's own plate and border, so its outline follows the
+   country as the icon's does. */
+.marker {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  padding-top: 3px;
+  background: var(--marker) center / contain no-repeat;
+  color: var(--sign-ink);
+  font: 800 22px / 1 var(--font-sign);
+  print-color-adjust: exact;
+}
+
+.marker-small {
+  width: 42px;
+  height: 42px;
+  font-size: 18px;
+}
+
+/* ---- Masthead ------------------------------------------------------- */
+
+.top-sign {
+  --ring: var(--sign-ink);
+
+  background: var(--sign);
+  color: var(--sign-ink);
+}
+
+.top__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) 28px;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+.top__home {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  margin-right: auto;
+  font: 800 24px / 1 var(--font-sign);
+  text-decoration: none;
+}
+
+.top__icon {
+  width: 40px;
+}
+
+/* The front page's masthead is a size larger. */
+.layout-home .top__inner {
+  padding-top: 18px;
+  padding-bottom: 18px;
+}
+
+.layout-home .top__home {
+  font-size: 28px;
+}
+
+.layout-home .top__icon {
+  width: 44px;
+}
+
+/* Overpass sits high in its line, so the name is nudged down to
+   meet the icon's middle. */
+.top__name {
+  padding-top: 4px;
+}
+
+.top__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) 28px;
+  font-size: 16px;
+}
+
+.top__nav a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.top__nav a:hover,
+.top__nav a[aria-current] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+/* The list of signs does nothing without the script. */
+.top__signs {
+  display: none;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.js .top__signs {
+  display: flex;
+}
+
+.top__select {
+  min-height: 44px;
+  max-width: 11em;
+  padding: 0 var(--space-2);
+  border: 2px solid var(--control);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink);
+  font: 600 15px / 1.2 var(--font-read);
+}
+
+.top-sign .top__select {
+  border-color: var(--paper);
+}
+
+/* ---- Hero ----------------------------------------------------------- */
+
+.hero__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px 32px;
+  padding-top: clamp(28px, 4vw, 52px);
+  padding-bottom: clamp(32px, 4vw, 52px);
+}
+
+.hero__words {
+  flex: 1 1 640px;
+}
+
+/* The README's title is the name, which the masthead already shows
+   large. Here it is a small heading above the headline. */
+.hero__name {
+  margin: 0 0 var(--space-3);
+  color: var(--link);
+  font: 700 19px / 1.2 var(--font-sign);
+}
+
+.hero__headline {
+  margin: 0;
+  font: 800 clamp(44px, 7.6vw, 108px) / 0.94 var(--font-sign);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.hero__side {
+  flex: 0 1 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.hero__side > p {
+  margin: 0;
+}
+
+.hero__side > p:not(.status) {
+  color: var(--ink-soft);
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+/* ---- Bands ---------------------------------------------------------- */
+
+/* A band is a full-width section of a page. */
+.band__inner {
+  padding-top: var(--band);
+  padding-bottom: var(--band);
+}
+
+.band-asphalt .band__inner {
+  max-width: var(--column-wide);
+  padding-top: clamp(20px, 3vw, 44px);
+  padding-bottom: clamp(28px, 3vw, 44px);
+}
+
+.band-tint {
+  background: var(--tint);
+}
+
+.band-tile {
+  background: var(--tile);
+  print-color-adjust: exact;
+}
+
+.band-sign {
+  --ring: var(--sign-ink);
+
+  background: var(--sign);
+  color: var(--sign-ink);
+  print-color-adjust: exact;
+}
+
+.band__title {
+  max-width: 14em;
+  margin: 0 0 var(--space-6);
+  font: 800 clamp(34px, 4.2vw, 56px) / 1.05 var(--font-sign);
+  letter-spacing: -0.015em;
+}
+
+/* A heading with the band's opening paragraph beside it. */
+.band__row {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--space-5) 64px;
+  align-items: start;
+  margin-bottom: 44px;
+}
+
+.band__row .band__title {
+  margin: 0;
+}
+
+.band__row > :last-child > :first-child {
+  margin-top: 0;
+}
+
+.band__lead p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 21px;
+  line-height: 1.5;
+}
+
+/* Two bands on paper in a row read as one, so the second gives up
+   its space at the top. A rule marks where the first pair starts. */
+.band-paper:not(.band-row) + .band-row {
+  border-top: 1px solid var(--line);
+}
+
+.band-row + .band-row .band__inner {
+  padding-top: 0;
+}
+
+/* The band with the country picker: words and picker on the left,
+   the close-up of the turn sign on the right. The close-up spans
+   every row, and the rows are spaced by margins, so rows that hold
+   nothing take no room. */
+.band__split {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  column-gap: 64px;
+  align-items: center;
+}
+
+.band__split > *,
+.band__split .signs__ui,
+.band__split .signs__plain {
+  grid-column: 1;
+  margin-top: 0;
+  margin-bottom: 22px;
+}
+
+.band__split > :last-child {
+  margin-bottom: 0;
+}
+
+.band__split > .band__title + p {
+  color: var(--ink-soft);
+  font-size: 21px;
+  line-height: 1.5;
+}
+
+.band__split > .signs {
+  display: contents;
+}
+
+/* The closing band: a shout on the left, what to do on the right. */
+.band__exit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding-top: clamp(56px, 7vw, 100px);
+  padding-bottom: clamp(56px, 7vw, 100px);
+}
+
+.band__shout {
+  flex: 1 1 520px;
+  margin: 0;
+  font: 800 clamp(44px, 6.4vw, 92px) / 0.96 var(--font-sign);
+  letter-spacing: -0.02em;
+}
+
+.band__words {
+  flex: 0 1 420px;
+}
+
+.band__words > :first-child {
+  margin-top: 0;
+}
+
+.band__words > :last-child {
+  margin-bottom: 0;
+}
+
+/* ---- Prose ---------------------------------------------------------- */
+
+/* Rendered Markdown. */
+.prose p,
+.prose li {
+  max-width: 66ch;
+}
+
+.prose h1 {
+  margin: 0 0 14px;
+  font-family: var(--font-sign);
+  font-size: clamp(36px, 3.6vw, 52px);
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.docs__main h2 {
+  margin: 56px 0 var(--space-3);
+  font: 800 30px / 1.15 var(--font-sign);
+  letter-spacing: -0.01em;
+}
+
+.docs__main h3 {
+  margin: var(--space-6) 0 var(--space-2);
+  font: 700 22px / 1.25 var(--font-sign);
+}
+
+/* The paragraph that opens a docs page, after the title and the
+   status box. It is quiet, and the same size as the text under it. */
+.docs__main > h1 + p:not(.status),
+.docs__main > h1 + .status + p {
+  margin: 0 0 32px;
+  color: var(--ink-soft);
+}
+
+.prose a {
+  color: var(--link);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.dark .prose a,
+.dark.prose a,
+.band-sign .prose a {
+  color: inherit;
+}
+
+.prose ol,
+.prose ul {
+  padding-left: 22px;
+}
+
+.prose li + li {
+  margin-top: 10px;
+}
+
+.prose code {
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--tint);
+  font-family: var(--font-code);
+  font-size: 0.92em;
+}
+
+/* Long paths in running text may break anywhere, so a phone never
+   has to scroll sideways to read one. */
+.prose :not(pre) > code {
+  overflow-wrap: anywhere;
+}
+
+/* ---- Status --------------------------------------------------------- */
+
+/* A paragraph that opens with a bold "Status:". It says what the
+   page describes does not exist yet, so it is boxed. */
+.prose .status,
+.status {
+  max-width: 66ch;
+  margin: 0 0 var(--space-5);
+  padding: 14px 18px;
+  border-left: 6px solid var(--sign);
+  border-radius: var(--radius-sm);
+  background: var(--tint);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* ---- Code ----------------------------------------------------------- */
+
+.code {
+  position: relative;
+  margin: var(--space-4) 0;
+}
+
+.code__body {
+  --ring: var(--focus);
+
+  margin: 0;
+  padding: 20px 22px;
+  overflow-x: auto;
+  border-radius: var(--radius-sm);
+  background: var(--asphalt);
+  color: var(--on-asphalt);
+  font: 500 15px / 1.6 var(--font-code);
+  print-color-adjust: exact;
+}
+
+.prose pre code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+
+/* The script adds the Copy button, so the room for it is kept only
+   when the script runs. */
+.js .code[data-copy] .code__body {
+  padding-right: 104px;
+}
+
+.code__copy {
+  --ring: var(--focus-asphalt);
+
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  min-width: 80px;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--asphalt-2);
+  color: var(--on-asphalt);
+  font: 600 15px / 1 var(--font-read);
+  cursor: pointer;
+}
+
+/* ---- Tables --------------------------------------------------------- */
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+/* Three columns do not fit a phone. Those tables scroll sideways
+   inside their own box, and the page stays still. */
+.table:has(th:nth-child(3)) {
+  min-width: 620px;
+}
+
+.table th,
+.table td {
+  padding: 18px 20px 18px 0;
+  border-top: 1px solid var(--control);
+  font-size: 17px;
+  line-height: 1.45;
+  text-align: left;
+  vertical-align: top;
+}
+
+.table thead th {
+  padding-top: 0;
+  border-top: 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* The first cell of a row names the row. */
+.table tbody td:first-child {
+  font: 700 20px / 1.3 var(--font-sign);
+}
+
+.table tbody td:first-child code {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* A token or a value in a cell stays in one piece. */
+.prose .table code {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+.table img {
+  width: 44px;
+}
+
+/* An icon that stands in a paragraph by itself. */
+.prose p > img[src*="brand/icons/"] {
+  width: 96px;
+}
+
+/* ---- Screens -------------------------------------------------------- */
+
+/* A drawing of the launcher: the map picture with the screen drawn
+   over it. The template is site/components/screens/drive.ejs. The
+   colors inside the drawing are the app's own and stay as drawn. */
+.live {
+  margin: 0;
+}
+
+.screen {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 8 / 3;
+  overflow: hidden;
+  background: var(--map);
+  font-family: var(--font-read);
+  print-color-adjust: exact;
+}
+
+.screen__map,
+.screen__drawing {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---- Tour ----------------------------------------------------------- */
+
+/* With the script off, the stops sit one under another: a heading, a
+   screen in its bezel and a caption. The script folds them into one
+   screen with a row of tabs, and marks the tour `data-ready`. */
+.tour {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.tour[data-ready] {
+  display: block;
+}
+
+.tour__title {
+  margin: 0 0 var(--space-3);
+  font: 700 19px / 1.2 var(--font-sign);
+}
+
+.tour__bezel {
+  padding: clamp(6px, 1vw, 14px);
+  border-radius: clamp(12px, 1.7vw, 24px);
+  background: var(--bezel);
+  box-shadow: 0 0 0 2px var(--bezel-line);
+  print-color-adjust: exact;
+}
+
+.tour__stage {
+  position: relative;
+  aspect-ratio: 8 / 3;
+  overflow: hidden;
+  border-radius: clamp(6px, 0.8vw, 10px);
+  background: var(--asphalt-2);
+}
+
+.tour__lay {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.tour__in img {
+  width: 100%;
+}
+
+.tour__caption {
+  max-width: 46em;
+  margin-top: 10px;
+  color: var(--on-asphalt-soft);
+  font-size: clamp(18px, 1.6vw, 21px);
+  line-height: 1.45;
+}
+
+.tour__caption p {
+  margin: 0;
+}
+
+/* Until the script has folded the tour, show only its first stop,
+   so the page does not jump when it does. */
+.js .tour:not([data-ready]) .tour__stop:not(:first-child),
+.js .tour:not([data-ready]) .tour__title {
+  display: none;
+}
+
+.js .tour__caption {
+  min-height: 60px;
+}
+
+/* One screen is laid over another, left to right, behind a dashed
+   line of road paint. */
+.tour[data-ready] .tour__lay {
+  z-index: 0;
+  visibility: hidden;
+}
+
+.tour[data-ready] .tour__lay-was {
+  z-index: 1;
+  visibility: visible;
+}
+
+.tour[data-ready] .tour__lay-now {
+  z-index: 2;
+  visibility: visible;
+}
+
+.tour__lay::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 8px;
+  opacity: 0;
+  background: repeating-linear-gradient(
+    180deg,
+    var(--paint) 0 34px,
+    transparent 34px 58px
+  );
+}
+
+.tour__lay-wipe {
+  animation: tour-lay var(--wipe) var(--wipe-ease) backwards;
+}
+
+.tour__lay-wipe > .tour__in {
+  animation: tour-still var(--wipe) var(--wipe-ease) backwards;
+}
+
+.tour__lay-wipe::after {
+  animation: tour-paint var(--wipe) linear backwards;
+}
+
+.tour__lay-first {
+  animation:
+    tour-lay var(--wipe-first) var(--wipe-ease) var(--wipe-wait) backwards;
+}
+
+.tour__lay-first > .tour__in {
+  animation:
+    tour-still var(--wipe-first) var(--wipe-ease) var(--wipe-wait) backwards;
+}
+
+.tour__lay-first::after {
+  animation: tour-paint var(--wipe-first) linear var(--wipe-wait) backwards;
+}
+
+@keyframes tour-lay {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes tour-still {
+  from {
+    transform: translateX(100%);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes tour-paint {
+  from,
+  95% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+.tour__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) 28px;
+  margin-top: 22px;
+}
+
+.tour__tab {
+  min-width: 44px;
+  min-height: 46px;
+  padding: 4px 0 0;
+  border: 0;
+  border-bottom: 4px solid transparent;
+  background: none;
+  color: var(--on-asphalt-soft);
+  font: 700 19px / 1.2 var(--font-sign);
+  cursor: pointer;
+}
+
+.tour__tab:hover {
+  color: var(--on-asphalt);
+}
+
+.tour__tab[aria-pressed="true"] {
+  border-image: repeating-linear-gradient(
+    90deg,
+    var(--paint) 0 18px,
+    transparent 18px 26px
+  ) 4;
+  color: var(--on-asphalt);
+}
+
+.tour__play {
+  margin-left: auto;
+  font-family: var(--font-read);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+/* ---- Country picker ------------------------------------------------- */
+
+/* With the script off the buttons would do nothing, so the table of
+   countries shows in their place. */
+.signs__ui {
+  display: none;
+}
+
+.js .signs__ui {
+  display: block;
+}
+
+.js .signs__plain {
+  display: none;
+}
+
+/* That table stands in for the picker, so all of it must show with
+   no scrolling inside it, even in the narrow column beside the
+   close-up and on a phone. It gives up the wide table's floor and
+   some of its spacing to fit. */
+.signs .signs__plain .table {
+  min-width: 0;
+}
+
+.signs .signs__plain th,
+.signs .signs__plain td {
+  padding-right: var(--space-3);
+  font-size: 16px;
+}
+
+.signs .signs__plain tbody td:first-child {
+  width: 56px;
+}
+
+.pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.pick__choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 var(--space-4) 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--control);
+  color: inherit;
+  font: 600 16px / 1.2 var(--font-read);
+  cursor: pointer;
+}
+
+.pick__choice:focus-visible {
+  border-radius: var(--radius-md);
+}
+
+.pick__choice[aria-pressed="true"] {
+  background: var(--sign);
+  box-shadow: none;
+  color: var(--sign-ink);
+}
+
+.pick__choice img {
+  width: 34px;
+  height: 34px;
+}
+
+/* The close-up of the turn sign: a driving screen, enlarged, with
+   only its top left corner in view. */
+.signs__close {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1 / span 12;
+  align-self: center;
+  aspect-ratio: 400 / 190;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--map);
+}
+
+.signs__zoom {
+  position: absolute;
+  left: -23.7%;
+  top: -2.5%;
+  width: 320%;
+}
+
+/* The plain row of icons on the signs page. The rings are ink,
+   because neither focus blue is sure to show on every tile color. */
+.sign-row {
+  --ring: var(--ink);
+
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--tile);
+}
+
+.sign-row__choice {
+  display: grid;
+  place-items: center;
+  min-height: 84px;
+  padding: 0;
+  border: 0;
+  border-radius: 26px;
+  background: none;
+  cursor: pointer;
+}
+
+.sign-row__choice img {
+  width: 84px;
+  height: 84px;
+}
+
+.sign-row__choice[aria-pressed="true"] img {
+  border-radius: 26px;
+  box-shadow: 0 0 0 4px var(--tile), 0 0 0 8px var(--ink);
+}
+
+.sign-row__choice:focus-visible {
+  outline-offset: 10px;
+  border-radius: var(--radius-lg);
+}
+
+.signs__hint {
+  margin: var(--space-3) 0 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+/* ---- Features ------------------------------------------------------- */
+
+.prose .features {
+  display: grid;
+  grid-template-columns: 1fr 1.385fr 1fr;
+  gap: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prose .feature {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: none;
+  margin: 0;
+}
+
+/* A close-up cut from a picture of a whole screen. Each crop names
+   its own shape and where the picture sits behind it. */
+.feature__crop {
+  position: relative;
+  aspect-ratio: 0.934;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--asphalt);
+}
+
+.feature__crop img {
+  position: absolute;
+  max-width: none;
+}
+
+.feature__crop-music img,
+.feature__crop-focus img {
+  left: -332%;
+  top: -1.5%;
+  width: 432.4%;
+}
+
+.feature__crop-search {
+  aspect-ratio: 1.293;
+}
+
+.feature__crop-search img {
+  left: -17.3%;
+  top: -1.7%;
+  width: 213.3%;
+}
+
+.prose .feature__title {
+  margin: 0;
+  font: 700 22px / 1.25 var(--font-sign);
+}
+
+.prose .feature__text {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+/* ---- Milestones ----------------------------------------------------- */
+
+/* Stops along a dashed road. The road is a painted background, in
+   ink because it lies on paper. */
+.prose .ahead {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  grid-auto-flow: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ink) 0 22px,
+    transparent 22px 36px
+  ) 0 11px / 100% 4px no-repeat;
+}
+
+.prose .ahead__stop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: none;
+  margin: 0;
+  padding-top: 34px;
+  font: 700 21px / 1.25 var(--font-sign);
+}
+
+.ahead__stop::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  background: var(--sign);
+  box-shadow: 0 0 0 7px var(--paper);
+  print-color-adjust: exact;
+}
+
+.ahead__version {
+  font-size: 34px;
+  line-height: 1.1;
+  font-weight: 800;
+}
+
+/* ---- Callouts ------------------------------------------------------- */
+
+.callouts {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.callouts__shot {
+  position: relative;
+  padding: clamp(6px, 1vw, 14px);
+  border-radius: 22px;
+  background: var(--bezel);
+  print-color-adjust: exact;
+}
+
+.callouts__screen {
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.callouts__screen img {
+  width: 100%;
+}
+
+.callouts__pin {
+  position: absolute;
+}
+
+.callouts__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--space-5);
+  margin: 0;
+  padding: 28px 32px;
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.45;
+  list-style: none;
+}
+
+.callouts__note {
+  display: flex;
+  gap: 14px;
+}
+
+/* ---- Advice --------------------------------------------------------- */
+
+/* The yellow diamond warning. The diamond is yellow in every
+   country, so a warning never looks like branding. */
+.advice {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 18px;
+  align-items: start;
+  margin: var(--space-5) 0;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.advice__sign {
+  width: 44px;
+  height: 44px;
+}
+
+.advice__plate {
+  fill: var(--caution);
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.advice__mark {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.advice__text > p {
+  margin: 0;
+}
+
+.advice__text > p + p {
+  margin-top: var(--space-2);
+}
+
+/* ---- Steps ---------------------------------------------------------- */
+
+.prose .steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prose .step {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px 32px;
+  align-items: start;
+  max-width: none;
+  margin: 0;
+  padding: var(--space-6) 0;
+  border-top: 1px solid var(--line);
+}
+
+.prose .step:first-child {
+  border-top: 0;
+}
+
+.prose .step:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.prose .step__title {
+  margin: 4px 0 10px;
+  font: 800 28px / 1.15 var(--font-sign);
+}
+
+.step__text p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.step__text p + p {
+  margin-top: var(--space-3);
+}
+
+/* An aside is the picture or the card on a step's right. */
+.aside {
+  border-radius: 20px;
+  padding: 28px;
+}
+
+.aside-dark {
+  background: var(--asphalt);
+  print-color-adjust: exact;
+}
+
+/* Android's question about the home app. The blue is the system's
+   own, which is also --focus. */
+.ask {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 22px;
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.ask p {
+  max-width: none;
+  margin: 0;
+}
+
+.ask__title {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.ask__app {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 16px;
+}
+
+.ask__icon {
+  width: 48px;
+}
+
+.ask__choices {
+  display: flex;
+  justify-content: flex-end;
+  gap: 28px;
+  padding: var(--space-2);
+  color: var(--focus);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.ask__pick {
+  border-radius: 4px;
+  outline: 3px solid var(--focus);
+  outline-offset: 8px;
+}
+
+/* Three places on the left bar. The colors are the app icons' own,
+   as in the drawings of the screens. */
+.slots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+}
+
+.slots__app {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 25px;
+}
+
+.slots__app svg {
+  width: 46px;
+  height: 46px;
+  fill: none;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.slots__app-music {
+  background: #E5495F;
+  stroke: #FFFFFF;
+}
+
+.slots__app-browser {
+  background: #39434F;
+  stroke: #FF7A2F;
+}
+
+.slots__app-empty {
+  border: 4px dashed #C9DCFF;
+  stroke: #C9DCFF;
+}
+
+/* A card of terms, each with what it means. */
+.terms {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 0;
+  padding: var(--space-5) 28px;
+  border-radius: 20px;
+  background: var(--tint);
+  font-size: 17px;
+  line-height: 1.45;
+  print-color-adjust: exact;
+}
+
+.terms dt {
+  font: 700 19px / 1.3 var(--font-sign);
+}
+
+.terms dd {
+  margin: 2px 0 0;
+}
+
+/* ---- Keys ----------------------------------------------------------- */
+
+.keys {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-4) 22px;
+  align-items: center;
+  margin: 0;
+  font-size: 17px;
+}
+
+.keys__row {
+  display: contents;
+}
+
+.keys__caps {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.keys__does {
+  margin: 0;
+}
+
+/* A physical button. Never for something on the screen. */
+.key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 46px;
+  height: 42px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--key);
+  box-shadow: inset 0 1px 0 var(--key-top), 0 3px 0 var(--key-base);
+  color: var(--key-ink);
+  font: 600 15px / 1 var(--font-read);
+  print-color-adjust: exact;
+}
+
+/* An arrow key's arrow. It is drawn pointing right, and turned. */
+.key__arrow {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.key__arrow-left {
+  transform: rotate(180deg);
+}
+
+.key__arrow-up {
+  transform: rotate(-90deg);
+}
+
+.key__arrow-down {
+  transform: rotate(90deg);
+}
+
+/* ---- FAQ ------------------------------------------------------------ */
+
+.faq__item {
+  padding: 18px 0;
+  border-top: 1px solid var(--control);
+}
+
+.faq__item:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.faq__ask {
+  min-height: 44px;
+  font: 700 22px / 1.3 var(--font-sign);
+  cursor: pointer;
+}
+
+.prose .faq__title {
+  display: inline;
+  margin: 0;
+  font: inherit;
+}
+
+.faq__answer > p {
+  margin: 6px 0 0;
+  color: var(--ink-soft);
+}
+
+/* ---- Guide sign, buttons and road line ------------------------------ */
+
+/* The bordered sign panel belongs to the launcher's turn sign. A
+   page uses it once at most. */
+.sign-panel {
+  padding: 30px var(--space-6);
+  border-radius: var(--radius-md);
+  background: var(--sign);
+  box-shadow:
+    inset 0 0 0 5px var(--sign),
+    inset 0 0 0 8px var(--sign-ink);
+  color: var(--sign-ink);
+  font-family: var(--font-sign);
+  print-color-adjust: exact;
+}
+
+.sign-panel > p {
+  max-width: none;
+  margin: var(--space-3) 0 0;
+  font: 500 20px / 1.4 var(--font-read);
+}
+
+.sign-panel > p:first-child {
+  margin: 0;
+}
+
+.sign-panel > p > strong:only-child {
+  font: 700 40px / 1.1 var(--font-sign);
+}
+
+/* A link that looks like a sign you can press. */
+.prose .button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--sign);
+  color: var(--sign-ink);
+  font: 700 18px / 1.2 var(--font-sign);
+  text-decoration: none;
+}
+
+.button:hover {
+  box-shadow:
+    inset 0 0 0 4px var(--sign),
+    inset 0 0 0 6px var(--sign-ink);
+}
+
+.button:focus-visible {
+  border-radius: var(--radius-md);
+}
+
+.prose .button-quiet,
+.button-quiet {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--control);
+  color: var(--ink);
+}
+
+.button-quiet:hover {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+/* The painted center line. Only on asphalt, edge to edge. */
+.road {
+  height: 8px;
+  margin: 0;
+  border: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--paint) 0 48px,
+    transparent 48px 96px
+  );
+  print-color-adjust: exact;
+}
+
+/* ---- Guide ---------------------------------------------------------- */
+
+.guide__open {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  padding-top: clamp(40px, 5vw, 72px);
+  padding-bottom: clamp(40px, 5vw, 72px);
+}
+
+.guide__sign {
+  align-self: flex-start;
+}
+
+.guide__title {
+  margin: 0;
+  font: 800 clamp(38px, 5vw, 64px) / 1 var(--font-sign);
+  letter-spacing: -0.015em;
+}
+
+/* The status line and the note that opens the first section share
+   one box on paper. The tile color is never behind small text. */
+.guide__notes {
+  align-self: flex-start;
+  max-width: 66ch;
+  padding: 14px 18px;
+  border-left: 6px solid var(--sign);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.guide__notes > p,
+.guide__notes > .status {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.guide__notes > p + p {
+  margin-top: var(--space-2);
+  color: var(--ink-soft);
+}
+
+/* ---- Docs ----------------------------------------------------------- */
+
+.docs {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr) 200px;
+  gap: 56px;
+  align-items: start;
+  padding-top: 48px;
+  padding-bottom: 96px;
+}
+
+.docs__menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.docs__menu a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.docs__menu a:hover {
+  background: var(--tint);
+}
+
+.docs__menu a[aria-current] {
+  background: var(--sign);
+  color: var(--sign-ink);
+  font-weight: 700;
+}
+
+.docs__toc {
+  display: flex;
+  flex-direction: column;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.docs__label {
+  margin: 0 0 6px;
+  color: var(--ink-soft);
+  font: 700 15px / 1.4 var(--font-sign);
+}
+
+.docs__toc a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.docs__toc a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- Design page ---------------------------------------------------- */
+
+.prose .swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-5) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prose .swatches__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.swatches__chip {
+  display: block;
+  height: 56px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  print-color-adjust: exact;
+}
+
+.swatches__hex {
+  color: var(--ink-soft);
+  font: 500 14px / 1.4 var(--font-code);
+}
+
+.swatches__name {
+  align-self: flex-start;
+}
+
+/* The colors that follow the country: a row per token and a column
+   per sign file. */
+.prose .swatches-signs {
+  min-width: 600px;
+  margin-bottom: var(--space-5);
+}
+
+.swatches-signs th,
+.swatches-signs td {
+  padding-right: var(--space-3);
+}
+
+.swatches-signs .swatches__chip {
+  width: 48px;
+  height: 32px;
+  margin-bottom: var(--space-1);
+}
+
+.swatches-signs .swatches__hex {
+  font-size: 12px;
+}
+
+.specimen {
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--line);
+}
+
+.specimen p {
+  max-width: none;
+  margin: 0;
+}
+
+.prose .specimen__name {
+  margin-bottom: var(--space-2);
+}
+
+.prose .scale {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: var(--space-5) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prose .scale__step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: none;
+  margin: 0;
+}
+
+.scale__bar {
+  display: block;
+  height: 20px;
+  border-radius: 3px;
+  background: var(--sign);
+  print-color-adjust: exact;
+}
+
+.scale__corner {
+  display: block;
+  width: 72px;
+  height: 56px;
+  background: var(--sign);
+  print-color-adjust: exact;
+}
+
+.scale__value,
+.scale__use {
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.sample {
+  margin: var(--space-5) 0;
+}
+
+.sample .sign-panel {
+  display: inline-block;
+}
+
+.sample-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  max-width: none;
+}
+
+.sample-asphalt {
+  padding: 28px 0;
+  border-radius: var(--radius-sm);
+  background: var(--asphalt);
+  print-color-adjust: exact;
+}
+
+.sample-map {
+  display: grid;
+  place-items: center;
+  padding: var(--space-6);
+  border-radius: var(--radius-sm);
+  background: var(--map);
+  print-color-adjust: exact;
+}
+
+/* The loading icon. Its center line is painted dash by dash, over
+   and over. Always 80 pixels: the size of one icon in the app grid. */
+.loader {
+  width: 80px;
+  height: 80px;
+}
+
+.loader__dash {
+  animation: loader-paint var(--loader-pass) linear infinite backwards;
+}
+
+@keyframes loader-paint {
+  0% {
+    opacity: 0;
+  }
+
+  5%,
+  58% {
+    opacity: 1;
+  }
+
+  63%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---- Footer --------------------------------------------------------- */
+
+.foot {
+  margin-top: auto;
+}
+
+.foot__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  padding-top: 32px;
+  padding-bottom: 32px;
+  font-size: 16px;
+}
+
+.foot__license {
+  flex: 1 1 420px;
+  max-width: 66ch;
+}
+
+.foot p {
+  margin: 0;
+}
+
+.foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.foot__license a {
+  display: inline;
+}
+
+/* ---- Small screens -------------------------------------------------- */
+
+@media (max-width: 1000px) {
+  .docs {
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  .docs__toc {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .wrap {
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+  }
+
+  .top__nav {
+    gap: var(--space-1) 18px;
+  }
+
+  .band__row,
+  .band__split,
+  .docs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .docs {
+    gap: var(--space-5);
+    padding-top: var(--space-5);
+  }
+
+  .signs__close {
+    grid-column: 1;
+    grid-row: auto;
+    width: 100%;
+    margin-bottom: 22px;
+  }
+
+  .prose .features {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  .prose .feature {
+    max-width: 420px;
+  }
+
+  /* The road turns to run down the page. */
+  .prose .ahead {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-flow: row;
+    gap: 22px;
+    background: repeating-linear-gradient(
+      180deg,
+      var(--ink) 0 14px,
+      transparent 14px 24px
+    ) 11px 0 / 4px 100% no-repeat;
+  }
+
+  .prose .ahead__stop {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 14px;
+    padding: 0 0 0 48px;
+  }
+
+  .ahead__version {
+    min-width: 52px;
+    font-size: 26px;
+  }
+
+  .prose .step {
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: var(--space-4) 18px;
+  }
+
+  .step__aside {
+    grid-column: 1 / -1;
+  }
+
+  .callouts__pin {
+    width: 26px;
+    height: 26px;
+    padding-top: 1px;
+    font-size: 12px;
+  }
+
+  .callouts__list {
+    padding: var(--space-5);
+  }
+
+  .sign-panel {
+    padding: var(--space-5) 28px;
+  }
+
+  .tour__play {
+    margin-left: 0;
+  }
+}
+
+/* ---- Less motion ---------------------------------------------------- */
+
+/* For a reader who asked for less motion, everything lands at once.
+   The duration is 1ms and never 0s or none, so an animation still
+   ends and its last frame still shows. The loading icon stops after
+   one pass, with its line fully painted. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- Print ---------------------------------------------------------- */
+
+/* The guide is made to be read in a parked car, so it prints. The
+   parts that only work on a screen are left out, and every answer in
+   the list of questions is opened by the script before printing. */
+@media print {
+  .skip,
+  .top__nav,
+  .js .top__signs,
+  .tour__tabs,
+  .code__copy,
+  .docs__menu,
+  .docs__toc,
+  .foot {
+    display: none;
+  }
+
+  body {
+    font-size: 12pt;
+  }
+
+  .band__inner,
+  .guide__open {
+    padding-top: 18pt;
+    padding-bottom: 18pt;
+  }
+
+  .docs {
+    display: block;
+    padding: 0;
+  }
+
+  .step,
+  .feature,
+  .callouts__shot,
+  .faq__item,
+  .advice,
+  .table tr {
+    break-inside: avoid;
+  }
+
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  .prose a {
+    color: inherit;
+  }
+}

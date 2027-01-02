@@ -1,0 +1,27 @@
+<ol class="steps">
+<% for (const step of steps) { -%>
+  <li class="step">
+    <span class="marker" aria-hidden="true"><%= step.number %></span>
+    <div class="step__text">
+      <h3 class="step__title" id="<%= step.id %>"><%- step.title %></h3>
+<%- step.text %>
+    </div>
+    <div class="step__aside">
+<% if (step.drawing) { -%>
+<%- include(`asides/${step.drawing}.ejs`) -%>
+<% } -%>
+<% if (step.terms) { -%>
+      <dl class="terms">
+<% for (const term of step.terms) { -%>
+        <div>
+          <dt><%- term.lead %></dt>
+          <dd><%- term.rest %></dd>
+        </div>
+<% } -%>
+      </dl>
+<% } -%>
+<%- step.extra %>
+    </div>
+  </li>
+<% } -%>
+</ol>

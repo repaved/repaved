@@ -1,0 +1,27 @@
+<% if (part === "sign") { -%>
+<div class="sample">
+  <div class="sign-panel">
+<%- html %>
+  </div>
+</div>
+<% } -%>
+<% if (part === "buttons") { -%>
+<p class="sample sample-buttons">
+<% buttons.forEach((button, index) => { -%>
+  <a
+    class="button<%= index === 0 ? "" : " button-quiet" %>"
+    href="<%= button.href %>"
+  ><%- button.label %></a>
+<% }) -%>
+</p>
+<% } -%>
+<% if (part === "road") { -%>
+<div class="sample sample-asphalt">
+  <hr class="road">
+</div>
+<% } -%>
+<% if (part === "loader") { -%>
+<div class="sample sample-map">
+<%- loader %>
+</div>
+<% } -%>
