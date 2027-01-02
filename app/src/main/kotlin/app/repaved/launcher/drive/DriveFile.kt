@@ -112,6 +112,25 @@ private fun amount(
     return value
 }
 
+// Brings a heading into one full turn, from 0 up to 360. The reader
+// and the writer both use it, so a heading reads back as written.
+private fun oneTurn(heading: Double): Double {
+    val turned = heading.mod(FULL_TURN)
+
+    // A heading a hair below north comes out of the math as a full
+    // turn, and north itself can come out as a zero with a minus
+    // sign. Both are north.
+    if (turned >= FULL_TURN) {
+        return 0.0
+    }
+
+    if (turned == 0.0) {
+        return 0.0
+    }
+
+    return turned
+}
+
 private fun positionFrom(line: String): CarPosition {
     val values = line.split(SEPARATOR).map { it.trim() }
 
@@ -129,7 +148,7 @@ private fun positionFrom(line: String): CarPosition {
         latitude = place(values[2], "latitude", LATITUDE_LIMIT),
         longitude = place(values[3], "longitude", LONGITUDE_LIMIT),
         // Any heading is brought into one full turn, as a typed one is.
-        heading = number(values[4], "heading")?.mod(FULL_TURN),
+        heading = number(values[4], "heading")?.let(::oneTurn),
         speed = amount(values[5], "speed"),
         accuracy = amount(values[6], "accuracy"),
     )
@@ -213,15 +232,80 @@ fun readDrive(stream: InputStream): DriveRead {
     return readDrive(text)
 }
 
-// Writes a number in full, with no exponent, so that it reads back as
-// the very same number and a person can still read it. A value that
-// is not known, or is not a number at all, is left empty.
-private fun plain(value: Double?): String {
-    if (value == null) {
-        return ""
+// Whether a latitude or a longitude is a real one.
+private fun onEarth(
+    degrees: Double,
+    limit: Double,
+): Boolean = degrees in -limit..limit
+
+// A heading as a file can hold it. One that is not a number is not
+// known.
+private fun headingForFile(heading: Double?): Double? {
+    if (heading == null) {
+        return null
     }
 
-    if (!value.isFinite()) {
+    if (!heading.isFinite()) {
+        return null
+    }
+
+    return oneTurn(heading)
+}
+
+// A speed or an accuracy as a file can hold it. One that is not a
+// number, or is below zero, was not measured, whatever the receiver
+// claims. Adding 0.0 turns a zero with a minus sign into a plain one.
+private fun amountForFile(amount: Double?): Double? {
+    if (amount == null) {
+        return null
+    }
+
+    if (!amount.isFinite()) {
+        return null
+    }
+
+    if (amount < 0) {
+        return null
+    }
+
+    return amount + 0.0
+}
+
+/**
+ * A position as a drive file holds it, which is exactly what reading
+ * its line gives back.
+ *
+ * A receiver can hand over a value that makes no sense, such as a
+ * speed below zero. One bad value must not cost the driver the whole
+ * recording, so the fix is kept and that value becomes "not
+ * measured." A heading is brought into one full turn.
+ *
+ * It is null for a position that is nowhere on Earth. There is
+ * nothing left to keep of such a fix.
+ */
+fun positionForFile(position: CarPosition): CarPosition? {
+    if (!onEarth(position.latitude, LATITUDE_LIMIT)) {
+        return null
+    }
+
+    if (!onEarth(position.longitude, LONGITUDE_LIMIT)) {
+        return null
+    }
+
+    return position.copy(
+        latitude = position.latitude + 0.0,
+        longitude = position.longitude + 0.0,
+        heading = headingForFile(position.heading),
+        speed = amountForFile(position.speed),
+        accuracy = amountForFile(position.accuracy),
+    )
+}
+
+// Writes a number in full, with no exponent, so that it reads back as
+// the very same number and a person can still read it. A value that
+// is not known is left empty.
+private fun plain(value: Double?): String {
+    if (value == null) {
         return ""
     }
 
@@ -229,33 +313,54 @@ private fun plain(value: Double?): String {
 }
 
 /**
- * One position as one line of a drive file, with no line ending. It
- * is null for a position whose place is not a number, because such a
- * line could never be read back.
+ * One position as one line of a drive file, with no line ending. The
+ * line holds what `positionForFile` gives, so the reader always takes
+ * it. It is null for a position that is nowhere on Earth.
  */
 fun driveLine(position: CarPosition): String? {
-    if (!position.latitude.isFinite()) {
-        return null
-    }
-
-    if (!position.longitude.isFinite()) {
-        return null
-    }
+    val fit = positionForFile(position) ?: return null
 
     return listOf(
-        position.elapsed.toString(),
-        position.time?.toString().orEmpty(),
-        plain(position.latitude),
-        plain(position.longitude),
-        plain(position.heading),
-        plain(position.speed),
-        plain(position.accuracy),
+        fit.elapsed.toString(),
+        fit.time?.toString().orEmpty(),
+        plain(fit.latitude),
+        plain(fit.longitude),
+        plain(fit.heading),
+        plain(fit.speed),
+        plain(fit.accuracy),
     ).joinToString(SEPARATOR)
 }
 
-/** A whole drive as the text of a drive file. */
-fun writeDrive(positions: List<CarPosition>): String {
-    val lines = listOf(DRIVE_HEADER) + positions.mapNotNull(::driveLine)
+/**
+ * Makes the lines of one drive file, as positions arrive. It leaves
+ * out what the reader would refuse: a position that is nowhere on
+ * Earth, and one that is older than the position before it. Use a
+ * new one for each file.
+ */
+class DriveLines {
+    private var newest = Long.MIN_VALUE
 
-    return lines.joinToString(separator = "\n", postfix = "\n")
+    /** The line for this position, or null when it is left out. */
+    fun next(position: CarPosition): String? {
+        if (position.elapsed < newest) {
+            return null
+        }
+
+        val line = driveLine(position) ?: return null
+
+        newest = position.elapsed
+
+        return line
+    }
+}
+
+/**
+ * A whole drive as the text of a drive file. Whatever it is given,
+ * `readDrive` reads the text back.
+ */
+fun writeDrive(positions: List<CarPosition>): String {
+    val lines = DriveLines()
+    val written = listOf(DRIVE_HEADER) + positions.mapNotNull(lines::next)
+
+    return written.joinToString(separator = "\n", postfix = "\n")
 }
