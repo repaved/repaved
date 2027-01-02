@@ -127,7 +127,7 @@ These are known and accepted for now.
 - Night mode does not follow the headlights.
 - Seven cases in `scenarios/` still pick the wrong place first.
 - Each build carries the map engine for four kinds of processor, so
-  the `car` build is about 43 MB and `debug` about 69 MB. One for the
+  the `car` build is about 44 MB and `debug` about 70 MB. One for the
   head unit's kind alone would be near a third of that.
 - No speed-up profile ships yet. `app/AGENTS.md` asks for one.
 - The GitHub check does not run Android lint.
