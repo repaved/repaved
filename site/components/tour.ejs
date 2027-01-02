@@ -1,0 +1,25 @@
+<div
+  class="tour"
+  data-tour
+  data-tabs-label="Screens"
+  data-play-label="Play the tour"
+  data-pause-label="Pause the tour"
+>
+<% for (const stop of stops) { -%>
+  <section class="tour__stop" data-tour-stop>
+    <h3 class="tour__title" id="<%= stop.id %>"><%- stop.title %></h3>
+    <div class="tour__bezel">
+      <div class="tour__stage">
+        <div class="tour__lay">
+          <div class="tour__in">
+<%- stop.media %>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="tour__caption">
+<%- stop.caption %>
+    </div>
+  </section>
+<% } -%>
+</div>
