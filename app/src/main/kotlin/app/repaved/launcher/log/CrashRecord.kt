@@ -98,7 +98,7 @@ fun crashEvent(
  * - `new.txt` is a crash that the app has not seen since it happened.
  *   The dying app writes it, and the next start picks it up.
  * - `last.txt` is the last crash that was picked up. Diagnostics shows
- *   it until it is two weeks old.
+ *   it for two weeks.
  * - `unseen` is there until someone has closed the notice about it.
  */
 class CrashFiles(
@@ -130,8 +130,13 @@ class CrashFiles(
     /**
      * Picks up a crash from the run before, if there was one, and
      * keeps it as the last crash. Each crash is handed out once.
+     *
+     * `now` is kept as the time it was picked up. The two weeks run
+     * from then, not from the time inside the record. A unit's clock
+     * can be wrong when the app crashes, and a record dated years ago
+     * must not be thrown away before anyone has seen it.
      */
-    fun takeNew(): LogEvent? {
+    fun takeNew(now: Long): LogEvent? {
         if (!newFile.exists()) {
             return null
         }
@@ -145,6 +150,7 @@ class CrashFiles(
 
         lastFile.delete()
         newFile.renameTo(lastFile)
+        lastFile.setLastModified(now)
         unseenFile.createNewFile()
 
         return crash
@@ -166,11 +172,13 @@ class CrashFiles(
         unseenFile.delete()
     }
 
-    /** Lets go of a crash that is more than two weeks old. */
+    /** Lets go of a crash that was picked up over two weeks ago. */
     fun dropOld(now: Long) {
-        val crash = last() ?: return
+        if (!lastFile.exists()) {
+            return
+        }
 
-        if (now - crash.time <= KEPT_FOR.toMillis()) {
+        if (now - lastFile.lastModified() <= KEPT_FOR.toMillis()) {
             return
         }
 

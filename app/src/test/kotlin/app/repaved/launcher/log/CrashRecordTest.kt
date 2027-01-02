@@ -145,7 +145,7 @@ class CrashRecordTest {
         // The next start is a new program that finds the file.
         val nextStart = CrashFiles(folder.root)
 
-        assertEquals(crash, nextStart.takeNew())
+        assertEquals(crash, nextStart.takeNew(TIME))
         assertEquals(crash, nextStart.last())
         assertTrue(nextStart.isUnseen())
     }
@@ -156,8 +156,8 @@ class CrashRecordTest {
 
         files.write(crashOf(errorInOurCode()))
 
-        assertNotNull(files.takeNew())
-        assertNull(files.takeNew())
+        assertNotNull(files.takeNew(TIME))
+        assertNull(files.takeNew(TIME))
         assertNotNull(files.last())
     }
 
@@ -166,7 +166,7 @@ class CrashRecordTest {
         val files = CrashFiles(folder.root)
 
         files.write(crashOf(errorInOurCode()))
-        files.takeNew()
+        files.takeNew(TIME)
 
         // A start in between does not close it.
         assertTrue(CrashFiles(folder.root).isUnseen())
@@ -184,11 +184,11 @@ class CrashRecordTest {
         val newer = older.copy(time = TIME + 5_000)
 
         files.write(older)
-        files.takeNew()
+        files.takeNew(TIME)
         files.markSeen()
         files.write(newer)
 
-        assertEquals(newer, files.takeNew())
+        assertEquals(newer, files.takeNew(TIME))
         assertEquals(newer, files.last())
         assertTrue(files.isUnseen())
     }
@@ -197,7 +197,7 @@ class CrashRecordTest {
     fun `with no crash there is nothing to show`() {
         val files = CrashFiles(File(folder.root, "not-made-yet"))
 
-        assertNull(files.takeNew())
+        assertNull(files.takeNew(TIME))
         assertNull(files.last())
         assertFalse(files.isUnseen())
 
@@ -211,25 +211,46 @@ class CrashRecordTest {
 
         val files = CrashFiles(folder.root)
 
-        assertNull(files.takeNew())
+        assertNull(files.takeNew(TIME))
         assertNull(files.last())
     }
 
     @Test
-    fun `the last crash is let go after two weeks`() {
+    fun `the last crash is let go two weeks after it was picked up`() {
         val files = CrashFiles(folder.root)
+        val pickedUp = TIME + 60_000
 
         files.write(crashOf(errorInOurCode()))
-        files.takeNew()
+        files.takeNew(pickedUp)
 
-        files.dropOld(TIME + TWO_WEEKS)
+        files.dropOld(pickedUp + TWO_WEEKS)
 
         assertNotNull(files.last())
 
-        files.dropOld(TIME + TWO_WEEKS + 1)
+        files.dropOld(pickedUp + TWO_WEEKS + 1_000)
 
         assertNull(files.last())
         assertFalse(files.isUnseen())
+    }
+
+    @Test
+    fun `a crash stamped by a wrong clock is still shown`() {
+        val files = CrashFiles(folder.root)
+
+        // The unit thought it was years ago when the app crashed.
+        val wrong =
+            crashOf(
+                errorInOurCode(),
+            ).copy(time = TIME - 300 * TWO_WEEKS)
+
+        files.write(wrong)
+
+        assertEquals(wrong, files.takeNew(TIME))
+
+        files.dropOld(TIME)
+
+        assertEquals(wrong, files.last())
+        assertTrue(files.isUnseen())
     }
 
     @Test
@@ -251,7 +272,7 @@ class CrashRecordTest {
 
         assertSame(error, passedOn)
         assertEquals(crashOf(error).facts[Fact.WHERE], "MapStyle.kt")
-        assertEquals(TIME, files.takeNew()?.time)
+        assertEquals(TIME, files.takeNew(TIME)?.time)
     }
 
     @Test

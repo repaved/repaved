@@ -207,8 +207,10 @@ object AppLog {
     }
 
     /**
-     * Writes an error. `what` says what failed, in a few plain words,
-     * and `why` is the reason as the system gave it.
+     * Writes an error. `what` says what failed, in a few plain English
+     * words, for the report. `why` is the reason as the system gave
+     * it. The screen shows "Something failed" and the reason, because
+     * `what` is not in the string file and cannot be translated.
      */
     fun error(
         what: String,
@@ -314,13 +316,17 @@ object AppLog {
 
         drawing.removeCallbacks(everyMinute)
         writeNumbers()
+
+        // The time away must not count as a slow frame or a slow fill.
+        mapWatch?.rest()
     }
 
     /**
-     * Flags this moment. The numbers so far are written first, so the
-     * lines just above the mark describe the seconds before it. The
-     * mark holds where the map was looking, because "it looked wrong
-     * here" needs a "here". Call it from the thread that draws.
+     * Flags this moment. The map's numbers so far are written first,
+     * so the frame lines just above the mark describe the seconds
+     * before it. The mark holds where the map was looking, because "it
+     * looked wrong here" needs a "here". Call it from the thread that
+     * draws.
      */
     fun markProblem() {
         writeNumbers()
@@ -344,16 +350,29 @@ object AppLog {
         mapWatch?.take()
 
         book?.withAll { events ->
-            val text =
-                reportText(
-                    made = now,
-                    zone = ZoneId.systemDefault(),
-                    unitNow = unitNow() + fullMemoryCount(),
-                    lastCrash = crashFiles?.last(),
-                    events = events,
-                )
+            // The log's thread drops a failure without a word. A report
+            // that was asked for must not vanish that way, so a failure
+            // here becomes a line that the screen shows.
+            val made =
+                runCatching {
+                    val text =
+                        reportText(
+                            made = now,
+                            zone = ZoneId.systemDefault(),
+                            unitNow = unitNow() + fullMemoryCount(),
+                            lastCrash = crashFiles?.last(),
+                            events = events,
+                        )
 
-            work(text)
+                    work(text)
+                }
+
+            made.exceptionOrNull()?.let { failure ->
+                write(
+                    LogKind.REPORT_FAILED,
+                    mapOf(Fact.WHY to failure.toString()),
+                )
+            }
         }
     }
 
@@ -361,7 +380,7 @@ object AppLog {
     // no record. Runs on the log's thread.
     private fun runBefore(now: Long): List<LogEvent> {
         val files = crashFiles ?: return emptyList()
-        val newCrash = files.takeNew()
+        val newCrash = files.takeNew(now)
         val lastSeen = runMark?.lastSeenOnScreen()
 
         files.dropOld(now)
