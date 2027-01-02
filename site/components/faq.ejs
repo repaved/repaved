@@ -1,0 +1,12 @@
+<div class="faq" data-faq>
+<% for (const item of items) { -%>
+  <details class="faq__item" open>
+    <summary class="faq__ask">
+      <h3 class="faq__title" id="<%= item.id %>"><%- item.title %></h3>
+    </summary>
+    <div class="faq__answer">
+<%- item.body %>
+    </div>
+  </details>
+<% } -%>
+</div>
