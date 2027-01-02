@@ -17,8 +17,6 @@
 package app.repaved.launcher.drive
 
 import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.sqrt
 
 // A fix wider than this, in meters, has a speed and a heading that
 // mean nothing, unless the car is clearly driving.
@@ -50,33 +48,15 @@ private const val HEADING_AGREE_DEGREES = 45.0
 // before the stop does not stay for the whole stop.
 private const val PROVEN_FIXES = 4
 
-// A car that stands is drawn where it stopped. It is moved only when
-// the filter, which averages its fixes, ends up farther from that
-// spot than this, in meters, and than this many times the accuracy
-// the fix claims. That rescues a car whose first fix was far off.
-private const val HOLD_METERS = 15.0
-
-private const val HOLD_ACCURACIES = 3.0
-
 // Below this speed, in meters a second, a fix says that the car
 // stands.
 private const val STANDING_SPEED = 0.5
 
 private const val MILLISECONDS = 1000.0
 
-private const val METERS_PER_DEGREE_NORTH = 110_540.0
-
-private const val METERS_PER_DEGREE_EAST_AT_EQUATOR = 111_320.0
-
 private const val HALF_TURN = 180.0
 
 private const val FULL_TURN = 360.0
-
-/** A place on the map, in degrees. */
-private class RestSpot(
-    val latitude: Double,
-    val longitude: Double,
-)
 
 /** The smallest turn from one heading to another, in degrees. */
 private fun turnBetween(
@@ -84,29 +64,14 @@ private fun turnBetween(
     to: Double,
 ): Double = abs((to - from + HALF_TURN).mod(FULL_TURN) - HALF_TURN)
 
-private fun metersBetween(
-    from: RestSpot,
-    to: FilteredPlace,
-): Double {
-    val east =
-        (to.longitude - from.longitude) *
-            METERS_PER_DEGREE_EAST_AT_EQUATOR *
-            cos(Math.toRadians(from.latitude))
-
-    val north = (to.latitude - from.latitude) * METERS_PER_DEGREE_NORTH
-
-    return sqrt(east * east + north * north)
-}
-
 /**
  * Turns raw GPS fixes into a position that a map can follow without
  * jumping, creeping or spinning.
  *
- * - Whether the car stands or drives is decided from more than one
- *   fix, by `Standstill`. One bad value cannot start the map moving.
+ * - `Standstill` decides whether the car stands or drives. The car
+ *   drives unless there is proof that it stands.
  * - A car that stands is drawn at the spot where it stopped, with
- *   the heading it had. Nothing its receiver says moves or turns it
- *   until the car really drives.
+ *   the heading it had, until `Standstill` says that it drives.
  * - While the car drives, the place comes from the position filter,
  *   which skips GPS jumps.
  * - The heading changes only while the car moves faster than a
@@ -131,7 +96,7 @@ class SteadyCar {
     private var agreeing = 0
 
     // Where a standing car is drawn.
-    private var rest: RestSpot? = null
+    private var rest: HeldSpot? = null
 
     // The heading that the fix before this one suggested, and when.
     private var suggested: Double? = null
@@ -267,32 +232,15 @@ class SteadyCar {
     }
 
     /**
-     * Where to draw a car that stands: where the filter put it when
-     * it came to stand. If the filter, which goes on averaging the
-     * fixes, settles far from there, the car goes to where the
-     * filter puts it.
+     * A car that stands is drawn where the filter put it when it
+     * came to stand. It stays there, to the last digit, until
+     * `Standstill` ends the hold.
      */
-    private fun restingSpot(
-        filtered: FilteredPlace,
-        accuracy: Double,
-    ): RestSpot {
-        val here = RestSpot(filtered.latitude, filtered.longitude)
-        val start = rest ?: return here
-        val far = maxOf(HOLD_METERS, accuracy * HOLD_ACCURACIES)
-
-        if (metersBetween(start, filtered) <= far) {
-            return start
-        }
-
-        return here
-    }
-
     private fun standing(
         fix: CarPosition,
         filtered: FilteredPlace,
-        accuracy: Double,
     ): CarPosition {
-        val spot = restingSpot(filtered, accuracy)
+        val spot = rest ?: HeldSpot(filtered.latitude, filtered.longitude)
 
         rest = spot
         suggested = null
@@ -360,11 +308,10 @@ class SteadyCar {
                 Reading(
                     latitude = fix.latitude,
                     longitude = fix.longitude,
-                    speed = trustedSpeed,
-                    heading = trustedCourse,
-                    reportedSpeed = fix.speed,
+                    speed = fix.speed,
                     accuracy = accuracy,
                 ),
+                rest,
             )
 
         // The car drives, and the fix says that it stands. Then the
@@ -390,7 +337,7 @@ class SteadyCar {
 
         val steady =
             if (stands) {
-                standing(fix, filtered, accuracy)
+                standing(fix, filtered)
             } else {
                 val suggests = suggestion(trusted, speed, course)
 

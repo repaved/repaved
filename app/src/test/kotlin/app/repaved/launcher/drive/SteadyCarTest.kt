@@ -219,15 +219,15 @@ class SteadyCarTest {
     }
 
     @Test
-    fun `a wide fix from a standing car moves and turns nothing`() {
+    fun `a wide fix from a standing car turns nothing`() {
         val car = SteadyCar()
 
         car.driveNorth(20)
 
-        var settled: CarPosition? = null
-
         // Wide fixes that report a speed and a heading that are not
-        // there. Nothing in them can be believed.
+        // there. A speed is never proof that the car stands, so the
+        // car is followed. But nothing in a wide fix turns the map,
+        // and the car ends up where its fixes are.
         for (second in 21..60) {
             val raw =
                 fix(
@@ -243,18 +243,14 @@ class SteadyCarTest {
 
             assertEquals(NORTH, steady.heading!!, 0.0)
 
-            // The car needs a few fixes to be sure that it stands.
-            if (second < 30) {
+            // The filter needs a few fixes to come to rest.
+            // The car stopped dead from town speed, which no car
+            // can. The filter runs on for a while and comes back.
+            if (second < 34) {
                 continue
             }
 
-            val held = settled ?: steady
-
-            settled = held
-
-            assertEquals(held.latitude, steady.latitude, 0.0)
-            assertEquals(held.longitude, steady.longitude, 0.0)
-            assertEquals(0.0, steady.speed!!, 0.0)
+            assertTrue(metersApart(steady, raw) < 10.0)
         }
     }
 

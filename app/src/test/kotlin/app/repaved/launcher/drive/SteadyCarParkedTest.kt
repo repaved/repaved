@@ -12,6 +12,13 @@ import kotlin.math.sqrt
 // public city center, and are laid out in meters east and north of
 // it. The cases are the ones a second agent found on Jan. 2: each is
 // a way for a parked car to move or turn the map.
+//
+// A parked car is held to the last digit when its receiver reports
+// a speed near zero, as receivers do. The cases at the end have a
+// receiver that reports no speed, or one that is not there. Nothing
+// but a motion sensor can tell those from a car that crawls, and a
+// map that stops under a crawling car is the worse mistake. So those
+// cars are followed, and their tests only say how far they drift.
 private const val ORIGIN_LATITUDE = -33.8680
 
 private const val ORIGIN_LONGITUDE = 151.2069
@@ -42,6 +49,10 @@ private const val PARKED_SECONDS = 120
 // A car that has just stopped gets this many fixes to settle before
 // the map must hold still.
 private const val SETTLE_FIXES = 6
+
+// With no speed from the receiver, the place has to prove the stand,
+// and that takes twelve fixes.
+private const val SETTLE_FIXES_NO_SPEED = 13
 
 // Each case runs with this many different rolls of the dice, so that
 // no case passes by luck.
@@ -121,6 +132,7 @@ private fun speedUpTo(most: Double) =
 private fun assertHeldWhileParked(
     receiver: Receiver,
     roll: Long,
+    settle: Int = SETTLE_FIXES,
 ) {
     val car = SteadyCar()
     val chance = Random(roll)
@@ -142,7 +154,7 @@ private fun assertHeldWhileParked(
 
         val steady = car.take(raw)
 
-        if (count < SETTLE_FIXES) {
+        if (count < settle) {
             continue
         }
 
@@ -166,9 +178,86 @@ private fun assertHeldWhileParked(
     assertTrue(where, abs(northOf(rest)) < allowed)
 }
 
-private fun assertHeldOnEveryRoll(receiver: Receiver) {
+private fun assertHeldOnEveryRoll(
+    receiver: Receiver,
+    settle: Int = SETTLE_FIXES,
+) {
     for (roll in 1L..ROLLS) {
-        assertHeldWhileParked(receiver, roll)
+        assertHeldWhileParked(receiver, roll, settle)
+    }
+}
+
+/** How a parked car that is not held fared on one roll. */
+private class Drift(
+    val farthest: Double,
+    val turned: Boolean,
+)
+
+/**
+ * Parks the car for two minutes with a receiver that reports what
+ * `receiver` says. Returns how far the steady position got from the
+ * spot where the car really stands, and whether its heading left
+ * east.
+ */
+private fun driftWhileParked(
+    receiver: Receiver,
+    roll: Long,
+): Drift {
+    val car = SteadyCar()
+    val chance = Random(roll)
+    val spot = parkedFix(0, REST, 0.0, null, null, null)
+    var farthest = 0.0
+    var turned = false
+
+    car.driveAndStop()
+
+    for (count in 1..PARKED_SECONDS) {
+        val raw =
+            parkedFix(
+                second = 43 + count,
+                east = REST + chance.nextGaussian() * receiver.scatter,
+                north = chance.nextGaussian() * receiver.scatter,
+                speed = receiver.speed(chance),
+                heading = receiver.heading(chance),
+                accuracy = receiver.accuracy,
+            )
+
+        val steady = car.take(raw)
+
+        farthest = maxOf(farthest, metersApart(steady, spot))
+
+        if (steady.heading != EAST) {
+            turned = true
+        }
+    }
+
+    return Drift(farthest, turned)
+}
+
+/**
+ * Checks a parked car that is followed instead of held. On every
+ * roll it must stay within `within` meters of the spot where it
+ * stands. Its heading must stay east as well, unless `mayTurn`.
+ */
+private fun assertDriftsNoFartherThan(
+    within: Double,
+    receiver: Receiver,
+    mayTurn: Boolean = false,
+) {
+    for (roll in 1L..ROLLS) {
+        val drift = driftWhileParked(receiver, roll)
+        val where = "roll $roll, scatter ${receiver.scatter}"
+
+        assertTrue(
+            "$where: drifted ${drift.farthest} meters",
+            drift.farthest <= within,
+        )
+
+        assertTrue(
+            "$where: turned",
+            mayTurn ||
+                !drift.turned,
+        )
     }
 }
 
@@ -191,30 +280,72 @@ class SteadyCarParkedTest {
 
     @Test
     fun `parked with a receiver that gives no speed`() {
-        assertHeldOnEveryRoll(Receiver(2.0, 10.0, noSpeed, noHeading))
-        assertHeldOnEveryRoll(Receiver(5.0, 10.0, noSpeed, noHeading))
-        assertHeldOnEveryRoll(Receiver(10.0, 10.0, noSpeed, noHeading))
-    }
+        val quiet = Receiver(2.0, 10.0, noSpeed, noHeading)
 
-    @Test
-    fun `parked with no speed and a heading that swings`() {
-        assertHeldOnEveryRoll(Receiver(5.0, 10.0, noSpeed, swings))
+        assertHeldOnEveryRoll(quiet, SETTLE_FIXES_NO_SPEED)
     }
 
     @Test
     fun `parked with no speed, no heading and no accuracy`() {
-        assertHeldOnEveryRoll(Receiver(5.0, null, noSpeed, noHeading))
+        val quiet = Receiver(2.0, null, noSpeed, noHeading)
+
+        assertHeldOnEveryRoll(quiet, SETTLE_FIXES_NO_SPEED)
+    }
+
+    // From here on the car is followed, not held. The numbers say
+    // how far it got from its spot in 100 rolls of two minutes each,
+    // with some room added.
+    @Test
+    fun `parked with no speed and wide scatter drifts`() {
+        // Up to 15 meters. The heading turned on 8 to 14 rolls.
+        assertDriftsNoFartherThan(
+            20.0,
+            Receiver(5.0, 10.0, noSpeed, noHeading),
+            mayTurn = true,
+        )
+
+        assertDriftsNoFartherThan(
+            20.0,
+            Receiver(5.0, 10.0, noSpeed, swings),
+            mayTurn = true,
+        )
+
+        assertDriftsNoFartherThan(
+            20.0,
+            Receiver(5.0, null, noSpeed, noHeading),
+            mayTurn = true,
+        )
+
+        // Up to 43 meters, and the heading turned on every roll.
+        assertDriftsNoFartherThan(
+            60.0,
+            Receiver(10.0, 10.0, noSpeed, noHeading),
+            mayTurn = true,
+        )
     }
 
     @Test
-    fun `parked with a speed that is not there`() {
-        assertHeldOnEveryRoll(Receiver(4.0, 10.0, speedUpTo(1.2), swings))
-        assertHeldOnEveryRoll(Receiver(4.0, 10.0, speedUpTo(2.5), swings))
+    fun `parked with a speed that is not there drifts and does not turn`() {
+        // Up to 10 meters.
+        assertDriftsNoFartherThan(
+            15.0,
+            Receiver(4.0, 10.0, speedUpTo(1.2), swings),
+        )
+
+        assertDriftsNoFartherThan(
+            15.0,
+            Receiver(4.0, 10.0, speedUpTo(2.5), swings),
+        )
     }
 
     @Test
-    fun `parked with a speed that spikes past the turning speed`() {
-        assertHeldOnEveryRoll(Receiver(6.0, 10.0, speedUpTo(4.5), swings))
+    fun `parked with a speed that spikes past the turning speed drifts`() {
+        // Up to 18 meters, and the heading turned on 98 rolls.
+        assertDriftsNoFartherThan(
+            30.0,
+            Receiver(6.0, 10.0, speedUpTo(4.5), swings),
+            mayTurn = true,
+        )
     }
 
     @Test
