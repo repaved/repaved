@@ -107,5 +107,12 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.maplibre)
 
+    // One version of coroutines for every part of the build. Without
+    // this, our code compiled against the version that Compose brings
+    // and shipped with the newer one that the map brings.
+    implementation(platform(libs.kotlinx.coroutines.bom))
+    implementation(libs.kotlinx.coroutines.core)
+
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
 }

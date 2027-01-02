@@ -28,6 +28,10 @@ ktlint = "1.8.0"
 activity-compose = "1.13.1"
 compose-bom = "2026.12.00"
 
+# Coroutines and flows. Compose and the map each bring in a version of
+# their own. Naming one here makes the whole build use it.
+kotlinx-coroutines = "1.11.0"
+
 # The map. 13.6.1 is the version that ran well on the head unit in
 # another app. Try a newer one only after the first numbers are in.
 maplibre = "13.6.1"
@@ -53,6 +57,18 @@ module = "androidx.compose.foundation:foundation"
 
 [libraries.compose-ui]
 module = "androidx.compose.ui:ui"
+
+[libraries.kotlinx-coroutines-bom]
+module = "org.jetbrains.kotlinx:kotlinx-coroutines-bom"
+version.ref = "kotlinx-coroutines"
+
+# The two below take their version from the coroutines BOM.
+
+[libraries.kotlinx-coroutines-core]
+module = "org.jetbrains.kotlinx:kotlinx-coroutines-core"
+
+[libraries.kotlinx-coroutines-test]
+module = "org.jetbrains.kotlinx:kotlinx-coroutines-test"
 
 [libraries.junit]
 module = "junit:junit"
