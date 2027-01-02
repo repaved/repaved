@@ -6,6 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
 import java.io.InputStream
+import kotlin.random.Random
 
 // A fix with everything measured.
 private val FULL =
@@ -31,6 +32,39 @@ private val BARE =
         accuracy = null,
     )
 
+// One second after FULL, and two.
+private val SECOND = FULL.copy(elapsed = FULL.elapsed + 1_000)
+
+private val THIRD = FULL.copy(elapsed = FULL.elapsed + 2_000)
+
+// Values that a broken receiver, or broken code, could hand over.
+private val ODD_NUMBERS =
+    listOf(
+        Double.NaN,
+        Double.POSITIVE_INFINITY,
+        Double.NEGATIVE_INFINITY,
+        -0.0,
+        0.0,
+        -0.1,
+        -1e-20,
+        1e-20,
+        -1e300,
+        1e300,
+        Double.MIN_VALUE,
+        Double.MAX_VALUE,
+        90.0,
+        -90.0,
+        180.0,
+        -180.0,
+        360.0,
+        359.99999999999994,
+        -10.0,
+    )
+
+private const val FUZZ_SEED = 20270102L
+
+private const val FUZZ_FIXES = 5_000
+
 private fun fileOf(vararg lines: String): String =
     (listOf(DRIVE_HEADER) + lines).joinToString("\n")
 
@@ -49,6 +83,41 @@ private fun problemWith(text: String): String {
 
     return (read as BadDrive).problem
 }
+
+// A number for the fuzz test: mostly one from the range it belongs
+// to, now and then an odd one, now and then any number at all.
+private fun Random.anyNumber(limit: Double): Double {
+    val roll = nextInt(10)
+
+    if (roll == 0) {
+        return ODD_NUMBERS[nextInt(ODD_NUMBERS.size)]
+    }
+
+    if (roll == 1) {
+        return Double.fromBits(nextLong())
+    }
+
+    return nextDouble(-limit, limit)
+}
+
+private fun Random.anyNumberOrNone(limit: Double): Double? {
+    if (nextInt(6) == 0) {
+        return null
+    }
+
+    return anyNumber(limit)
+}
+
+private fun Random.anyPosition(): CarPosition =
+    CarPosition(
+        elapsed = 0,
+        time = if (nextBoolean()) nextLong() else null,
+        latitude = anyNumber(90.0),
+        longitude = anyNumber(180.0),
+        heading = anyNumberOrNone(720.0),
+        speed = anyNumberOrNone(60.0),
+        accuracy = anyNumberOrNone(30.0),
+    )
 
 // A file that breaks while it is read, as a pulled USB stick would.
 private class BrokenStream : InputStream() {
@@ -177,6 +246,108 @@ class DriveFileTest {
 
         assertNull(read.heading)
         assertNull(read.speed)
+    }
+
+    @Test
+    fun `one bad speed does not cost the whole drive`() {
+        // A receiver handed over a speed below zero. The fix is kept,
+        // and the speed becomes "not measured."
+        val bad = SECOND.copy(speed = -0.1)
+
+        val read = positionsIn(writeDrive(listOf(FULL, bad, THIRD)))
+
+        assertEquals(listOf(FULL, SECOND.copy(speed = null), THIRD), read)
+    }
+
+    @Test
+    fun `one bad accuracy does not cost the whole drive`() {
+        val bad = SECOND.copy(accuracy = -0.5)
+
+        val read = positionsIn(writeDrive(listOf(FULL, bad, THIRD)))
+
+        assertEquals(listOf(FULL, SECOND.copy(accuracy = null), THIRD), read)
+    }
+
+    @Test
+    fun `a fix that is nowhere on Earth is left out and the rest kept`() {
+        val drive =
+            listOf(
+                FULL,
+                SECOND.copy(latitude = 91.0),
+                SECOND.copy(longitude = -181.0),
+                SECOND.copy(latitude = Double.NaN),
+                SECOND.copy(longitude = Double.POSITIVE_INFINITY),
+                THIRD,
+            )
+
+        assertEquals(listOf(FULL, THIRD), positionsIn(writeDrive(drive)))
+    }
+
+    @Test
+    fun `a heading outside one turn is written inside it`() {
+        val cases =
+            mapOf(
+                360.0 to 0.0,
+                -10.0 to 350.0,
+                725.0 to 5.0,
+                // A hair below north is north, not a full turn.
+                -1e-20 to 0.0,
+                -0.0 to 0.0,
+            )
+
+        for ((given, written) in cases) {
+            val read =
+                positionsIn(writeDrive(listOf(FULL.copy(heading = given))))
+
+            assertEquals("$given", written, read.single().heading)
+        }
+    }
+
+    @Test
+    fun `a fix older than the one before is left out when writing`() {
+        val drive = listOf(SECOND, FULL, THIRD)
+
+        assertEquals(listOf(SECOND, THIRD), positionsIn(writeDrive(drive)))
+    }
+
+    @Test
+    fun `a good position is written as it is`() {
+        assertEquals(FULL, positionForFile(FULL))
+        assertEquals(BARE, positionForFile(BARE))
+    }
+
+    @Test
+    fun `whatever is written reads back`() {
+        // Thousands of fixes, many with values that make no sense,
+        // and with times that now and then run backward. The reader
+        // must take every line the writer makes, and give back
+        // exactly what the writer says it kept.
+        val dice = Random(FUZZ_SEED)
+        var elapsed = 0L
+
+        val drive =
+            List(FUZZ_FIXES) {
+                elapsed += dice.nextLong(-500, 2_000)
+                dice.anyPosition().copy(elapsed = elapsed)
+            }
+
+        val kept = mutableListOf<CarPosition>()
+
+        for (position in drive) {
+            val fit = positionForFile(position) ?: continue
+            val newest = kept.lastOrNull()?.elapsed ?: fit.elapsed
+
+            if (fit.elapsed >= newest) {
+                kept.add(fit)
+            }
+        }
+
+        val text = writeDrive(drive)
+
+        assertTrue("Too few fixes were kept", kept.size > FUZZ_FIXES / 4)
+        assertTrue("Every fix was kept", kept.size < FUZZ_FIXES)
+        assertEquals(kept, positionsIn(text))
+        assertEquals(text, writeDrive(positionsIn(text)))
     }
 
     @Test
