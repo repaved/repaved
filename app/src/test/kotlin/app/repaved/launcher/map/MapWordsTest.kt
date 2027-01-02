@@ -6,7 +6,13 @@ import org.junit.Test
 private val NAME_LAYERS = listOf("street-name", "main-road-name")
 
 // Public city centers, as latitude and longitude.
-private val NAPLES = 26.1420 to -81.7948
+private val SEATTLE = 47.6062 to -122.3321
+
+private val DENVER = 39.7392 to -104.9903
+
+private val CHICAGO = 41.8781 to -87.6298
+
+private val WASHINGTON = 38.9072 to -77.0369
 
 private val LONDON = 51.5074 to -0.1278
 
@@ -52,35 +58,33 @@ private fun drawn(
 class MapWordsTest {
     @Test
     fun `English street words are shortened where English is spoken`() {
-        assertEquals(
-            "Harbor Point Rd",
-            drawn("Harbor Point Road", NAPLES),
-        )
+        assertEquals("Colfax Ave", drawn("Colfax Avenue", DENVER))
         assertEquals("Euston Rd", drawn("Euston Road", LONDON))
         assertEquals("High St", drawn("High Street", LONDON))
         assertEquals("Yurong Pkwy", drawn("Yurong Parkway", SYDNEY))
-        assertEquals("Sunset Blvd", drawn("Sunset Boulevard", NAPLES))
+        assertEquals("Speer Blvd", drawn("Speer Boulevard", DENVER))
+        assertEquals("Lake Shore Dr", drawn("Lake Shore Drive", CHICAGO))
     }
 
     @Test
     fun `a compass point after the street word is shortened with it`() {
-        assertEquals("1st Ave S", drawn("1st Avenue South", NAPLES))
-        assertEquals("Tamiami Trl N", drawn("Tamiami Trail North", NAPLES))
-        assertEquals("9th St NE", drawn("9th Street Northeast", NAPLES))
+        assertEquals("1st Ave S", drawn("1st Avenue South", SEATTLE))
+        assertEquals("Aurora Ave N", drawn("Aurora Avenue North", SEATTLE))
+        assertEquals("9th St NE", drawn("9th Street Northeast", WASHINGTON))
     }
 
     @Test
     fun `a compass point is left alone when it is part of the name`() {
-        assertEquals("South St", drawn("South Street", NAPLES))
+        assertEquals("South St", drawn("South Street", CHICAGO))
         assertEquals("North Rd", drawn("North Road", LONDON))
-        assertEquals("Key West", drawn("Key West", NAPLES))
-        assertEquals("Avenue North", drawn("Avenue North", NAPLES))
+        assertEquals("Capitol North", drawn("Capitol North", WASHINGTON))
+        assertEquals("Avenue North", drawn("Avenue North", SEATTLE))
     }
 
     @Test
     fun `only a whole last word is shortened`() {
-        assertEquals("Broadway", drawn("Broadway", NAPLES))
-        assertEquals("Street of Dreams", drawn("Street of Dreams", NAPLES))
+        assertEquals("Broadway", drawn("Broadway", DENVER))
+        assertEquals("Street of Dreams", drawn("Street of Dreams", CHICAGO))
         assertEquals("Avenue Rd", drawn("Avenue Road", LONDON))
         assertEquals("Eastcourt", drawn("Eastcourt", LONDON))
     }
