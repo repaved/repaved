@@ -174,9 +174,11 @@ Android keeps on every device, so they add nothing to the app. Only
 Arabic and Hebrew ship, from Noto Sans, because the engine can put
 right-to-left letters in order only from its own letter files. All of
 it added about 0.6 MB to a build of 69 MB. A device that lacks a
-script's font loses those letters, and the app logs it. *Agent,
-Jan. 1.* To undo: ship letter files for a script, and take it off the
-device list in `app/map/make.style.mjs`.
+script's font does not draw names in that script at all, and the app
+logs it. What the engine would leave of such a name is stray digits
+that read as road numbers. *Agent, Jan. 1.* It said until Jan. 2 that
+the device loses those letters. To undo: ship letter files for a
+script, and take it off the device list in `app/map/make.style.mjs`.
 
 **The label font ships as letter files, not font files.** The first
 build read two font files. On that path the map engine never wraps a
@@ -190,22 +192,35 @@ Jan. 1.*
 name the country, and the look of a number is not enough: France
 writes "A 13" the way Germany writes "A 100". The style holds rough
 shapes of five countries and asks whether a road lies inside one.
-They are good to about 2 kilometers (1 mile) where a neighbor writes
-numbers the same way, like the sign that changes 2 kilometers past a
-border, and to about 5 kilometers (3 miles) elsewhere. *Agent,
-Jan. 1.*
+Each land border is nudged out by about 4 kilometers (2.5 miles), so
+a town that sits on the line is in. Where a neighbor writes numbers
+the same way, which is France and Luxembourg, Germany's border is
+nudged in by about 2 kilometers (1 mile) instead, and a German town
+right on that line gets plain plates. *Agent, Jan. 1.* Until Jan. 2
+the borders were not nudged, and eight American downtowns fell
+outside.
 
 **Five countries have road signs of their own:** the United States,
 Germany, the United Kingdom, Australia and Japan. Any other road
 number sits on a plain white plate, as written. The signs are simple
 takes on the real ones, with no words in the picture. *Agent, Jan. 1.*
 
+**A street name comes before a road sign.** A sign goes only on a
+motorway, trunk, primary or secondary road, and only where no street
+name needs the room. The first take put a plate on anything with a
+number, and the plates pushed most names off London's main streets
+and sat on the platforms of Tokyo Station. The lab's three American
+signs keep their place above the names, as Niko drew them. *Agent,
+Jan. 2.*
+
 **English street words are shortened only in the United States, the
-United Kingdom and Australia. German ones are shortened anywhere.**
-French and Spanish names end in some of the same words as English
-ones, so English needs the place. No other language ends a name in
-"straße". Every other language is left as written until it has a list
-of its own. *Agent, Jan. 1.*
+United Kingdom, Ireland, Australia and New Zealand. German ones are
+shortened anywhere.** French and Spanish names end in some of the
+same words as English ones, so English needs the place. No other
+language ends a name in "straße". Every other language is left as
+written until it has a list of its own. *Agent, Jan. 1.* Ireland and
+New Zealand were added on Jan. 2. Canada and other places with
+English on the street signs are still left long.
 
 ## Search and places
 
