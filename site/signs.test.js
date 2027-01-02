@@ -122,7 +122,9 @@ test("every country has its units and time zones", () => {
       `${sign.id}.json: "speedLimit" is "${sign.speedLimit}"`);
     assert.ok(DISTANCES.includes(sign.distance),
       `${sign.id}.json: "distance" is "${sign.distance}"`);
-    assert.ok(Array.isArray(sign.timeZones) && sign.timeZones.length > 0,
+    assert.ok(Array.isArray(sign.timeZones),
+      `${sign.id}.json: "timeZones" is not a list`);
+    assert.ok(sign.timeZones.length > 0,
       `${sign.id}.json: "timeZones" is empty`);
   }
 });
