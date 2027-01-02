@@ -41,7 +41,33 @@ and no units, and it never appears in a picker.
 - Never put one country's shape in another country's colors.
 - The R is never redrawn in type.
 - Every file changes together. If you add a field, add it to all of them
-  and to the site's check in the same pull request.
+  and to the site's check, `site/signs.test.js`, in the same pull
+  request.
+
+## Check a change
+
+Run these from `site/`. They need Node 22 or later.
+
+```bash
+npm ci
+```
+
+```bash
+npm run icons
+```
+
+```bash
+npm test
+```
+
+`npm run icons` redraws `docs/brand/icons/` from these files.
+`npm test` fails if a file lacks a field, if two files claim one time
+zone, if a text color drops below 4.5:1, if an icon is out of date, or
+if a table of countries in the README or the docs no longer matches.
+
+The site draws a driving screen in each country. Its words are in
+`site/components/screens/drive-words.json`, so a new country needs an
+entry there too. The test says so if it is missing.
 
 ## Add a country
 
@@ -50,10 +76,16 @@ and no units, and it never appears in a picker.
    of the box, so a round mask cannot cut them.
 3. Put a photo or a link to the country's official sign rules in the
    pull request.
-4. Redraw the icons and run the site's tests. Both arrive with the site.
+4. Add the country's words to
+   `site/components/screens/drive-words.json`, and its row to the
+   tables of countries in `README.md`, `docs/signs.md` and
+   `docs/design.md`. The README's wording is Niko's, so ask him.
+5. Redraw the icons and run the tests, as above.
 
 ## Coming up
 
+- **The speed limit's ink needs a field.** Japan prints the number in
+  blue. Today that one color is in `site/components/screens.js`.
 - **0.6 needs a field for short distances.** `mi` does not say it all.
   The United States counts down in feet and the United Kingdom in yards.
 - The app decides which country it is in from borders stored on the
