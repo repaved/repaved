@@ -100,7 +100,8 @@ process.chdir(REPO_DIR);
 // The Markdown files that are pages, as paths from the repo's root.
 function pagePaths() {
   const docs = readdirSync(DOCS_DIR)
-    .filter((file) => file.endsWith(".md") && file !== NOT_A_PAGE)
+    .filter((file) => file.endsWith(".md"))
+    .filter((file) => file !== NOT_A_PAGE)
     .map((file) => posix.join(DOCS_DIR, file));
 
   return [HOME_PAGE, ...docs];
@@ -168,13 +169,20 @@ function tablesOf(path) {
       row.push(tokens[index + 1].content.trim());
     }
 
-    if (token.type === "tr_close" && row.length > 0) {
-      const cells = row;
-
-      table.rows.push(Object.fromEntries(
-        table.columns.map((column, at) => [column, cells[at] ?? ""]),
-      ));
+    if (token.type !== "tr_close") {
+      return;
     }
+
+    // The header's own row holds no cells of this kind.
+    if (row.length === 0) {
+      return;
+    }
+
+    const cells = row;
+
+    table.rows.push(Object.fromEntries(
+      table.columns.map((column, at) => [column, cells[at] ?? ""]),
+    ));
   });
 
   return tables;
@@ -185,7 +193,11 @@ function isCountryTable(table) {
 }
 
 function isFile(path) {
-  return existsSync(path) && statSync(path).isFile();
+  if (!existsSync(path)) {
+    return false;
+  }
+
+  return statSync(path).isFile();
 }
 
 // ---- Markdown ---------------------------------------------------------
@@ -206,7 +218,11 @@ function problemWith(address, path) {
     return `${path}: "${address}" points at nothing`;
   }
 
-  if (fragment === undefined || !target.endsWith(".md")) {
+  if (fragment === undefined) {
+    return null;
+  }
+
+  if (!target.endsWith(".md")) {
     return null;
   }
 
@@ -330,7 +346,11 @@ function targetOf(page, address) {
     posix.join(folderOf(page.url), address.split(/[?#]/)[0]),
   );
 
-  if (path === "." || path === "./") {
+  if (path === ".") {
+    return "";
+  }
+
+  if (path === "./") {
     return "";
   }
 
@@ -493,13 +513,21 @@ test("every link inside the site lands on something", () => {
 
   for (const page of built) {
     for (const address of addressesIn(page.content, [LINK])) {
-      if (SCHEME.test(address) || address.startsWith("#")) {
+      if (SCHEME.test(address)) {
+        continue;
+      }
+
+      if (address.startsWith("#")) {
         continue;
       }
 
       const path = targetOf(page, address);
 
-      if (folders.includes(path) || isFile(sourceOf(path))) {
+      if (folders.includes(path)) {
+        continue;
+      }
+
+      if (isFile(sourceOf(path))) {
         continue;
       }
 
