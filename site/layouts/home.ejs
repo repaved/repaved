@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title><%= title %>: <%= summary %></title>
+<%- include("head.ejs") %>
+</head>
+<%
+  // The README renders flat. Everything before the first h2 is the
+  // hero, and each h2 starts a band. The headings already carry the
+  // anchors GitHub gives them, so the same #links work in both
+  // places. Adapted from the file of the same name in hermes-onsite,
+  // at commit 9e305ce.
+  const [intro, ...parts] = content.split(/(?=<h2[\s>])/);
+  const sections = parts.map((part) => {
+    const heading = part.match(/<h2 id="([^"]*)">([\s\S]*?)<\/h2>/);
+
+    return {
+      id: heading[1],
+      title: heading[2],
+      body: part.replace(heading[0], "").trim(),
+    };
+  });
+
+  // The hero. The README's title is the name, and its first
+  // paragraph, all in bold, is the headline. The headline loses the
+  // period that ends it, as every bold lead does when it becomes a
+  // heading.
+  const name = intro.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
+  const bold = intro.match(/<p><strong>([\s\S]*?)<\/strong><\/p>/);
+  const status = intro.match(/<p class="status">[\s\S]*?<\/p>/);
+  const rest = intro
+    .replace(name[0], "")
+    .replace(bold[0], "")
+    .replace(status ? status[0] : "", "")
+    .trim();
+  const headline = bold[1].replace(/\.$/, "");
+
+  // The last section is the license, which sits in the footer. The
+  // one before it is the closing band in the sign's color. A tour
+  // sits on asphalt and the country picker on the tint.
+  const license = sections.pop();
+  const kindOf = (section, index) => {
+    if (index === sections.length - 1) {
+      return "sign";
+    }
+
+    if (section.body.includes("data-tour")) {
+      return "asphalt";
+    }
+
+    if (section.body.includes("data-signs")) {
+      return "tint";
+    }
+
+    return "paper";
+  };
+
+  const bands = sections.map((section, index) => {
+    // A band that opens with a paragraph puts it beside the heading.
+    const opening = section.body.match(/^<p>[\s\S]*?<\/p>/);
+
+    return {
+      ...section,
+      kind: kindOf(section, index),
+      lead: opening ? opening[0] : "",
+      after: opening ? section.body.replace(opening[0], "").trim() : "",
+    };
+  });
+-%>
+<body class="layout-home">
+<%- include("top.ejs", { tone: "paper" }) -%>
+<main id="main">
+
+  <header class="hero">
+    <div class="hero__inner wrap">
+      <div class="hero__words">
+        <h1 class="hero__name"><%- name[1] %></h1>
+        <p class="hero__headline"><%- headline %></p>
+      </div>
+      <div class="hero__side prose">
+<%- rest %>
+<%- status ? status[0] : "" %>
+      </div>
+    </div>
+  </header>
+<% for (const band of bands) { -%>
+<% if (band.kind === "asphalt") { -%>
+
+  <section class="band band-asphalt dark" aria-labelledby="<%= band.id %>">
+    <div class="band__inner wrap">
+      <h2 class="visually-hidden" id="<%= band.id %>"><%- band.title %></h2>
+<%- band.body %>
+    </div>
+  </section>
+<% } -%>
+<% if (band.kind === "tint") { -%>
+
+  <section class="band band-tint" aria-labelledby="<%= band.id %>">
+    <div class="band__inner band__split wrap prose">
+      <h2 class="band__title" id="<%= band.id %>"><%- band.title %></h2>
+<%- band.body %>
+    </div>
+  </section>
+<% } -%>
+<% if (band.kind === "paper" && band.lead) { -%>
+
+  <section class="band band-paper band-row" aria-labelledby="<%= band.id %>">
+    <div class="band__inner wrap prose">
+      <div class="band__row">
+        <h2 class="band__title" id="<%= band.id %>"><%- band.title %></h2>
+        <div class="band__lead">
+<%- band.lead %>
+        </div>
+      </div>
+<%- band.after %>
+    </div>
+  </section>
+<% } -%>
+<% if (band.kind === "paper" && !band.lead) { -%>
+
+  <section class="band band-paper" aria-labelledby="<%= band.id %>">
+    <div class="band__inner wrap prose">
+      <h2 class="band__title" id="<%= band.id %>"><%- band.title %></h2>
+<%- band.body %>
+    </div>
+  </section>
+<% } -%>
+<% if (band.kind === "sign") { -%>
+
+  <section class="band band-sign" aria-labelledby="<%= band.id %>">
+    <div class="band__inner band__exit wrap">
+      <h2 class="band__shout" id="<%= band.id %>"><%- band.title %></h2>
+      <div class="band__words prose">
+<%- band.body %>
+      </div>
+    </div>
+  </section>
+<% } -%>
+<% } -%>
+
+</main>
+<%
+  const licenseHtml =
+    `<h2 class="visually-hidden" id="${license.id}">${license.title}</h2>\n` +
+    license.body;
+-%>
+<%- include("foot.ejs", { license: licenseHtml, road: false }) -%>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<%#
+  The masthead, included by every layout: the icon and the name,
+  links to the guide, the docs and GitHub, and a small list labeled
+  "Signs" that changes the country on every page.
+
+  The icon is the stylesheet's `.app-icon`, which follows the
+  country. The link for the part of the site this page is in is
+  marked with `aria-current`: "page" when the link is this very page,
+  "true" when the page sits under it.
+
+  The list of signs does nothing without the script, so the
+  stylesheet hides it until the page is marked `.js`.
+
+  `tone` is "sign" on docs pages, where the masthead wears the
+  country's sign color, and "paper" everywhere else.
+-%>
+<%
+  const inDocs = section === "docs";
+  const atDocsFront = page.inputPath === "./docs/README.md";
+  const docsMark = atDocsFront ? "page" : "true";
+  const docsCurrent = inDocs ? ` aria-current="${docsMark}"` : "";
+  const guideCurrent = section === "guide" ? ' aria-current="page"' : "";
+  const name = inDocs ? `${siteName} docs` : siteName;
+-%>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top top-<%= tone %>">
+  <div class="top__inner wrap">
+    <a class="top__home" href="<%= root %>">
+      <span class="app-icon top__icon"></span>
+      <span class="top__name"><%= name %></span>
+    </a>
+    <nav class="top__nav" aria-label="Main">
+      <a href="<%= root %>docs/guide/"<%- guideCurrent %>>Guide</a>
+      <a href="<%= root %>docs/"<%- docsCurrent %>>Docs</a>
+      <a href="<%= repoUrl %>">GitHub</a>
+    </nav>
+    <label class="top__signs">
+      <span class="top__label">Signs</span>
+      <select class="top__select" data-signs-select>
+<% for (const country of countries) { -%>
+<%
+  const selected = country.id === defaultSign ? " selected" : "";
+-%>
+        <option value="<%= country.id %>"<%- selected %>
+          ><%= country.name %></option>
+<% } -%>
+      </select>
+    </label>
+  </div>
+</header>

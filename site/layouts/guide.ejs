@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title><%= title %> · <%= siteName %></title>
+<%- include("head.ejs") %>
+</head>
+<%
+  // The guide renders flat. Everything before the first h2 is the
+  // opening, and each h2 starts a band. The first band shares the
+  // opening's colored ground, the last sits on the tint beside its
+  // heading, and the ones between are on paper.
+  const [intro, ...parts] = content.split(/(?=<h2[\s>])/);
+  const sections = parts.map((part) => {
+    const heading = part.match(/<h2 id="([^"]*)">([\s\S]*?)<\/h2>/);
+
+    return {
+      id: heading[1],
+      title: heading[2],
+      body: part.replace(heading[0], "").trim(),
+    };
+  });
+
+  const name = intro.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
+  const status = intro.match(/<p class="status">[\s\S]*?<\/p>/);
+  const rest = intro
+    .replace(name[0], "")
+    .replace(status ? status[0] : "", "")
+    .trim();
+
+  const first = sections.shift();
+  const last = sections.pop();
+
+  // The paragraphs that open the first section are notes about its
+  // picture. They join the status line in one box above it.
+  const notes = first.body.match(/^(?:<p>[\s\S]*?<\/p>\s*)*/)[0];
+  const firstBody = first.body.replace(notes, "").trim();
+-%>
+<body class="layout-guide">
+<%- include("top.ejs", { tone: "paper" }) -%>
+<main id="main">
+
+  <header class="band band-tile" aria-labelledby="guide-title">
+    <div class="band__inner guide__open wrap">
+      <div class="sign-panel guide__sign">
+        <h1 class="guide__title" id="guide-title"><%- name[1] %></h1>
+<%- rest %>
+      </div>
+      <div class="guide__notes prose">
+<%- status ? status[0] : "" %>
+<%- notes %>
+      </div>
+      <section class="guide__first" aria-labelledby="<%= first.id %>">
+        <h2 class="visually-hidden" id="<%= first.id %>"><%- first.title %></h2>
+<%- firstBody %>
+      </section>
+    </div>
+  </header>
+<% for (const section of sections) { -%>
+
+  <section class="band band-paper" aria-labelledby="<%= section.id %>">
+    <div class="band__inner wrap prose">
+      <h2 class="band__title" id="<%= section.id %>"><%- section.title %></h2>
+<%- section.body %>
+    </div>
+  </section>
+<% } -%>
+<% if (last) { -%>
+
+  <section class="band band-tint" aria-labelledby="<%= last.id %>">
+    <div class="band__inner wrap prose">
+      <div class="band__row">
+        <h2 class="band__title" id="<%= last.id %>"><%- last.title %></h2>
+        <div>
+<%- last.body %>
+        </div>
+      </div>
+    </div>
+  </section>
+<% } -%>
+
+</main>
+<%- include("foot.ejs", { license: "", road: true }) -%>
+</body>
+</html>

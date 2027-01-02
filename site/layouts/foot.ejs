@@ -1,0 +1,31 @@
+<%#
+  The footer, included by every layout, on asphalt. It links to the
+  page's own Markdown on GitHub, so a reader can fix what is wrong.
+
+  `license` is the README's "License" section, which the front page
+  shows here. `road` draws the painted center line along the top.
+
+  The last lines hold one driving screen per country, in <template>
+  elements that the browser does not draw. The script swaps one in
+  when a visitor picks a country. Only pages with a live screen get
+  them.
+-%>
+<footer class="foot dark">
+<% if (road) { -%>
+  <hr class="road">
+<% } -%>
+  <div class="foot__inner wrap">
+<% if (license) { -%>
+    <div class="foot__license">
+<%- license %>
+    </div>
+<% } -%>
+    <p class="foot__fix">
+      Something wrong on this page?
+      <a href="<%= source %>">Fix it on GitHub</a>
+    </p>
+  </div>
+</footer>
+<% if (content.includes("data-live=")) { -%>
+<%- screens -%>
+<% } -%>
