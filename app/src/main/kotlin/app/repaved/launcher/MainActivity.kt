@@ -5,7 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import app.repaved.launcher.drive.FixedSpot
-import app.repaved.launcher.drive.START_POSITION
+import app.repaved.launcher.drive.gpsSource
 
 /**
  * The one screen of 0.1. It is a plain app for now. It becomes the home
@@ -28,8 +28,10 @@ class MainActivity : ComponentActivity() {
                 // A replayed drive goes under this line.
                 replayFor(this, start),
                 start.position?.let { spot -> FixedSpot(spot) },
-                // GPS goes under this line.
-                FixedSpot(START_POSITION),
+                // GPS goes under this line. It is always there, and it
+                // is last. A unit with no GPS receiver gets a source
+                // with no position, so the map shows no car.
+                gpsSource(this),
             ).first()
 
         setContent {

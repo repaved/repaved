@@ -34,6 +34,9 @@ val TEST_TRACKS =
             START_POSITION.latitude,
             START_POSITION.longitude,
         ),
+        // A miss that became a test: the corner of Friedrichstraße
+        // and Unter den Linden, taken too fast on purpose.
+        TestTrack("berlin-corner", 52.5170, 13.3889),
     )
 
 fun trackFile(track: TestTrack): File = File(TRACK_FOLDER, track.name + ".csv")

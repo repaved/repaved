@@ -103,6 +103,19 @@ sometimes send none. Use Open-Meteo's instead. *Agent, Dec. 29.*
 **Weather warnings hide where there is no source for them.** *Agent,
 Jan. 1.*
 
+**With keys, the map is one stop, and moving it is a mode.** When the
+arrow keys reach the map, it shows the focus ring at the edge of the
+screen and one line that says what to press. Enter starts moving the
+map, the arrows move it, and Enter or Back ends it. If the arrows
+moved the map whenever it held the focus, they could never leave it to
+reach a button. Vela's D-pad rules record that mistake. After a drag,
+Back goes back to following the car. *Agent, Jan. 1.*
+
+**The focus ring is white at night, as drawn, and dark by day.** The
+drawings show it only at night. A white ring cannot be seen around a
+white button on a light map. It shows only while the driver uses keys,
+and is gone from the next touch on. *Agent, Jan. 1.*
+
 ## App grid
 
 **A to Z, and always what is installed.** Apps appear by themselves. An
@@ -164,6 +177,109 @@ its logo. *Agent, Jan. 1.*
 **On a bigger screen, the extra room goes to the map.** The room kept
 for the bar and the cards stays the same in dp, and the car keeps its
 share of the height. The drawings cover only 1280x480. *Agent, Jan. 1.*
+
+**Before GPS knows where the car is, the map says so with a gray
+arrow, or with no arrow.** Until the first fix, it shows the place
+where Android last saw the car, with the arrow in gray, as on screen 4.
+With no fix for 5 seconds, as in a tunnel, the arrow stands still and
+turns gray again. When no place is known at all, when the driver
+refuses location, and on a unit with no GPS receiver, the map rests on
+the start spot, a public city center, with no car on it. Nothing else
+says that GPS is missing. *Agent, Jan. 1.* The unit with no receiver
+was added on Jan. 2. It used to get a car at the start spot.
+
+**The car is the arrow from screen 5,** with a white edge and a soft
+circle. The map lab's pictures show a white disc with a blue arrow
+instead. The brief names screen 5 for following the car, and only the
+arrow has a gray form. By day the blue is the deeper one from the lab,
+because the pale blue of the night drawings is weak on a light map.
+The app draws the arrow over the map. It is not a layer of the map
+style. *Agent, Jan. 1.* To undo: while the map is dragged, the arrow
+and the map are drawn by two threads, and the arrow can run ahead of
+the map's picture. If that shows in the car, make the arrow a layer
+of the style.
+
+**The map turns only when the car moves faster than 3 meters a
+second,** about 11 km/h (7 mph), **and only when two fixes in a row
+agree.** Slower than that, a GPS heading is mostly noise, so the last
+good heading is kept. One wild heading turns nothing. The number is
+Vela's. *Agent, Jan. 1.* The second fix was added on Jan. 2. To undo:
+if the map fails to turn in a parking lot, derive the heading from the
+last few meters driven before lowering the number.
+
+**The car drives unless there is proof that it stands.** The two
+mistakes do not cost the same. A parked car that is drawn a few meters
+off is a blemish. A map that stops while the car drives is useless,
+and the driver cannot fix it. So when in doubt, the map follows the
+GPS. There are two tests:
+
+- The speed. Two fixes in a row that report less than half a meter a
+  second, and the car stands. Two in a row that report more, and it
+  drives.
+- The place, which has the last word. Three fixes in a row farther
+  from the spot where the car is held than 15 meters, and than three
+  times their accuracy, end any stand, whatever the speed says. So a
+  parked car gives way to a leap: three fixes in a row 60 meters away
+  move it there.
+
+A heading is never asked. A heading that swings is what a corner looks
+like. A receiver that reports no speed is held only after twelve fixes
+in a row within 10 meters of their middle, which a car at 10 km/h
+never gives. A car that stands is drawn where it stopped, with the
+heading it had. *Agent, Jan. 2.* It replaces a rule from earlier that
+day, under which the car stood unless its fixes agreed that it drove.
+That rule took a sharp turn for a parked receiver. It then took the
+car's own speed for noise and believed nothing under twice that, so
+one corner stopped the map for the rest of a drive. To undo: what this
+gives up is in `ROADMAP.md` under known gaps. A parked car whose
+receiver reports a speed that is not there, or no speed, is followed,
+and drifts. Read the unit's motion sensor to fix that. Do not bring
+back a rule that lets a heading, or a noise level that the code
+learned, stop the map.
+
+**A fix that arrives late is dropped whole.** A fix that is no newer
+than the last one says nothing about where the car is now. *Agent,
+Jan. 2.*
+
+**The drawn car trails the real one by about a second.** The map
+glides from each GPS position to the next and never guesses ahead. A
+guess overshoots every stop and is wrong through a bend. Each glide
+lasts 1.15 times the longest of the last five gaps between positions,
+so a receiver that runs late now and then does not leave the car
+standing. *Agent, Jan. 1.* The longest gap replaced a running average
+on Jan. 2. To undo: guess ahead along the road once there is a route
+to follow.
+
+**MapLibre moves the camera between positions by itself.** Each new
+position is one order: move there in about a second. The app's own
+code runs once for each position, not once for each frame. MapLibre
+still works out every frame of the move on the main thread, so a busy
+main thread makes the map stutter. *Agent, Jan. 1.* The last sentence
+was added on Jan. 2. This entry never said otherwise, but a comment in
+the code did, and a second check proved it wrong. The same day, a
+check found the third sentence untrue after Recenter on a drive: each
+new position pushed on the end of the camera's way back, so the app
+drew every frame until the car stopped. The way back now lasts its
+400 milliseconds and no longer, and the sentence holds from then on.
+
+**A drag stops the following, and two fingers cannot tilt or turn the
+map.** The map is always tilted and turned the way the car heads, and
+neither gesture could be done with keys. A pinch zooms. Recenter puts
+the zoom back. *Agent, Jan. 1.*
+
+**Recenter sits just above the map credit,** 18 higher than on screen
+5. The drawing has no credit, and the button would cover half of it.
+The zoom buttons are where the drawing has them, by the middle of the
+pair. *Agent, Jan. 1.*
+
+**Location is asked with our own card first, once.** It is the
+Location card from screen 33, with its words. Allow brings up
+Android's own question. "Skip to the map" and Back put the card away.
+Either way the app never asks again, and Android's own settings are
+the place to change the answer until a settings screen exists. The
+asking itself is the brief's. *Agent, Jan. 1.* The way out was called
+"Not now" until Jan. 2. That promised a later that this version does
+not have.
 
 ## Search and places
 
@@ -293,19 +409,29 @@ can then work side by side without a maze of modules. *Agent, Jan. 1.*
 agent's build can update another's. It protects nothing. The release key
 is Niko's and never comes near the repo. *Agent, Jan. 1.*
 
-**The app keeps two of the map library's five permissions:** internet,
-and network state, which the library reads before it tries a download.
-Android grants both at install and never asks. The two location
-permissions and Wi-Fi state are taken out of the manifest. Location
-comes back when the map follows the car. AndroidX adds a third
-permission of its own, the app's ID followed by
-`.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. It is signature-level, so
-only the app itself can hold it, and the driver never sees it. *Niko,
-Jan. 1.* It was an agent's pick until he confirmed it.
+**The app holds four permissions.** Two are internet, and network
+state, which the map library reads before it tries a download. Android
+grants both at install and never asks. *Niko, Jan. 1.* It was an
+agent's pick until he confirmed it. The other two are location,
+precise and approximate, so that the map can follow the car. The 0.1
+brief decides them: "Ask for location, once, in plain words." Android
+12 and later ignore a request for the precise one alone, so both are
+listed, and the driver sees one question. *The 0.1 brief, Jan. 1.*
+Wi-Fi state, which the map library also lists, stays out of the
+manifest. AndroidX adds a permission of its own, the app's ID followed
+by `.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. It is signature-level,
+so only the app itself can hold it, and the driver never sees it. This
+entry used to say that the app kept two permissions, and that location
+would come back when the map follows the car.
 
 **Spotless with ktlint checks the format,** at 80 columns from
 `.editorconfig`. It is told which files to check, so it does not depend
 on how the Android plugin lays out its folders. *Agent, Jan. 1.*
+
+**GPS comes straight from Android's location manager,** with no
+Google Play services, and only while the app is on the screen. Each fix
+goes through Vela's position filter, cut down to a car's tuning.
+*Agent, Jan. 1.*
 
 **Services are plug-ins.** Search, routes, weather and the pack list
 each sit behind a small interface with a fake for tests. *Agent,
