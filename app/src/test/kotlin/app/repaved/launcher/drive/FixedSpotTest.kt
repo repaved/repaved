@@ -21,7 +21,7 @@ private fun typed(
     accuracy = 0.0,
 )
 
-class CarPositionTest {
+class FixedSpotTest {
     @Test
     fun `reads a spot and a heading`() {
         val berlin = carPositionFrom("52.52, 13.405", "90")
@@ -60,5 +60,12 @@ class CarPositionTest {
         assertNull(carPositionFrom("91,0", null))
         assertNull(carPositionFrom("0,181", null))
         assertNull(carPositionFrom("NaN,0", null))
+    }
+
+    @Test
+    fun `a fixed spot always reports the spot it was given`() {
+        val berlin = typed(52.52, 13.405, 90.0)
+
+        assertEquals(berlin, FixedSpot(berlin).positions.value)
     }
 }
