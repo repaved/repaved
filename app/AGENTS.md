@@ -274,6 +274,11 @@ Each script is drawn one of three ways.
 - Land borders in the shapes are good to about 2 kilometers (1 mile)
   along France and Luxembourg, and to about 5 kilometers (3 miles)
   elsewhere. A road that crosses a shape's edge is outside it.
+- A country can also list plain boxes that lie wholly inside it, as
+  its `core`. The style asks about the boxes first, because a box has
+  five points and a border has hundreds. `MapRegionsTest` fails if a
+  box pokes out of its shape, or if a border town lands on the wrong
+  side.
 
 | Where | Sign |
 | --- | --- |
@@ -314,15 +319,21 @@ Each script is drawn one of three ways.
   out from the other end, so it can fit one way and not the other.
 - **A picture taken before the last tile arrives shows other labels.**
   Until a tile is in, MapLibre draws that patch from a coarser tile,
-  which has fewer names, road signs in other spots and no buildings.
-  Five starts at one spot in Tokyo gave three pictures this way. One
-  had a place name and a street name that the others lacked, and one
-  had "C1" where the others had "Y". A patch with no buildings is the
-  giveaway. A tile can take more than 8 seconds, so a picture script
-  must wait until the map has been still for about 15.
-- Once every tile was in, the picture did not change. Thirteen starts
-  at one crossing, heading 270, were the same: eight with a full cache
-  and five with an empty one.
+  which has fewer names, road signs in other spots and sometimes no
+  buildings. One start over Tokyo had a place name and a street name
+  that the next lacked, in a corner with no buildings. A tile can take
+  more than 8 seconds, so a picture script must wait until the map has
+  been still for about 15.
+- **Where signs crowd, two starts can still differ.** Over one spot in
+  Tokyo, 10 starts gave two pictures, four of one and six of the
+  other, each still for 15 seconds and with every tile in. One had a
+  "C1" sign where the other had "Y", and one "405" more. The cause
+  was not found. The tiles and the style's rules are the same in
+  both, so it is the order in which the engine places signs that want
+  the same room.
+- Where signs do not crowd, the picture did not change. Thirteen
+  starts at one crossing in Naples, heading 270, were the same: eight
+  with a full cache and five with an empty one.
 
 ## Android 10 traps
 
