@@ -8,6 +8,7 @@ commit that brings it in.
 | Project | License | What we took | Where it is |
 | --- | --- | --- | --- |
 | [Kotlin](https://kotlinlang.org), [Jetpack Compose](https://developer.android.com/compose) and AndroidX | Apache-2.0 | The language and the screen toolkit, as libraries | `gradle/libs.versions.toml` |
+| [MapLibre Native](https://github.com/maplibre/maplibre-native) | BSD-2-Clause | The map engine, as a library | `gradle/libs.versions.toml` |
 
 ## Data and services
 

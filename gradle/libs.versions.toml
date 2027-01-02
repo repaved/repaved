@@ -28,6 +28,10 @@ ktlint = "1.8.0"
 activity-compose = "1.13.1"
 compose-bom = "2026.12.00"
 
+# The map. 13.6.1 is the version that ran well on the head unit in
+# another app. Try a newer one only after the first numbers are in.
+maplibre = "13.6.1"
+
 # Tests.
 junit = "4.13.2"
 
@@ -38,6 +42,7 @@ compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-
 compose-foundation = { module = "androidx.compose.foundation:foundation" }
 compose-ui = { module = "androidx.compose.ui:ui" }
 junit = { module = "junit:junit", version.ref = "junit" }
+maplibre = { module = "org.maplibre.gl:android-sdk-opengl", version.ref = "maplibre" }
 
 [plugins]
 

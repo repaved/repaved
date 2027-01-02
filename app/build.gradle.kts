@@ -101,6 +101,7 @@ dependencies {
     implementation(libs.activity.compose)
     implementation(libs.compose.foundation)
     implementation(libs.compose.ui)
+    implementation(libs.maplibre)
 
     testImplementation(libs.junit)
 }
