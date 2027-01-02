@@ -98,7 +98,7 @@ can never be fully private, so here is what each service will get.
 | Online lookup, from 0.5 | What you typed, and only when the map has no good match | Wikipedia, then Wikidata, which checks the result |
 | Directions | Your start, stops and destination | Valhalla, run by the German OpenStreetMap group FOSSGIS |
 | Weather | Your location | Open-Meteo, plus the National Weather Service in the United States |
-| Region packs, from 0.7 | A request for the region pack you chose | GitHub |
+| Region packs, from 0.7 | A request for the list of packs, then one for the pack you chose | GitHub |
 | Country signs | Nothing | Worked out on the head unit from the GPS |
 
 ## The road ahead
