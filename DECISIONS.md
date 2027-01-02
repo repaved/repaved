@@ -156,6 +156,15 @@ Dec. 29.*
 shortened by language or not at all. The first draft handled only the
 United States. *Agent, Jan. 1.*
 
+**The app draws the map credit itself,** as a line that is always
+there, in words from the string file. MapLibre's own credit is a button
+that opens a dialog in the library's words, so it is off, and so is
+its logo. *Agent, Jan. 1.*
+
+**On a bigger screen, the extra room goes to the map.** The room kept
+for the bar and the cards stays the same in dp, and the car keeps its
+share of the height. The drawings cover only 1280x480. *Agent, Jan. 1.*
+
 ## Search and places
 
 These rules were tested on 34 searches in one city and on trips across
@@ -283,6 +292,16 @@ can then work side by side without a maze of modules. *Agent, Jan. 1.*
 **Test builds share one throwaway key that lives in the repo,** so any
 agent's build can update another's. It protects nothing. The release key
 is Niko's and never comes near the repo. *Agent, Jan. 1.*
+
+**The app keeps two of the map library's five permissions:** internet,
+and network state, which the library reads before it tries a download.
+Android grants both at install and never asks. The two location
+permissions and Wi-Fi state are taken out of the manifest. Location
+comes back when the map follows the car. *Agent, Jan. 1.*
+
+**Spotless with ktlint checks the format,** at 80 columns from
+`.editorconfig`. It is told which files to check, so it does not depend
+on how the Android plugin lays out its folders. *Agent, Jan. 1.*
 
 **Services are plug-ins.** Search, routes, weather and the pack list
 each sit behind a small interface with a fake for tests. *Agent,
