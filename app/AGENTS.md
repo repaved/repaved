@@ -387,7 +387,9 @@ Each script is drawn one of three ways.
   "C1" sign where the other had "Y", and one "405" more. The cause
   was not found. The tiles and the style's rules are the same in
   both, so it is the order in which the engine places signs that want
-  the same room.
+  the same room. The "Y" was on an expressway that is still being
+  built, which gets no sign now. Two starts at that spot since then
+  gave one picture, which is too few to call it gone.
 - Where signs do not crowd, the picture did not change. Thirteen
   starts at one crossing in Naples, heading 270, were the same: eight
   with a full cache and five with an empty one.
