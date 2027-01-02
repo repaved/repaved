@@ -352,13 +352,20 @@ Jan. 2.*
 44 KB in all, so a replay needs no file copied to the unit. The release
 build carries none. *Agent, Jan. 1.*
 
-**The log is plain text on the unit, one file a day, kept two weeks.**
-It sits in the app's own storage, in the part that can be read before
-the unit is unlocked, so an early start can write to it. It needs no
-permission and is never sent. If the clock says a day before the
-newest file, the newest file is used: a unit's clock can be wrong for
-the first minute after a cold start, and those lines must not land in
-a file that is about to be deleted. *Agent, Jan. 1.*
+**The log is plain text on the unit, one file for each run of the
+app.** It sits in the app's own storage, in the part that can be read
+before the unit is unlocked, so an early start can write to it. It
+needs no permission and is never sent. *Agent, Jan. 1.* It was one
+file a day until Jan. 2.
+
+**The log never deletes anything because of its date.** A head unit
+often starts with a wrong clock, years behind or ahead, until GPS
+sets it. The first version judged age by the date and could delete
+the first start of a test drive. Now runs are numbered in the order
+they happen, which no clock can change. The log keeps every run of
+the last 16 different days that its runs name, and never more than
+400 runs. For a car driven daily that is two weeks and two days to
+spare. A car driven once a week keeps 16 weeks. *Agent, Jan. 2.*
 
 **Diagnostics opens from one small button on the map, pressed twice.**
 The bar and the About screen that lead to it in the drawing arrive
@@ -386,9 +393,10 @@ it is saved.** "Mark a problem now" writes down where the map was
 looking, because "it looked wrong here" is no use without the place.
 A map error can hold a tile's address too. *Agent, Jan. 1.*
 
-**A crash record is kept for two weeks from the start that found
-it,** not from the time inside it. A unit's clock can be wrong when
-the app crashes. *Agent, Jan. 2.*
+**A crash record is kept as long as the log holds the run that found
+it, and its note stays until someone closes it.** Neither looks at
+the clock, which can be wrong when the app crashes and when it starts
+again. *Agent, Jan. 2.*
 
 **The crash record covers our own code. The map engine's crashes only
 leave a gap.** Catching a crash in native code needs a build tool the
@@ -397,17 +405,27 @@ and says at the next start when a run "ended without a record." A
 power cut looks the same, and a car cuts the power every night, so
 that is a line in the log and not a notice. *Agent, Jan. 1.*
 
-**Optimized builds keep real names, and every build knows its
-commit.** A crash record full of names like "m3" tells the reader
-nothing. File names and line numbers still need the table that the
-build makes, and the same commit makes the same table again, so the
-log says which commit a build came from. It costs about 0.3 MB.
-*Agent, Jan. 1.* To undo: delete `app/proguard-rules.pro`.
+**A crash in an optimized build is read with that build's own
+table. Every build knows its commit.** The optimizer merges classes,
+so a raw trace can name a class that had nothing to do with the
+crash. Only the table that the build wrote, `mapping.txt`, gives the
+real names, files and lines, and it is kept with every car build that
+is handed over. The builds also leave names unshortened, which keeps
+the kind of error readable and costs about 0.3 MB. It does not make a
+raw trace true. Keeping our own code whole would name our own
+methods rightly, for 0.13 MB more, but it stops the optimizer from
+working on that code, and nobody could measure what that costs in
+speed. So it is not done. *Agent, Jan. 2.* It said "optimized builds
+keep real names" until a checker found a trace that named the wrong
+classes. To undo the unshortened names: delete
+`app/proguard-rules.pro`.
 
 **Dropped frames are counted only while the map moves, against the
 screen's own rate.** A still map draws nothing. A move must last three
 frames to count. A map that waits for its next step, as between the
-20 steps a second of a held arrow key, is not dropping frames. Touch
+20 steps a second of a held arrow key, is not dropping frames. A map
+that glides by itself, as when it follows the car, has nothing to
+wait for, so every gap in a glide counts in full. Touch
 to movement runs from Android's time stamp on the finger to the end
 of the first frame that began after it. Memory is the count
 Linux keeps, which includes shared memory and reads higher than
