@@ -9,3 +9,5 @@ How Repaved will work, and how to help build it.
   ten minutes.
 - [Country signs](signs.md): how Repaved picks a turn sign, and how to
   add your country.
+- [Design system](design.md): the colors, the type and the parts that
+  this site is built from.
