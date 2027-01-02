@@ -23,6 +23,7 @@ import { basename, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import ejs from "ejs";
+import MarkdownIt from "markdown-it";
 import commentBlocks from "markdown-it-comment-blocks";
 
 import { screenTemplates, drawScreen } from "./components/screens.js";
@@ -287,6 +288,12 @@ export default async function (eleventyConfig) {
       return (data) => template(data);
     },
   });
+
+  // Eleventy brings an older copy of markdown-it of its own. Hand it
+  // the pinned one, so the pages are rendered by the same version the
+  // tests use. `html` stays on, as in Eleventy's own setup: the
+  // comment blocks are HTML comments.
+  eleventyConfig.setLibrary("md", new MarkdownIt({ html: true }));
 
   eleventyConfig.amendLibrary("md", (md) => {
     md.use(commentBlocks, { namespace: NAMESPACE, components });
