@@ -47,6 +47,21 @@ private val DRIVE =
         fix(DRIVE_BEGAN + 22_000, 52.3),
     )
 
+// The same four moments on a unit whose clock was set back an hour
+// after the second fix, and set right again before the last. The
+// clock time then runs backward, stands still and leaps, while the
+// elapsed time counts evenly.
+private val DRIVE_WITH_A_CLOCK_THAT_JUMPS =
+    listOf(
+        DRIVE[0].copy(time = 1_791_969_160_000),
+        DRIVE[1].copy(time = 1_791_969_161_000),
+        DRIVE[2].copy(time = 1_791_965_562_000),
+        DRIVE[3].copy(time = 1_791_969_182_000),
+    )
+
+// And on a unit that never learned what time it is.
+private val DRIVE_WITH_NO_CLOCK = DRIVE.map { it.copy(time = null) }
+
 // One position, and what the test clock read when it was handed out.
 private data class Seen(
     val at: Long,
@@ -109,6 +124,58 @@ class ReplayTest {
             assertEquals(
                 listOf(0L, 125L, 250L, 2_750L),
                 seen.map { it.at - REPLAY_BEGAN },
+            )
+        }
+
+    @Test
+    fun `keeps time by the elapsed time when the clock jumps`() =
+        runTest {
+            // A replay that kept time by the clock would hand out the
+            // third fix an hour early, which is at once, and the last
+            // one an hour late.
+            val seen = replayed(DRIVE_WITH_A_CLOCK_THAT_JUMPS, NORMAL_SPEED)
+
+            assertEquals(
+                listOf(0L, 1_000L, 2_000L, 22_000L),
+                seen.map { it.at - REPLAY_BEGAN },
+            )
+        }
+
+    @Test
+    fun `keeps time when the clock jumps and the replay is faster`() =
+        runTest {
+            val seen = replayed(DRIVE_WITH_A_CLOCK_THAT_JUMPS, FASTER)
+
+            assertEquals(
+                listOf(0L, 125L, 250L, 2_750L),
+                seen.map { it.at - REPLAY_BEGAN },
+            )
+        }
+
+    @Test
+    fun `keeps time for a drive that has no clock time at all`() =
+        runTest {
+            val seen = replayed(DRIVE_WITH_NO_CLOCK, NORMAL_SPEED)
+
+            assertEquals(
+                listOf(0L, 1_000L, 2_000L, 22_000L),
+                seen.map { it.at - REPLAY_BEGAN },
+            )
+
+            assertEquals(
+                DRIVE.map { it.elapsed - DRIVE_BEGAN },
+                seen.map { it.position.elapsed - REPLAY_BEGAN },
+            )
+        }
+
+    @Test
+    fun `hands the clock time out as recorded, jumps and all`() =
+        runTest {
+            val seen = replayed(DRIVE_WITH_A_CLOCK_THAT_JUMPS, FASTER)
+
+            assertEquals(
+                DRIVE_WITH_A_CLOCK_THAT_JUMPS.map { it.time },
+                seen.map { it.position.time },
             )
         }
 
