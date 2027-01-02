@@ -18,18 +18,36 @@ private const val PARTS_OF_A_SPOT = 2
  */
 val START_POSITION =
     CarPosition(
-        time = 0,
+        elapsed = 0,
+        time = null,
         latitude = 26.14640,
         longitude = -81.79540,
         heading = 0.0,
-        speed = 0.0,
-        accuracy = 0.0,
+        speed = null,
+        accuracy = null,
     )
+
+/**
+ * Reads a heading typed in degrees, and brings it into one full turn.
+ * It returns null when the text is missing or is not a number.
+ */
+private fun headingFrom(text: String?): Double? {
+    val degrees = text?.trim()?.toDoubleOrNull() ?: return null
+
+    if (!degrees.isFinite()) {
+        return null
+    }
+
+    return degrees.mod(FULL_TURN)
+}
 
 /**
  * Reads a spot typed as "latitude,longitude", with the heading in
  * degrees beside it. Test builds use it to look at another city. It
  * returns null when the text is missing or is not a place on Earth.
+ *
+ * A typed spot was never measured. It has no clock time, speed or
+ * accuracy, and it has a heading only when one was typed.
  */
 fun carPositionFrom(
     spot: String?,
@@ -56,19 +74,14 @@ fun carPositionFrom(
         return null
     }
 
-    val degrees = heading?.trim()?.toDoubleOrNull() ?: 0.0
-
-    if (!degrees.isFinite()) {
-        return null
-    }
-
     return CarPosition(
-        time = 0,
+        elapsed = 0,
+        time = null,
         latitude = latitude,
         longitude = longitude,
-        heading = degrees.mod(FULL_TURN),
-        speed = 0.0,
-        accuracy = 0.0,
+        heading = headingFrom(heading),
+        speed = null,
+        accuracy = null,
     )
 }
 

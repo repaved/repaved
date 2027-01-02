@@ -13,13 +13,16 @@ private fun moveCamera(
     position: CarPosition,
     padding: MapPadding,
 ) {
+    // With no heading, the map keeps facing the way it already does.
+    val heading = position.heading ?: map.cameraPosition.bearing
+
     map.cameraPosition =
         CameraPosition
             .Builder()
             .target(LatLng(position.latitude, position.longitude))
             .zoom(MAP_ZOOM)
             .tilt(MAP_TILT)
-            .bearing(position.heading)
+            .bearing(heading)
             .padding(
                 padding.left,
                 padding.top,

@@ -6,19 +6,20 @@ import org.junit.Test
 
 private const val EXACT = 0.0
 
-// A typed spot was never measured, so its time, speed and accuracy
-// are all 0.
+// A typed spot was never measured, so it has no clock time, speed or
+// accuracy.
 private fun typed(
     latitude: Double,
     longitude: Double,
-    heading: Double,
+    heading: Double?,
 ) = CarPosition(
-    time = 0,
+    elapsed = 0,
+    time = null,
     latitude = latitude,
     longitude = longitude,
     heading = heading,
-    speed = 0.0,
-    accuracy = 0.0,
+    speed = null,
+    accuracy = null,
 )
 
 class FixedSpotTest {
@@ -33,13 +34,36 @@ class FixedSpotTest {
     fun `reads a spot south of the equator and west of Greenwich`() {
         val spot = carPositionFrom("-33.8688,-70.65", null)
 
-        assertEquals(typed(-33.8688, -70.65, 0.0), spot)
+        assertEquals(typed(-33.8688, -70.65, null), spot)
     }
 
     @Test
     fun `brings any heading into one full turn`() {
-        assertEquals(350.0, carPositionFrom("0,0", "-10")!!.heading, EXACT)
-        assertEquals(10.0, carPositionFrom("0,0", "370")!!.heading, EXACT)
+        val west = carPositionFrom("0,0", "-10")
+        val east = carPositionFrom("0,0", "370")
+
+        assertEquals(350.0, west!!.heading!!, EXACT)
+        assertEquals(10.0, east!!.heading!!, EXACT)
+    }
+
+    @Test
+    fun `a heading of north is not the same as no heading`() {
+        assertEquals(0.0, carPositionFrom("0,0", "0")!!.heading!!, EXACT)
+        assertNull(carPositionFrom("0,0", null)!!.heading)
+    }
+
+    @Test
+    fun `leaves the heading unknown when it cannot be read`() {
+        assertNull(carPositionFrom("0,0", "north")!!.heading)
+        assertNull(carPositionFrom("0,0", "NaN")!!.heading)
+    }
+
+    @Test
+    fun `the start spot faces north and claims no measurements`() {
+        assertEquals(0.0, START_POSITION.heading!!, EXACT)
+        assertNull(START_POSITION.time)
+        assertNull(START_POSITION.speed)
+        assertNull(START_POSITION.accuracy)
     }
 
     @Test
