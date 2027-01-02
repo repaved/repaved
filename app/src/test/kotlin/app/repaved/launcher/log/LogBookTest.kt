@@ -97,6 +97,23 @@ class LogBookTest {
     }
 
     @Test
+    fun `a look back that fails still leaves the list on the screen`() {
+        val earlier = book()
+
+        earlier.open { emptyList() }
+        earlier.write(LogKind.START)
+
+        val later = book()
+
+        later.open { error("The crash folder could not be read.") }
+
+        assertEquals(
+            listOf(LogKind.START),
+            later.recent.value.map { it.kind },
+        )
+    }
+
+    @Test
     fun `a new start lists what earlier runs wrote`() {
         val earlier = book()
 
