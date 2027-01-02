@@ -5,10 +5,13 @@
 //     node app/map/make.regions.mjs path/to/countries.geojson
 //
 // The one input is Natural Earth's 1:10m countries as GeoJSON, which
-// is in the public domain. It is 13 MB, so it is not in the repo:
+// is in the public domain. It is 13 MB, so it is not in the repo.
+// Take it from release v5.1.2, so that the shapes can be made again
+// the same way:
 //
 //     https://github.com/nvkelso/natural-earth-vector
-//     geojson/ne_10m_admin_0_countries.geojson
+//     tag v5.1.2, geojson/ne_10m_admin_0_countries.geojson
+//     sha256 239eec57ac17f100a11e2536cffc56752c318b50ae765b0918ff7aab4ce8f255
 //
 // It needs Node 22 or later and nothing else. After it, run the style
 // tool, and then the unit tests: MapRegionsTest holds the towns that
@@ -35,8 +38,9 @@ const TIGHT = 0.012;
 // How far a border is nudged once it is thinned, in degrees. Out
 // takes in the towns that sit on the line, and costs little where
 // the neighbor's roads could not be mistaken for ours. In is for
-// the one border where they could: France and Luxembourg write
-// "A 13" the way Germany writes "A 100".
+// the two borders where they could. France and Luxembourg write
+// "A 13" the way Germany writes "A 100". And a road in Ireland within
+// reach of the border would get the United Kingdom's signs.
 const OUT_A_LITTLE = 0.04;
 
 const IN_A_LITTLE = -0.02;
@@ -185,12 +189,20 @@ const IRELAND = [
   [-11.0, 54.5],
 ];
 
-// New Zealand, for street words only.
+// New Zealand, for street words only: the main islands, and the
+// Chatham Islands, which lie past the line where east turns to west.
 const NEW_ZEALAND = [
   [165.5, -48.0],
   [179.5, -48.0],
   [179.5, -33.5],
   [165.5, -33.5],
+];
+
+const CHATHAM_ISLANDS = [
+  [-177.5, -44.7],
+  [-175.5, -44.7],
+  [-175.5, -43.4],
+  [-177.5, -43.4],
 ];
 
 // Australia and Japan have no land border, so each is sea points
@@ -494,7 +506,7 @@ function germany() {
 function unitedKingdom() {
   const border = landBorder("GBR", ["IRL"], 1);
   const shape = closed(
-    nudge(thin(border, TIGHT), "GBR", () => OUT_A_LITTLE),
+    nudge(thin(border, TIGHT), "GBR", () => IN_A_LITTLE),
     AROUND_BRITAIN,
   );
 
@@ -607,7 +619,10 @@ function main() {
     ie: { type: "Polygon", coordinates: [closed(IRELAND)] },
     de: germany(),
     au: { type: "Polygon", coordinates: [closed(AUSTRALIA)] },
-    nz: { type: "Polygon", coordinates: [closed(NEW_ZEALAND)] },
+    nz: {
+      type: "MultiPolygon",
+      coordinates: [[closed(NEW_ZEALAND)], [closed(CHATHAM_ISLANDS)]],
+    },
     jp: { type: "Polygon", coordinates: [closed(JAPAN)] },
   };
   const regions = {};

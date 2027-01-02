@@ -22,10 +22,11 @@ private class Town(
 
 // Towns that the shapes must get right. A border is nudged out a
 // little, so a town that sits on the line itself is in, and so is the
-// town across the bridge from it. Along France and Luxembourg the
-// German border is nudged in, because those two write motorway
-// numbers the way Germany does. There a German town on the line,
-// such as Kehl, is out.
+// town across the bridge from it. Two borders are nudged in: Germany's
+// with France and Luxembourg, which write motorway numbers the way
+// Germany does, and the United Kingdom's with Ireland, so that no
+// Irish road gets the United Kingdom's signs. There a town on the
+// line, such as Kehl or Strabane, is out.
 private val INSIDE =
     mapOf(
         "us" to
@@ -73,15 +74,12 @@ private val INSIDE =
                 Town("Belfast", 54.597, -5.930),
                 Town("Lerwick", 60.155, -1.145),
                 Town("Penzance", 50.118, -5.537),
-                // On the line with Ireland.
+                // A few kilometers in from Ireland.
                 Town("Derry", 54.996, -7.309),
-                Town("Strabane", 54.827, -7.463),
-                Town("Belleek", 54.479, -8.093),
+                Town("Omagh", 54.598, -7.309),
                 Town("Enniskillen", 54.344, -7.632),
-                Town("Aughnacloy", 54.413, -6.979),
                 Town("Armagh", 54.350, -6.655),
                 Town("Newry", 54.175, -6.339),
-                Town("Warrenpoint", 54.100, -6.250),
             ),
         "ie" to
             listOf(
@@ -99,6 +97,7 @@ private val INSIDE =
                 Town("Wellington", -41.287, 174.776),
                 Town("Christchurch", -43.532, 172.636),
                 Town("Invercargill", -46.413, 168.354),
+                Town("Waitangi on the Chatham Islands", -43.950, -176.560),
             ),
         "de" to
             listOf(
@@ -176,6 +175,13 @@ private val OUTSIDE =
                 Town("Dublin", 53.350, -6.260),
                 Town("Drogheda", 53.718, -6.348),
                 Town("Dundalk", 54.000, -6.405),
+                // Ireland, right up to the line.
+                Town("Dundalk's north edge", 54.030, -6.400),
+                Town("Blacklion", 54.291, -7.877),
+                Town("Pettigo", 54.550, -7.830),
+                Town("Lifford", 54.832, -7.483),
+                Town("Bridgend", 55.040, -7.380),
+                Town("Muff", 55.068, -7.269),
                 Town("Monaghan", 54.249, -6.968),
                 Town("Cavan", 53.990, -7.360),
                 Town("Sligo", 54.270, -8.470),
