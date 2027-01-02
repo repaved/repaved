@@ -127,4 +127,46 @@ class MapCameraTest {
         assertTrue(closeEnoughToGlide(near, car))
         assertFalse(closeEnoughToGlide(far, car))
     }
+
+    @Test
+    fun `one screen pixel covers about half a meter in Berlin`() {
+        val view = followView(CarPlace(52.5163, 13.3777, 0.0), 0.0)
+
+        // At zoom 17.1 and 52.5 degrees north, one of the map's own
+        // pixels covers 0.34 meters. A screen pixel is 0.67 of one.
+        assertEquals(0.34, metersPerScreenPixel(view, 1f), 0.01)
+        assertEquals(0.51, metersPerScreenPixel(view, 0.67f), 0.01)
+    }
+
+    @Test
+    fun `a place just behind the car is drawn and one far behind is not`() {
+        // The camera looks at the car and faces north.
+        val view = followView(CarPlace(52.5163, 13.3777, 0.0), 0.0)
+        val perPixel = metersPerScreenPixel(view, MAP_SCALE)
+        val degreesPerMeter = 1.0 / 110_540.0
+
+        // The bottom edge of a screen 480 high is about 0.36 heights
+        // behind the car. That is on the screen, so it is drawn.
+        val atEdge = 52.5163 - 480 * 0.36 * perPixel * degreesPerMeter
+
+        assertFalse(liesBehindCamera(view, atEdge, 13.3777, 480f, MAP_SCALE))
+
+        // A whole height behind is near the camera itself.
+        val far = 52.5163 - 480 * 1.0 * perPixel * degreesPerMeter
+
+        assertTrue(liesBehindCamera(view, far, 13.3777, 480f, MAP_SCALE))
+    }
+
+    @Test
+    fun `a place far ahead or to the side is never called behind`() {
+        val view = followView(CarPlace(52.5163, 13.3777, 90.0), 0.0)
+
+        // The camera faces east. Two kilometers east is ahead, and
+        // two kilometers north is to the side.
+        assertFalse(liesBehindCamera(view, 52.5163, 13.4072, 480f, MAP_SCALE))
+        assertFalse(liesBehindCamera(view, 52.5344, 13.3777, 480f, MAP_SCALE))
+
+        // Two kilometers west is behind.
+        assertTrue(liesBehindCamera(view, 52.5163, 13.3482, 480f, MAP_SCALE))
+    }
 }
