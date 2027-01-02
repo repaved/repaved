@@ -1,0 +1,44 @@
+# Every version number in the build lives here, exact. No ranges and no
+# "latest". These were the current stable releases on Jan. 1, 2027.
+
+[versions]
+
+# The Android versions we build for. 29 is Android 10, the head unit's.
+# Compose 1.13 needs to be compiled against 37.1 or later.
+sdk-min = "29"
+sdk-compile-major = "37"
+sdk-compile-minor = "2"
+sdk-target = "37"
+
+# The app's own version.
+app-code = "1"
+app-name = "0.1.0"
+
+# The Java level that the code is compiled to. The build itself runs on
+# JDK 21.
+java = "17"
+
+# Build tools.
+android-gradle-plugin = "9.5.3"
+kotlin = "2.5.0"
+
+# What ships in the app.
+activity-compose = "1.13.1"
+compose-bom = "2026.12.00"
+
+# Tests.
+junit = "4.13.2"
+
+[libraries]
+
+activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-compose" }
+compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
+compose-foundation = { module = "androidx.compose.foundation:foundation" }
+compose-ui = { module = "androidx.compose.ui:ui" }
+junit = { module = "junit:junit", version.ref = "junit" }
+
+[plugins]
+
+android-application = { id = "com.android.application", version.ref = "android-gradle-plugin" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
