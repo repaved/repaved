@@ -205,6 +205,20 @@ private fun let(
 
 private fun number(value: Any?): Double = value as Double
 
+// Text sorts by its letters, and numbers by their size. This says
+// where the left one falls: below zero for before, zero for the
+// same, above zero for after.
+private fun order(
+    left: Any?,
+    right: Any?,
+): Int {
+    if (left is String && right is String) {
+        return left.compareTo(right)
+    }
+
+    return number(left).compareTo(number(right))
+}
+
 private fun run(
     rule: JsonElement,
     scope: Scope,
@@ -267,7 +281,15 @@ private fun run(
         }
 
         "<=" -> {
-            inputs().let { (left, right) -> number(left) <= number(right) }
+            inputs().let { (left, right) -> order(left, right) <= 0 }
+        }
+
+        "<" -> {
+            inputs().let { (left, right) -> order(left, right) < 0 }
+        }
+
+        ">=" -> {
+            inputs().let { (left, right) -> order(left, right) >= 0 }
         }
 
         "-" -> {

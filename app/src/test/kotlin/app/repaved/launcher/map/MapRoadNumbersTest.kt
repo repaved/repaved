@@ -19,6 +19,12 @@ private val MORRISTOWN = 40.7968 to -74.4815
 
 private val TORONTO = 43.6532 to -79.3832
 
+private val MEXICO_CITY = 19.4326 to -99.1332
+
+private val MUNICH = 48.1372 to 11.5755
+
+private val HONG_KONG = 22.2800 to 114.1588
+
 private val BERLIN = 52.5170 to 13.3889
 
 private val PARIS = 48.8566 to 2.3522
@@ -280,9 +286,96 @@ class MapRoadNumbersTest {
     }
 
     @Test
+    fun `a number of seven or eight letters still gets a plate`() {
+        assertEquals(
+            Sign("sh-plain-7", "St 2080", BLACK),
+            sign(road("St 2080", "secondary", MUNICH)),
+        )
+        assertEquals(
+            Sign("sh-plain-7", "MEX 85D", BLACK),
+            sign(road("MEX 85D", "motorway", MEXICO_CITY)),
+        )
+        assertEquals(
+            Sign("sh-blue-7", "A308(M)", WHITE),
+            sign(road("A308(M)", "motorway", LONDON)),
+        )
+        assertEquals(
+            Sign("sh-blue-8", "A4200(M)", WHITE),
+            sign(road("A4200(M)", "motorway", LONDON)),
+        )
+    }
+
+    @Test
     fun `a number too long for any plate gets no sign`() {
         assertEquals(null, sign(road("Ruta 40 Sur", "primary", SEOUL)))
-        assertEquals(null, sign(road("A4200(M)", "motorway", LONDON)))
+        assertEquals(null, sign(road("A 4200 (M)", "motorway", LONDON)))
+    }
+
+    @Test
+    fun `a German number too long for its sign gets none, not a missing one`() {
+        assertEquals(null, sign(road("B 173 (alt)", "primary", BERLIN)))
+        assertEquals(
+            Sign("sh-yellow-4", "173a", BLACK),
+            sign(road("B 173a", "primary", BERLIN)),
+        )
+        assertEquals(
+            Sign("sh-blue-4", "281a", WHITE),
+            sign(road("A 281a", "motorway", BERLIN)),
+        )
+    }
+
+    @Test
+    fun `only a road for cars that is big enough gets a sign`() {
+        // Tokyo Station's platforms and footways are numbered in the
+        // tiles, and so is a footbridge in Hong Kong.
+        for (kind in listOf("path", "rail", "transit", "track", "service")) {
+            assertEquals(kind, null, sign(road("5", kind, TOKYO)))
+            assertEquals(kind, null, sign(road("M1", kind, SYDNEY)))
+            assertEquals(kind, null, sign(road("A 100", kind, BERLIN)))
+            assertEquals(kind, null, sign(road("A40", kind, LONDON)))
+        }
+
+        assertEquals(null, sign(road("KS49", "path", HONG_KONG)))
+
+        // Small local streets carry numbers on paper, not on the road.
+        assertEquals(null, sign(road("L1562", "minor", DUBLIN)))
+        assertEquals(null, sign(road("L1562", "tertiary", DUBLIN)))
+        assertEquals(null, sign(road("405", "tertiary", TOKYO)))
+    }
+
+    @Test
+    fun `a road that is not open yet gets no sign`() {
+        val kinds = listOf("motorway_construction", "trunk_construction")
+
+        for (kind in kinds) {
+            assertEquals(kind, null, sign(road("Y", kind, TOKYO)))
+            assertEquals(kind, null, sign(road("A 100", kind, BERLIN)))
+            assertEquals(kind, null, sign(road("M8", kind, SYDNEY)))
+            assertEquals(
+                kind,
+                null,
+                sign(road("75", kind, DENVER, "us-interstate")),
+            )
+        }
+    }
+
+    @Test
+    fun `a number in letters too wide for a plate gets no sign`() {
+        assertEquals(null, sign(road("総武1", "motorway", TOKYO)))
+        assertEquals(null, sign(road("首都高速", "motorway", TOKYO)))
+        assertEquals(null, sign(road("国道1号", "trunk", SEOUL)))
+    }
+
+    @Test
+    fun `a number in Greek or Russian letters gets a plate`() {
+        assertEquals(
+            Sign("sh-plain-3", "ΕΟ8", BLACK),
+            sign(road("ΕΟ8", "primary", SEOUL)),
+        )
+        assertEquals(
+            Sign("sh-plain-4", "М-10", BLACK),
+            sign(road("М-10", "trunk", SEOUL)),
+        )
     }
 
     @Test

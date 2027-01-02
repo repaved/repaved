@@ -29,13 +29,13 @@ const SHAPE_HEIGHT = 88;
 const EDGE = 8;
 
 // Plates: plain rectangles with round corners, in one width for each
-// length of number from 2 to 6 letters. A shorter number uses the
+// length of number from 2 to 8 letters. A shorter number uses the
 // narrowest. The style leaves out a number that is longer.
 const PLATE_HEIGHT = 72;
 
 const PLATE_CORNER = 14;
 
-const PLATE_LENGTHS = [2, 3, 4, 5, 6];
+const PLATE_LENGTHS = [2, 3, 4, 5, 6, 7, 8];
 
 // Room for one letter, and for the two ends of a plate.
 const LETTER_WIDTH = 22;

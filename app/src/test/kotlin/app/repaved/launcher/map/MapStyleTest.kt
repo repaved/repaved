@@ -20,7 +20,12 @@ private const val DEVICE_FONTS = "file:///system/fonts/"
 
 // A plate's picture is named for its color and the length of the
 // number on it, such as "sh-green-3".
-private val PLATE_LENGTHS = 2..6
+private val PLATE_LENGTHS = 2..8
+
+private val NAME_LAYERS = listOf("street-name", "main-road-name")
+
+// The lab's signs for the United States, which it drew above names.
+private val LAB_SIGNS = listOf("shield-county", "shield-us", "shield-i")
 
 private fun texts(rule: JsonElement?): List<String> {
     if (rule == null) {
@@ -88,6 +93,27 @@ class MapStyleTest {
             layers(day).map { it.get("id").asString },
             layers(night).map { it.get("id").asString },
         )
+    }
+
+    @Test
+    fun `street names are placed before the new road signs`() {
+        for (file in STYLES) {
+            val ids = layers(readStyle(file)).map { it.get("id").asString }
+            val firstName = NAME_LAYERS.minOf { name -> ids.indexOf(name) }
+            val signs = ids.filter { id -> id.startsWith("shield-") }
+
+            // The engine places the layers on top first. A sign that
+            // sits below the names can never take a name's room.
+            for (sign in signs - LAB_SIGNS.toSet()) {
+                assertTrue(
+                    "$file has $sign above a street name",
+                    ids.indexOf(sign) < firstName,
+                )
+            }
+
+            assertTrue(signs.containsAll(LAB_SIGNS))
+            assertTrue(signs.size > LAB_SIGNS.size)
+        }
     }
 
     @Test

@@ -382,14 +382,31 @@ const GERMAN_ENDINGS = [
   ["Strasse", "Str."],
 ];
 
-// Road numbers. A number longer than this gets no sign.
-const LONGEST_NUMBER = 6;
+// Road numbers. A sign goes only on a road that the style draws for
+// cars and that is big enough to carry a number on the road itself.
+// The tiles also number footpaths, steps, platforms, rail lines, roads
+// still being built and small local streets, and none of those get a
+// sign.
+const SIGNED_ROADS = ["motorway", "trunk", "primary", "secondary"];
+
+// A number longer than this gets no sign. The widest plate is made
+// for this many letters.
+const LONGEST_NUMBER = 8;
 
 // The longest number that fits a sign with a shape of its own.
 const LONGEST_IN_SHAPE = 3;
 
 // The narrowest plate is made for this many letters.
 const SHORTEST_PLATE = 2;
+
+// The first letter past Latin, Greek and Cyrillic. The plates are
+// sized for those three. A number with a letter from here on, such as
+// a Japanese one, would run off its plate, so it gets no sign.
+const FIRST_WIDE_LETTER = "\u0530";
+
+// How far apart signs repeat along a road outside the United States,
+// in pixels. The lab's American signs keep their own spacing.
+const SIGN_SPACING = 900;
 
 const SIGN_WHITE = "#ffffff";
 
@@ -1021,6 +1038,33 @@ function fits(text, longest) {
   return ["<=", ["length", text], longest];
 }
 
+// Whether every letter is one that the plates are sized for. Text
+// sorts by its letters, so a letter is before another when it sorts
+// lower. Past the end of the text there is nothing, which sorts
+// lowest of all.
+function isPlateText(text) {
+  const letters = [];
+
+  for (let at = 0; at < LONGEST_NUMBER; at += 1) {
+    letters.push(["<", ["slice", text, at, at + 1], FIRST_WIDE_LETTER]);
+  }
+
+  return ["all", ...letters];
+}
+
+// Whether this text can go on a sign on this road: the road is one
+// that gets signs, and the text is short and in letters that fit.
+// The quick checks come first.
+function canBeSigned(text) {
+  return [
+    "all",
+    ["has", "ref"],
+    isClass(...SIGNED_ROADS),
+    fits(text, LONGEST_NUMBER),
+    isPlateText(text),
+  ];
+}
+
 // The picture of a plate in one color, wide enough for the number.
 function plate(color, text) {
   const length = ["max", SHORTEST_PLATE, ["length", text]];
@@ -1085,15 +1129,18 @@ function shieldLayer({ id, filter, text, icon, color, spacing }) {
 }
 
 // The United States. Its tiles say which roads are interstates and
-// U.S. highways, so those two need no place check.
+// U.S. highways, so those two need no place check. These are the
+// lab's signs. They are drawn above street names, as the lab had
+// them, and so they are placed first and may take a name's room.
 function americanShields() {
   const ref = ["get", "ref"];
+  const isRoad = isClass(...SIGNED_ROADS);
   const isNetwork = (network) => ["==", ["get", "network"], network];
 
   return [
     shieldLayer({
       id: "shield-county",
-      filter: isCountyRoad(),
+      filter: ["all", isRoad, isCountyRoad()],
       text: ["slice", ref, 3],
       icon: "sh-cr",
       color: "#ffd84a",
@@ -1101,7 +1148,7 @@ function americanShields() {
     }),
     shieldLayer({
       id: "shield-us",
-      filter: isNetwork("us-highway"),
+      filter: ["all", isRoad, isNetwork("us-highway")],
       text: ref,
       icon: "sh-us",
       color: "#111111",
@@ -1109,7 +1156,7 @@ function americanShields() {
     }),
     shieldLayer({
       id: "shield-i",
-      filter: isNetwork("us-interstate"),
+      filter: ["all", isRoad, isNetwork("us-interstate")],
       text: ref,
       icon: "sh-i",
       color: "#ffffff",
@@ -1119,19 +1166,28 @@ function americanShields() {
 }
 
 // Germany: a blue sign for the Autobahn and a yellow plate for
-// federal roads. Both show the number without its letter.
+// federal roads. Both show the number without its letter. A number
+// too long for the Autobahn's own shape goes on a blue plate.
 function germanShield() {
   const number = ["var", "r"];
   const digits = ["slice", number, 2];
   const isAutobahn = startsWith(number, "A ");
+  const fitsShape = fits(digits, LONGEST_IN_SHAPE);
 
   return shieldLayer({
     id: "shield-de",
-    filter: withNumber(["all", ["has", "ref"], isGermanNumber()]),
+    filter: withNumber(["all", canBeSigned(digits), isGermanNumber()]),
     text: withNumber(digits),
-    icon: withNumber(["case", isAutobahn, "sh-de-a", plate("yellow", digits)]),
+    icon: withNumber([
+      "case",
+      ["all", isAutobahn, fitsShape],
+      "sh-de-a",
+      isAutobahn,
+      plate("blue", digits),
+      plate("yellow", digits),
+    ]),
     color: withNumber(["case", isAutobahn, SIGN_WHITE, SIGN_BLACK]),
-    spacing: 620,
+    spacing: SIGN_SPACING,
   });
 }
 
@@ -1139,12 +1195,11 @@ function germanShield() {
 // for main roads, and black on white for the rest.
 function britishShield() {
   const number = ["var", "r"];
-  const isShort = fits(number, LONGEST_NUMBER);
   const kind = ["get", "class"];
 
   return shieldLayer({
     id: "shield-uk",
-    filter: withNumber(["all", ["has", "ref"], isShort, isIn("uk")]),
+    filter: withNumber(["all", canBeSigned(number), isIn("uk")]),
     text: withNumber(number),
     icon: withNumber([
       "match",
@@ -1164,7 +1219,7 @@ function britishShield() {
       SIGN_YELLOW,
       SIGN_BLACK,
     ],
-    spacing: 620,
+    spacing: SIGN_SPACING,
   });
 }
 
@@ -1173,8 +1228,7 @@ function britishShield() {
 // those get the plain plate.
 function australianShield() {
   const number = ["var", "r"];
-  const isShort = fits(number, LONGEST_NUMBER);
-  const isOurs = ["all", ["has", "ref"], isShort, isAustralianNumber()];
+  const isOurs = ["all", canBeSigned(number), isAustralianNumber()];
 
   return shieldLayer({
     id: "shield-au",
@@ -1182,7 +1236,7 @@ function australianShield() {
     text: withNumber(number),
     icon: withNumber(plate("green", number)),
     color: SIGN_YELLOW,
-    spacing: 620,
+    spacing: SIGN_SPACING,
   });
 }
 
@@ -1194,16 +1248,14 @@ function australianShield() {
 function japaneseShield() {
   const number = ["var", "r"];
   const kind = ["get", "class"];
-  const isShort = fits(number, LONGEST_NUMBER);
   const fitsShape = fits(number, LONGEST_IN_SHAPE);
   const isPlain = ["all", startsWithDigit(number), ["!=", kind, "motorway"]];
-  const local = ["primary", "secondary", "tertiary"];
   const isNational = ["all", isPlain, fitsShape, ["==", kind, "trunk"]];
-  const isLocal = ["all", isPlain, fitsShape, isClass(...local)];
+  const isLocal = ["all", isPlain, fitsShape, isClass("primary", "secondary")];
 
   return shieldLayer({
     id: "shield-jp",
-    filter: withNumber(["all", ["has", "ref"], isShort, isIn("jp")]),
+    filter: withNumber(["all", canBeSigned(number), isIn("jp")]),
     text: withNumber(number),
     icon: withNumber([
       "case",
@@ -1225,7 +1277,7 @@ function japaneseShield() {
       SIGN_BLACK,
       SIGN_WHITE,
     ]),
-    spacing: 620,
+    spacing: SIGN_SPACING,
   });
 }
 
@@ -1244,22 +1296,24 @@ function plainShield() {
     isIn("uk"),
     isIn("jp"),
   ];
-  const isShort = fits(number, LONGEST_NUMBER);
 
   return shieldLayer({
     id: "shield-plain",
-    filter: withNumber(["all", ["has", "ref"], isShort, ["!", isSigned]]),
+    filter: withNumber(["all", canBeSigned(number), ["!", isSigned]]),
     text: withNumber(number),
     icon: withNumber(plate("plain", number)),
     color: SIGN_BLACK,
-    spacing: 620,
+    spacing: SIGN_SPACING,
   });
 }
 
-function shieldLayers() {
+// The signs for everywhere but the United States. They sit below the
+// street names in the style. The engine places what is on top first,
+// so a name always gets its room, and a sign goes only where there is
+// room left.
+function worldShields() {
   return [
     plainShield(),
-    ...americanShields(),
     germanShield(),
     britishShield(),
     australianShield(),
@@ -1306,8 +1360,9 @@ function makeStyle(time) {
       waterNameLayer(colors),
       ...townLayers(colors),
       ...PLACES.map((place) => placeLayer(place, colors, time)),
+      ...worldShields(),
       ...roadNameLayers(colors),
-      ...shieldLayers(),
+      ...americanShields(),
     ],
     name: `Repaved ${time}`,
     glyphs: GLYPHS,
