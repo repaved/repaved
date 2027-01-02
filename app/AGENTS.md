@@ -59,7 +59,7 @@ in `app/src/test/kotlin/` under the same package names.
 
 | File | What it does | Who changes it in 0.1 |
 | --- | --- | --- |
-| `MainActivity.kt` | Starts the app and lists where positions can come from | Steps 3 and 4 each add one line to that list, under the comment that names their source. |
+| `MainActivity.kt` | Starts the app and lists where positions can come from. GPS is last and always there. | Steps 3 and 4 each add one line to that list, under the comment that names their source. |
 | `Screens.kt` | Everything the app shows. The map alone for now. | Step 5, for Diagnostics and the way to open it |
 | `TestStart.kt` | Reads a test build's start settings, below | Step 4, to start a replay |
 | `RepavedApp.kt` | Runs before any screen. Empty for now. | Step 5, for the crash record |
@@ -82,11 +82,17 @@ in `app/src/test/kotlin/` under the same package names.
 | `drive/CarPositionSource.kt` | What the map reads positions from. It may have none yet. | Nobody. GPS and replay each implement it. |
 | `drive/FixedSpot.kt` | A source that never moves, the start spot, and the reader for a typed spot | Nobody |
 | `drive/GpsSource.kt` | Positions from the unit's GPS. `positions` is steadied. `fixes` is raw, for a recording. | Step 3 made it |
-| `drive/SteadyCar.kt`, `PositionFilter.kt` | Turn raw fixes into a position that does not jump, creep or spin. Plain math, so a replay can use them. | Step 3 made them |
+| `drive/SteadyCar.kt`, `Standstill.kt`, `PositionFilter.kt` | Turn raw fixes into a position that does not jump, creep or spin. `Standstill` decides from several fixes whether the car stands. Plain math. | Step 3 made them |
+| `drive/Steadied.kt` | Wraps any source of raw positions, such as a replay, so that they go through `SteadyCar` | Step 3 made it |
 | `drive/CarPositionAge.kt` | Lets a source say that its position has gone old. The map then draws the car in gray. | Step 3 made it |
 | `look/Palette.kt`, `Sizes.kt`, `Type.kt` | Colors, named sizes and text styles | Shared. Add, do not reorder. |
 | `look/Press.kt`, `FocusRing.kt`, `FocusAtOpen.kt`, `Arrow.kt` | A button with our focus ring, the ring itself, focus when a screen opens, and the small arrow | Shared. Use them for any new control. |
 
+- **Give a private class a name that no other file in its package
+  uses, tests included.** A private class still gets a plain name
+  once it is compiled. A test's private `Spot` took the place of the
+  app's private `Spot` at run time, with no error, and the car landed
+  in another city.
 - New work gets new files. GPS is step 3's, in `drive/`. Recording and
   replay are step 4's, in `drive/`. Everything in `log/` is step 5's.
   That folder has no file yet, so make it with the first one.
@@ -235,7 +241,12 @@ What the app has for this, and what was learned building it:
   `map/MapEngine.kt`, because it laid a pale haze over the whole map.
 - While the map follows the car, each new position is one
   `easeCamera` call, and MapLibre moves the camera between positions
-  by itself. Nothing sets the camera on every frame.
+  by itself. The app's own code does not run on every frame.
+- **MapLibre works out every frame of a camera move on the main
+  thread.** A second check held the main thread for 600 milliseconds
+  during a move, and the map stood for as long. Keep work off the
+  main thread while the car drives. MapLibre's own answer to "where does the camera look"
+  also lags behind during a move, so do not aim anything by it then.
 - A drag, a pinch or a map key stops the following. MapLibre reports a
   move that a person started, and `map/MapFollow.kt` listens for that.
   Two-finger tilt and rotation are switched off there.
@@ -313,12 +324,15 @@ tool in `~/.android/`. Pass `--no-metrics` every time, or do not run
 them at all.
 
 This recipe needs none of them. The emulator is described by two small
-files that you write by hand, in a folder under `/tmp`.
+files that you write by hand, in a folder of your own on a disk. Name
+it after your branch. Do not put it under `/tmp`: on some machines
+`/tmp` is memory, and an emulator's files start at a quarter of a
+gigabyte and grow.
 
 ```bash
 SDK=$HOME/Android/Sdk
 export ANDROID_HOME=$SDK ANDROID_SDK_ROOT=$SDK
-export ANDROID_AVD_HOME=/tmp/repaved-app-map/avd
+export ANDROID_AVD_HOME=/var/tmp/repaved-app-map/avd
 
 mkdir -p "$ANDROID_AVD_HOME/app-map.avd"
 
@@ -335,8 +349,7 @@ tag.id=default
 abi.type=x86_64
 hw.cpu.arch=x86_64
 hw.cpu.ncore=4
-hw.ramSize=3600
-disk.dataPartition.size=2G
+hw.ramSize=2048
 hw.lcd.width=1280
 hw.lcd.height=480
 hw.lcd.density=160
@@ -346,9 +359,14 @@ hw.gpu.enabled=yes
 hw.gpu.mode=host
 EOF
 
-"$SDK/emulator/emulator" -avd app-map -port 5556 \
+"$SDK/emulator/emulator" -avd app-map -port 5556 -memory 2048 \
   -no-window -no-audio -no-snapshot -gpu host -no-metrics
 ```
+
+The emulator gets 2 GB. The head unit has 3.6 GB, but several
+emulators share one computer, and the map runs in 2. The recipe used
+to set the data partition to 2 GB as well. That line did nothing: the
+partition comes out at 5.8 GB with it or without it.
 
 The last command runs until the emulator stops, so start it in the
 background. The emulator is up after 10 to 25 seconds, when this prints
@@ -399,8 +417,10 @@ version restarts the server that every agent shares.
   40 pixels differ, and none by more than 8 levels of color out of
   255. So ignore any pixel that moved by 8 levels or less, and look at
   what is left. A count of pixels that differ tells you nothing.
-- After the emulator has stopped, delete `/tmp/repaved-app-map`, and
-  the one file that the emulator leaves in the home folder,
+- Stop the emulator whenever you are not checking something, and
+  look at the computer's free memory before you start it.
+- After the emulator has stopped, delete `/var/tmp/repaved-app-map`,
+  and the one file that the emulator leaves in the home folder,
   `~/.android/modem-nv-ram-5556`.
 
 ### A drive, from a computer
@@ -414,7 +434,7 @@ heading as well. Start the emulator with two more options, and a port
 of your own:
 
 ```bash
-"$SDK/emulator/emulator" -avd app-map -port 5556 \
+"$SDK/emulator/emulator" -avd app-map -port 5556 -memory 2048 \
   -grpc 8556 -grpc-use-token \
   -no-window -no-audio -no-snapshot -gpu host -no-metrics
 ```
