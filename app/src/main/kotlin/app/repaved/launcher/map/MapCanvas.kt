@@ -43,7 +43,15 @@ private fun newMapView(context: Context): MapView {
             .logoEnabled(false)
             .compassEnabled(false)
 
-    return MapView(context, options)
+    val mapView = MapView(context, options)
+
+    // The map takes focus at the first key press, so that arrow keys
+    // can move it. Android then lays its stock highlight over any
+    // focused view, which put a pale haze over the whole map. The
+    // launcher draws its own focus ring, so the stock one is off.
+    mapView.defaultFocusHighlightEnabled = false
+
+    return mapView
 }
 
 private fun passOn(
