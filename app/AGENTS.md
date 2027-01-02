@@ -2,9 +2,10 @@
 
 `app.repaved.launcher`, a home screen for cars.
 
-**Built so far:** the project, and our map on the screen at a fixed
-spot in day and night colors. That is steps 1 and 2 of 0.1. It is a
-plain app, not a home screen yet. Nothing has run on a head unit.
+**Built so far:** the project, and our map on the screen in day and
+night colors, following the car by GPS. That is steps 1 to 3 of 0.1.
+It is a plain app, not a home screen yet. Nothing has run on a head
+unit.
 
 ## Commands
 
@@ -62,10 +63,16 @@ in `app/src/test/kotlin/` under the same package names.
 | `Screens.kt` | Everything the app shows. The map alone for now. | Step 5, for Diagnostics and the way to open it |
 | `TestStart.kt` | Reads a test build's start settings, below | Step 4, to start a replay |
 | `RepavedApp.kt` | Runs before any screen. Empty for now. | Step 5, for the crash record |
-| `map/MapScreen.kt` | The map with the credit on top | Step 3, for zoom and Recenter |
+| `map/MapScreen.kt` | The map with the car, the credit, and zoom and Recenter on top | Step 3, for zoom and Recenter |
 | `map/MapCanvas.kt` | Puts the map's parts together | Shared. One line for each new part, such as step 5's frame timer. |
 | `map/MapCameraEffect.kt` | Keeps the camera on the car | Step 3 |
-| `map/MapCamera.kt` | Zoom, tilt, scale, and the padding that places the car | Step 3 |
+| `map/MapCamera.kt` | Zoom, tilt, scale, the padding that places the car, and what the camera looks at | Step 3 |
+| `map/MapFollow.kt` | Whether the map follows the car. Drags, keys, zoom and Recenter all go through it. | Step 3 made it |
+| `map/CarGlide.kt` | Moves the car smoothly from one position to the next | Step 3 made it |
+| `map/MapCar.kt` | Draws the car's arrow, blue or gray | Step 3 made it |
+| `map/MapControls.kt` | Zoom and Recenter | Step 3 made it |
+| `map/MapKeys.kt` | The map as one stop for the arrow keys, and who is next to whom | Step 3 made it |
+| `map/LocationQuestion.kt` | Asks for location, once | Step 3 made it |
 | `map/MapNight.kt` | Picks day or night colors. Follows the system for now. | Step 5, for the switch |
 | `map/MapEngine.kt` | Makes MapLibre's view and sets its options | Step 6, for the letters that DINish lacks |
 | `map/MapStyle.kt` | Loads the style and its icons from the app's files | Step 6 |
@@ -74,7 +81,11 @@ in `app/src/test/kotlin/` under the same package names.
 | `drive/CarPosition.kt` | One moment of a drive: two times, place, heading, speed, accuracy. What is not known is null. | Nobody. Steps 3 and 4 both build on it. |
 | `drive/CarPositionSource.kt` | What the map reads positions from. It may have none yet. | Nobody. GPS and replay each implement it. |
 | `drive/FixedSpot.kt` | A source that never moves, the start spot, and the reader for a typed spot | Nobody |
+| `drive/GpsSource.kt` | Positions from the unit's GPS. `positions` is steadied. `fixes` is raw, for a recording. | Step 3 made it |
+| `drive/SteadyCar.kt`, `PositionFilter.kt` | Turn raw fixes into a position that does not jump, creep or spin. Plain math, so a replay can use them. | Step 3 made them |
+| `drive/CarPositionAge.kt` | Lets a source say that its position has gone old. The map then draws the car in gray. | Step 3 made it |
 | `look/Palette.kt`, `Sizes.kt`, `Type.kt` | Colors, named sizes and text styles | Shared. Add, do not reorder. |
+| `look/Press.kt`, `FocusRing.kt`, `FocusAtOpen.kt`, `Arrow.kt` | A button with our focus ring, the ring itself, focus when a screen opens, and the small arrow | Shared. Use them for any new control. |
 
 - New work gets new files. GPS is step 3's, in `drive/`. Recording and
   replay are step 4's, in `drive/`. Everything in `log/` is step 5's.
@@ -168,6 +179,27 @@ were written for the same toolkit. Follow them. The short version:
 - Menus and dialogs need a container that accepts focus right away. The
   stock ones do not.
 
+What the app has for this, and what was learned building it:
+
+- `Press` in `look/Press.kt` is the button. It takes a tap or Enter,
+  can be reached with the arrows, and shows the ring. Build every new
+  control from it.
+- The ring shows only while `keysInUse()` is true, which ends at the
+  next touch. A focus stop made with `focusable()` keeps the focus
+  after a touch, so check `keysInUse()` before you draw a ring.
+- `FocusAtOpen` puts the focus on one control when a screen or a card
+  opens. It asks again until the focus lands. One request, made as the
+  screen opens, can be lost.
+- The map screen gives each control its neighbors by hand, with
+  `focusProperties`, so every arrow leads somewhere that was chosen.
+  An arrow with no neighbor gets `FocusRequester.Cancel` and stays
+  put. Left and right are named by where they lead, `towardCards` and
+  `towardBar`, so a driver on the right gets the mirror image.
+- A control that goes away while it holds the focus must hand the
+  focus on first. Recenter hands it to the map.
+- Back closes the newest thing first: the location card, then moving
+  the map with keys, then a dragged map. Use `BackHandler` for it.
+
 ## Map
 
 - The style that ships is in `app/src/main/assets/map/`. Change it
@@ -193,10 +225,24 @@ were written for the same toolkit. Follow them. The short version:
   "α Ααα", and Seoul, Cairo and Tokyo show little more than digits and
   icons. Berlin, London, Sydney and Moscow draw right. Step 6 of 0.1
   decides what fills in. The gap is far wider than Tokyo.
-- The map takes focus at the first press of an arrow key, and the
-  arrows then move it. Android's stock focus highlight is switched off
-  for the map view in `map/MapEngine.kt`, because it laid a pale haze
-  over the whole map. The launcher's own focus ring is step 3's work.
+- MapLibre's own view takes the arrow keys and moves the map with
+  them, so no key reaches a button. It switches that on when it builds
+  the map, after the view is made. `leaveKeysToTheLauncher` in
+  `map/MapKeys.kt` switches it off once the map is ready. The map is
+  then one focus stop of our own: Enter starts moving it, the arrows
+  move it, and Enter or Back ends it.
+- Android's stock focus highlight is switched off for the map view in
+  `map/MapEngine.kt`, because it laid a pale haze over the whole map.
+- While the map follows the car, each new position is one
+  `easeCamera` call, and MapLibre moves the camera between positions
+  by itself. Nothing sets the camera on every frame.
+- A drag, a pinch or a map key stops the following. MapLibre reports a
+  move that a person started, and `map/MapFollow.kt` listens for that.
+  Two-finger tilt and rotation are switched off there.
+- The car's arrow is drawn by Compose over the map, not by the style.
+  While the map follows the car, the arrow stays at one point. After a
+  drag, `projection.toScreenLocation` says where it goes. That answer
+  is in screen pixels, with the pixel ratio already counted.
 - Icons are added from `assets/map/icons/` by file name. They are drawn
   at twice their size, and the style's `icon-size` scales them.
 - The `sky` setting does not exist on Android yet. Draw the far edge
@@ -356,6 +402,72 @@ version restarts the server that every agent shares.
 - After the emulator has stopped, delete `/tmp/repaved-app-map`, and
   the one file that the emulator leaves in the home folder,
   `~/.android/modem-nv-ram-5556`.
+
+### A drive, from a computer
+
+The map follows GPS now, so a test needs fixes that move and turn.
+
+`adb emu geo fix` cannot do it. It sets a place and a speed but never
+a heading, and the emulator then hands Android that same fix again
+every second, with a heading of 0. The emulator's gRPC port takes a
+heading as well. Start the emulator with two more options, and a port
+of your own:
+
+```bash
+"$SDK/emulator/emulator" -avd app-map -port 5556 \
+  -grpc 8556 -grpc-use-token \
+  -no-window -no-audio -no-snapshot -gpu host -no-metrics
+```
+
+Keep `-grpc-use-token`. With `-grpc` alone, the emulator listens on
+every network address and checks nobody. With the token it listens on
+this computer only.
+
+This sends one fix: latitude, longitude, speed in meters a second and
+heading in degrees. It needs only `python3` and `curl`. Change the
+name and the port to your own.
+
+```bash
+python3 - 52.5163 13.3777 12 90 <<'FIX'
+import glob, os, struct, subprocess, sys
+AVD, PORT = "app-map", 8556
+fix = [float(number) for number in sys.argv[1:5]]
+message = b"".join(
+    bytes([(field << 3) | 1]) + struct.pack("<d", number)
+    for field, number in zip((2, 3, 4, 5), fix))
+running = glob.glob("/run/user/%d/avd/running/pid_*.ini" % os.getuid())
+mine = next(f for f in running if "avd.name=%s\n" % AVD in open(f).read())
+token = next(line.split("=", 1)[1].strip()
+             for line in open(mine) if line.startswith("grpc.token="))
+read, write = os.pipe()
+os.write(write, b"authorization: Bearer " + token.encode())
+os.close(write)
+subprocess.run(
+    ["curl", "-s", "--http2-prior-knowledge",
+     "-H", "content-type: application/grpc", "-H", "te: trailers",
+     "-H", "@/dev/fd/%d" % read, "--data-binary", "@-", "-o", "/dev/null",
+     "http://127.0.0.1:%d/android.emulation.control.EmulatorController"
+     "/setGps" % PORT],
+    input=b"\0" + struct.pack(">I", len(message)) + message,
+    pass_fds=[read], check=True)
+FIX
+```
+
+- Send one fix a second along real streets in a public city center.
+- Android gets each fix twice: once when you send it, and once more
+  at the emulator's own tick, which comes every second. `dumpsys
+  location` shows when each fix arrived, after `et=`. Send yours just
+  before the tick and the two land together.
+- The emulator cannot be told to stop sending. For a tunnel, switch
+  location off in Android and on again:
+  `settings put secure location_mode 0`, then `3`.
+- To see how evenly the map moves, count the frames that were shown:
+  `dumpsys SurfaceFlinger --latency` with the name of the map's
+  layer. `dumpsys SurfaceFlinger --list` shows the names. The map's
+  starts with `SurfaceView`.
+- Several emulators on one computer slow each other down. The same
+  drag drew between 1 and 15 frames a second while four were running.
+  Never compare two ways of drawing unless the computer is quiet.
 
 ### Another spot, from a computer
 
