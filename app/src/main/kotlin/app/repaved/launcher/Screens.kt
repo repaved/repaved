@@ -41,6 +41,7 @@ import app.repaved.launcher.log.logTestStart
 import app.repaved.launcher.look.Sizes
 import app.repaved.launcher.look.arrowDirection
 import app.repaved.launcher.look.currentPalette
+import app.repaved.launcher.look.isNight
 import app.repaved.launcher.look.rememberUnitFormat
 import app.repaved.launcher.map.MapScreen
 
@@ -206,6 +207,12 @@ fun Screens(
             crashOnPurpose()
         }
     }
+
+    // The log notes day or night, at the start and at each change,
+    // so that a report can tell the two apart.
+    val night = isNight()
+
+    LaunchedEffect(night) { AppLog.colors(night) }
 
     // When Diagnostics closes, focus goes back to the button that
     // opened it. It would be lost otherwise.
