@@ -1,0 +1,12 @@
+<dl class="keys">
+<% for (const row of rows) { -%>
+  <div class="keys__row">
+    <dt class="keys__caps">
+<% for (const cap of row.caps) { -%>
+      <kbd class="key"><%- cap %></kbd>
+<% } -%>
+    </dt>
+    <dd class="keys__does"><%- row.does %></dd>
+  </div>
+<% } -%>
+</dl>
