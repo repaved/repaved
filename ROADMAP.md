@@ -112,6 +112,11 @@ These are known and accepted for now.
 - No folders, custom icons, icon packs or dragging in the app grid.
 - Night mode does not follow the headlights.
 - Seven cases in `scenarios/` still pick the wrong place first.
+- Each build carries the map engine for four kinds of processor, so a
+  test build is about 42 MB. One for the head unit's kind alone would
+  be near a third of that.
+- No speed-up profile ships yet. `app/AGENTS.md` asks for one.
+- The GitHub check does not run Android lint.
 
 ## Ideas, not scheduled
 
