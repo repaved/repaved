@@ -15,19 +15,33 @@ private const val PARTS_OF_A_SPOT = 2
  */
 val START_POSITION =
     CarPosition(
+        time = 0,
         latitude = 26.14640,
         longitude = -81.79540,
         heading = 0.0,
+        speed = 0.0,
+        accuracy = 0.0,
     )
 
 /**
- * Where the car is and which way it points. The heading is in degrees
- * clockwise from north.
+ * One moment of a drive: when, where, which way and how fast. GPS, a
+ * replayed drive and a fixed spot all hand the map this same thing.
+ *
+ * - `time` is in milliseconds since the start of 1970, in UTC.
+ * - `heading` is in degrees clockwise from north, from 0 up to 360.
+ * - `speed` is in meters a second.
+ * - `accuracy` is how far off the place may be, in meters.
+ *
+ * A spot that was typed in and never measured has a time, speed and
+ * accuracy of 0.
  */
 data class CarPosition(
+    val time: Long,
     val latitude: Double,
     val longitude: Double,
     val heading: Double,
+    val speed: Double,
+    val accuracy: Double,
 )
 
 /**
@@ -66,5 +80,12 @@ fun carPositionFrom(
         return null
     }
 
-    return CarPosition(latitude, longitude, degrees.mod(FULL_TURN))
+    return CarPosition(
+        time = 0,
+        latitude = latitude,
+        longitude = longitude,
+        heading = degrees.mod(FULL_TURN),
+        speed = 0.0,
+        accuracy = 0.0,
+    )
 }

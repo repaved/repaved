@@ -6,19 +6,34 @@ import org.junit.Test
 
 private const val EXACT = 0.0
 
+// A typed spot was never measured, so its time, speed and accuracy
+// are all 0.
+private fun typed(
+    latitude: Double,
+    longitude: Double,
+    heading: Double,
+) = CarPosition(
+    time = 0,
+    latitude = latitude,
+    longitude = longitude,
+    heading = heading,
+    speed = 0.0,
+    accuracy = 0.0,
+)
+
 class CarPositionTest {
     @Test
     fun `reads a spot and a heading`() {
         val berlin = carPositionFrom("52.52, 13.405", "90")
 
-        assertEquals(CarPosition(52.52, 13.405, 90.0), berlin)
+        assertEquals(typed(52.52, 13.405, 90.0), berlin)
     }
 
     @Test
     fun `reads a spot south of the equator and west of Greenwich`() {
         val spot = carPositionFrom("-33.8688,-70.65", null)
 
-        assertEquals(CarPosition(-33.8688, -70.65, 0.0), spot)
+        assertEquals(typed(-33.8688, -70.65, 0.0), spot)
     }
 
     @Test
