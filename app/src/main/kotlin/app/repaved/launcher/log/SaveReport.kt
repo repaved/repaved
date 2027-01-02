@@ -24,8 +24,6 @@ private const val FILE_END = ".txt"
 
 private const val FILE_TIME = "yyyyMMdd-HHmmss"
 
-private const val REPORT_NOT_SAVED = "A report could not be saved"
-
 /**
  * The name for a report made now, such as
  * `repaved-report-20270101-163512.txt`. The time is in it so that two
@@ -45,53 +43,42 @@ fun reportFileName(
 }
 
 // The name the file has where it was saved. Someone may have changed
-// it on the way.
+// it on the way. Not every place will say, and then there is none.
 private fun nameOf(
     context: Context,
     file: Uri,
-): String? {
+): String {
     val columns = arrayOf(OpenableColumns.DISPLAY_NAME)
 
-    return context.contentResolver
-        .query(file, columns, null, null, null)
-        ?.use { found ->
-            if (!found.moveToFirst()) {
-                return null
-            }
-
-            found.getString(0)
+    val name =
+        runCatching {
+            context.contentResolver
+                .query(file, columns, null, null, null)
+                ?.use { found ->
+                    if (found.moveToFirst()) found.getString(0) else null
+                }
         }
+
+    return name.getOrNull().orEmpty()
 }
 
-// Runs on the log's thread.
+// Runs on the log's thread. If the file cannot be written, the log
+// says so, and the screen shows that line.
 private fun write(
     context: Context,
     file: Uri,
     place: String,
     text: String,
 ) {
-    val written =
-        runCatching {
-            val out =
-                context.contentResolver.openOutputStream(file)
-                    ?: error("Android gave no file to write to.")
+    val out =
+        context.contentResolver.openOutputStream(file)
+            ?: error("Android gave no file to write to.")
 
-            out.use { it.write(text.toByteArray()) }
-        }
-
-    val failure = written.exceptionOrNull()
-
-    if (failure != null) {
-        AppLog.error(REPORT_NOT_SAVED, failure.toString())
-        return
-    }
+    out.use { it.write(text.toByteArray()) }
 
     AppLog.write(
         LogKind.REPORT_SAVED,
-        mapOf(
-            Fact.FILE to nameOf(context, file).orEmpty(),
-            Fact.PLACE to place,
-        ),
+        mapOf(Fact.FILE to nameOf(context, file), Fact.PLACE to place),
     )
 }
 
@@ -114,6 +101,9 @@ fun saveReportTo(
  * Writes a report into the unit's Download folder. This is for a unit
  * that has no "save" screen. Android lets an app add its own file
  * there without a permission. Any file manager can then copy it.
+ *
+ * `AppLog.withReport` catches anything that fails here and writes it
+ * down as a report that was not saved.
  */
 fun saveReportInDownloads(
     context: Context,
@@ -133,17 +123,10 @@ fun saveReportInDownloads(
             }
 
         val file =
-            runCatching {
-                app.contentResolver.insert(
-                    MediaStore.Downloads.EXTERNAL_CONTENT_URI,
-                    details,
-                )
-            }.getOrNull()
-
-        if (file == null) {
-            AppLog.error(REPORT_NOT_SAVED, "Download would not take it.")
-            return@withReport
-        }
+            app.contentResolver.insert(
+                MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                details,
+            ) ?: error("The Download folder would not take the file.")
 
         write(app, file, PLACE_DOWNLOADS, text)
     }
