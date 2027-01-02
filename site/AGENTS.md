@@ -54,6 +54,13 @@ markdown-it and markdown-it-comment-blocks. With their own
 dependencies, `npm ci` installs 117 packages. None of them ships to a
 reader's browser.
 
+Two copies of markdown-it are installed, because Eleventy brings an
+older one of its own, 14.5.0. That copy renders nothing. The config
+hands Eleventy the pinned 15.3.0 with `setLibrary`, so the pages and
+the tests go through the same version. Keep that line when you change
+the config. Without it the pages fall back to the older copy, and a
+page could render one way in a test and another on the site.
+
 ## What goes where
 
 - Layouts, components, styles, scripts and packages live here. Page
