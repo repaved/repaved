@@ -65,6 +65,11 @@ private const val FUZZ_SEED = 20270102L
 
 private const val FUZZ_FIXES = 5_000
 
+private const val DAY_OF_FIXES = 24 * 60 * 60
+
+private const val TOO_BIG =
+    "The file is larger than 16 MB. That is too big to be a drive."
+
 private fun fileOf(vararg lines: String): String =
     (listOf(DRIVE_HEADER) + lines).joinToString("\n")
 
@@ -118,6 +123,17 @@ private fun Random.anyPosition(): CarPosition =
         speed = anyNumberOrNone(60.0),
         accuracy = anyNumberOrNone(30.0),
     )
+
+// A file with no end. Reading all of it would use up all memory.
+private class EndlessStream : InputStream() {
+    var bytesGiven = 0L
+
+    override fun read(): Int {
+        bytesGiven += 1
+
+        return '7'.code
+    }
+}
 
 // A file that breaks while it is read, as a pulled USB stick would.
 private class BrokenStream : InputStream() {
@@ -538,6 +554,49 @@ class DriveFileTest {
         assertEquals(
             BadDrive("The file could not be read: the stick is gone."),
             read,
+        )
+    }
+
+    @Test
+    fun `a file too big to be a drive says so and is not read to its end`() {
+        val endless = EndlessStream()
+
+        val read = readDrive(endless)
+
+        assertEquals(BadDrive(TOO_BIG), read)
+
+        // It stopped soon after the limit, and did not read on.
+        assertTrue(endless.bytesGiven < DRIVE_FILE_LIMIT + 100_000)
+    }
+
+    @Test
+    fun `a text too big to be a drive says so`() {
+        val text = "#".repeat(DRIVE_FILE_LIMIT.toInt() + 1)
+
+        assertEquals(BadDrive(TOO_BIG), readDrive(text))
+    }
+
+    @Test
+    fun `a whole day of driving reads back`() {
+        // One fix a second for 24 hours is far below the limit.
+        val day =
+            List(DAY_OF_FIXES) { second ->
+                FULL.copy(elapsed = second * 1_000L, heading = second % 360.0)
+            }
+
+        val text = writeDrive(day)
+
+        assertTrue(text.length < DRIVE_FILE_LIMIT / 2)
+        assertEquals(Drive(day), readDrive(text.byteInputStream()))
+    }
+
+    @Test
+    fun `only the very first line may start with the unseen mark`() {
+        val problem = problemWith(fileOf("\uFEFF5,,1.5,2.5,,,"))
+
+        assertEquals(
+            "Line 2: the elapsed time is not a whole number: \uFEFF5.",
+            problem,
         )
     }
 
