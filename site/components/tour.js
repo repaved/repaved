@@ -29,12 +29,12 @@ const PICTURE = /<p>\s*(<img [^>]*>)\s*<\/p>/;
 function stopOf(block, part) {
   const live = part.body.match(LIVE);
   const picture = part.body.match(PICTURE);
+  const found = live ?? picture;
 
-  if (!live && !picture) {
+  if (!found) {
     fail(block, `"${part.title}" needs a picture under its heading`);
   }
 
-  const found = live ?? picture;
   const media = live ? live[0] : picture[1];
   const caption = part.body.replace(found[0], "").trim();
 
