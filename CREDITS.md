@@ -9,6 +9,10 @@ commit that brings it in.
 | --- | --- | --- | --- |
 | [Kotlin](https://kotlinlang.org), [Jetpack Compose](https://developer.android.com/compose) and AndroidX | Apache-2.0 | The language and the screen toolkit, as libraries | `gradle/libs.versions.toml` |
 | [MapLibre Native](https://github.com/maplibre/maplibre-native) | BSD-2-Clause | The map engine, as a library | `gradle/libs.versions.toml` |
+| [OkHttp](https://github.com/square/okhttp) and [Okio](https://github.com/square/okio) | Apache-2.0 | Downloads for the map engine, as libraries that it brings in | Inside the app |
+| [Gson](https://github.com/google/gson) | Apache-2.0 | Reads map data for the map engine, as a library that it brings in | Inside the app |
+| [Timber](https://github.com/JakeWharton/timber) | Apache-2.0 | Logging for the map engine, as a library that it brings in | Inside the app |
+| [Gradle wrapper](https://github.com/gradle/gradle) | Apache-2.0 | The small program that fetches Gradle. It builds the app and does not ship in it. | `gradlew`, `gradlew.bat`, `gradle/wrapper/` |
 
 ## Data and services
 
