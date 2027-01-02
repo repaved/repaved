@@ -130,10 +130,16 @@ These are known and accepted for now.
 - A position holds no accuracy for its speed or its heading, so the
   filter cannot spot a receiver that has lost its grip under a bridge,
   as Vela's can.
-- The motion sensor is not read. A car parked between tall buildings
-  is held through about 20 seconds of GPS leaps, not for good.
+- The motion sensor is not read. Whether the car stands is worked out
+  from its GPS fixes alone.
 - Below about 11 km/h (7 mph) the map does not turn, so it can face
   the wrong way in a parking lot until the car speeds up.
+- A car that pulls away is held for two to three seconds, until its
+  fixes agree that it drives. Then the map catches up.
+- One fix that comes later than any of the last five leaves the map
+  standing until it arrives.
+- A car that crawls under trees, with fixes wider than 20 meters, or
+  with a receiver that reports no speed, moves on the map in steps.
 
 ## Ideas, not scheduled
 
