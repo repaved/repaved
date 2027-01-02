@@ -16,10 +16,14 @@ pull request, from `.github/workflows/app.yml`. It adds
 ./gradlew spotlessCheck
 ./gradlew :app:testDebugUnitTest
 ./gradlew :app:assembleDebug :app:assembleCar :app:assembleRelease
+node app/map/make.style.mjs --check
 ```
 
 - `./gradlew spotlessApply` fixes most of what the format check finds.
   It does not shorten a long line for you.
+- The last command needs Node 22 or later. It fails when one of the
+  map's two style files is not what its tool makes. See
+  [The map's tools](#the-maps-tools).
 - You need JDK 21 and an Android SDK. Point the build at the SDK with
   `sdk.dir=` in a `local.properties` file at the top of the repo, which
   Git ignores, or with `ANDROID_HOME`. The file wins over the variable.
@@ -69,6 +73,7 @@ in `app/src/test/kotlin/` under the same package names.
 | `map/MapNight.kt` | Picks day or night colors. Follows the system for now. | Step 5, for the switch |
 | `map/MapEngine.kt` | Makes MapLibre's view and sets its options | Step 6, for the letters that DINish lacks |
 | `map/MapStyle.kt` | Loads the style and its icons from the app's files | Step 6 |
+| `map/MapFonts.kt` | Takes font files that the device lacks out of the style | Nobody |
 | `map/MapLifecycle.kt` | Tells the map when the screen starts and stops | Nobody |
 | `map/MapCredit.kt` | The credit line | Nobody |
 | `drive/CarPosition.kt` | One moment of a drive: two times, place, heading, speed, accuracy. What is not known is null. | Nobody. Steps 3 and 4 both build on it. |
@@ -87,8 +92,9 @@ in `app/src/test/kotlin/` under the same package names.
   in a commit of their own, keep it small, and do not reorder what is
   there.
 - The map's files are in `app/src/main/assets/map/`: `day.json`,
-  `night.json`, `icons/` and `fonts/`. Font licenses are in
-  `app/src/main/assets/licenses/`.
+  `night.json`, `icons/` and `glyphs/`. Font licenses are in
+  `app/src/main/assets/licenses/`. The tools that make them are in
+  `app/map/`. See [The map's tools](#the-maps-tools).
 - The start spot in `drive/FixedSpot.kt` is a public city center.
   Never put a place where someone tests or lives in a tracked file, a
   test or a commit message. Pass it when you start the app instead.
@@ -170,29 +176,25 @@ were written for the same toolkit. Follow them. The short version:
 
 ## Map
 
-- The style that ships is in `app/src/main/assets/map/`. Change it
-  there. The target pictures and a working browser version are in
-  `.scratch/designs/map/`.
+- The style that ships is in `app/src/main/assets/map/`. A tool makes
+  both files, so never edit them by hand. See
+  [The map's tools](#the-maps-tools). The target pictures and a working
+  browser version are in `.scratch/designs/map/`.
 - The pixel ratio is 0.67 times the screen's density. The lab draws at
   1920x720 and shrinks by a third, and this matches it.
 - Camera padding is in screen pixels. MapLibre 13.6.1 does not scale
   it by the pixel ratio. Measured on the emulator, the car lands 543
   across and 350 down at 1280x480, and 863 across and 525 down at
   1920x720.
-- MapLibre cannot use the system's fonts. The app ships DINish, and the
-  style names the two files in `font-faces`. That works on an Android
-  10 emulator with MapLibre 13.6.1, so there are no letter files.
-- **DINish covers less of the world than it seems to.** The two files
-  hold every Western and Central European letter and the Russian
-  alphabet. Vietnamese has 102 letters that Western European languages
-  do not share, and the files hold 22 of them, about a fifth. They
-  hold one Greek letter, and no Arabic, Hebrew, Thai, Korean, Chinese
-  or Japanese at all.
-- MapLibre drops each letter that the font lacks and draws the rest,
-  and logs nothing. So Hanoi reads "Đng Trần Quang Khi", Athens reads
-  "α Ααα", and Seoul, Cairo and Tokyo show little more than digits and
-  icons. Berlin, London, Sydney and Moscow draw right. Step 6 of 0.1
-  decides what fills in. The gap is far wider than Tokyo.
+- The label font, DINish, ships as letter files, not as font files.
+  It has Western and Central European letters and the Russian
+  alphabet, and little else. [Letters](#letters) says what draws the
+  rest of the world.
+- **A missing file blanks the map.** When MapLibre is sent to a letter
+  file or a font file that is not there, it logs an error and never
+  finishes that piece of the map. Not even the roads draw. So all 256
+  letter files ship for each weight, and the app takes out of the
+  style any device font that the device lacks.
 - The map takes focus at the first press of an arrow key, and the
   arrows then move it. Android's stock focus highlight is switched off
   for the map view in `map/MapEngine.kt`, because it laid a pale haze
@@ -204,6 +206,117 @@ were written for the same toolkit. Follow them. The short version:
 - The built-in cache starts at 50 MB and can be raised.
 - Credit "© OpenStreetMap contributors, OpenMapTiles, OpenFreeMap" on
   the map.
+
+### The map's tools
+
+Everything that makes the map's files is in `app/map/`. Run each from
+the top of the repo, and commit what it writes.
+
+| To change | Edit | Then run |
+| --- | --- | --- |
+| Colors, layers, street words, which sign a road gets | `make.style.mjs` | `node app/map/make.style.mjs` |
+| The shape of a country | `regions.json` | The same |
+| A road sign's picture | `make.shields.mjs` | `node app/map/make.shields.mjs` |
+| The fonts that ship | `fonts/`, `make.glyphs.sh` | `sh app/map/make.glyphs.sh`, then the style tool |
+
+- The style tool needs Node 22 or later and nothing else. The sign
+  tool also needs `rsvg-convert`, from librsvg. The letter tool needs
+  `build_pbf_glyphs` 1.5.1, which `cargo install build_pbf_glyphs
+  --version 1.5.1 --locked` builds.
+- `node app/map/make.style.mjs --check` fails when a style file is not
+  what the tool makes. GitHub runs it on every pull request.
+- The unit tests read the two style files and work out their rules
+  for sample roads: `MapWordsTest`, `MapRoadNumbersTest` and
+  `MapStyleTest`. Add a case when you add a rule. Their helper,
+  `MapStyleRules.kt`, knows only the style words we use. A new word
+  needs a line there.
+- The tests are our reading of the style rules, not the engine. After
+  a change, look at a city with the real app too.
+
+### Letters
+
+Each script is drawn one of three ways.
+
+| Script | Drawn from | Why |
+| --- | --- | --- |
+| The Latin and Cyrillic letters that DINish has | Our letter files, in `assets/map/glyphs/` | It is the look of the map |
+| Arabic and Hebrew | Our letter files, made from Noto Sans Arabic and Noto Sans Hebrew | MapLibre puts right-to-left letters in order only on this path |
+| Chinese, Japanese and Korean | The device's font, by MapLibre itself. `map/MapEngine.kt` sets it. | There are too many letters to ship |
+| 22 more, such as Greek, Thai, Hindi and the rest of Vietnamese | The device's fonts in `/system/fonts`, listed in the style's `font-faces` | It costs the app no room |
+
+- Every script is drawn at the same size as the label font.
+- A name from letter files wraps onto a second line, as the drawings
+  show. A name from a font file never wraps, and cannot run right to
+  left. That is MapLibre 13.6.1, not the style.
+- `font-faces` gets a letter before the letter files do. So the style
+  tool reads the letter files and gives device fonts only the letters
+  we do not ship. Run it again after the letter tool.
+- A letter is filled in one at a time. A Vietnamese word mixes DINish
+  with Roboto, which shows if you look closely.
+- The device fonts were checked on the Android 10 emulator only. Their
+  file names changed in later versions, so the style lists each name a
+  font has gone by, and the app keeps the ones that are there. The
+  later names are from memory of Android's source and are not checked.
+- When a device has no font for a script, names in that script lose
+  those letters. The app says so once in Android's log, under the tag
+  `RepavedMap`.
+- Not drawn at all: scripts that run right to left other than Arabic
+  and Hebrew, such as Thaana and Syriac, and traditional Mongolian.
+
+### Road numbers and street words
+
+- The tiles do not say which country a road is in, and France writes
+  "A 13" the way Germany writes "A 100". So the style asks whether a
+  road lies inside a rough shape from `app/map/regions.json`. The
+  shapes are small, because MapLibre walks a whole shape every time
+  it asks. The style checks the number or the words first and the
+  place second.
+- Land borders in the shapes are good to about 2 kilometers (1 mile)
+  along France and Luxembourg, and to about 5 kilometers (3 miles)
+  elsewhere. A road that crosses a shape's edge is outside it.
+
+| Where | Sign |
+| --- | --- |
+| United States | The lab's three: interstate, U.S. highway, county road |
+| Germany | Blue sign for "A", yellow plate for "B", number only |
+| United Kingdom | White on blue for motorways, yellow on green for trunk roads, black on white for the rest |
+| Australia | Yellow on green for "M", "A", "B" and "C" routes |
+| Japan | Blue triangle for trunk roads, blue hexagon for primary and secondary roads, white on green for expressways |
+| Everywhere else, and any road above with no sign of its own | The number as written, on a plain white plate |
+
+- A road with several numbers shows the first. A number longer than
+  six letters gets no sign.
+- To add a country: add its shape, draw its signs, add a layer to the
+  style tool, add it to the plain plate's list of places that have
+  their own, and add cases to `MapRoadNumbersTest`.
+- English street words are shortened in the United States, the United
+  Kingdom and Australia. German ones are shortened anywhere, since no
+  other language ends a name in "straße". Every other language is
+  left as written. Add a language only with its own list.
+- Never put a length in the style as a number. Some versions of
+  MapLibre count bytes and some count letters, and "ß" is one letter
+  and two bytes. The style tool has the engine measure each word.
+
+### Why a street name flips, or comes and goes
+
+- MapLibre turns a street name around when its first letter lands to
+  the right of its last. There is no slack in that rule. On a street
+  that runs straight up the screen the two letters sit almost one
+  above the other, so a fraction of a pixel decides which way the name
+  reads.
+- The map turns with the car, so the street being driven always runs
+  straight up the screen. Its name can read up on one label and down
+  on the next, and can flip as the heading moves by a degree. At
+  1920x720 more of that street is in view, so two such labels show at
+  once. This is the engine's rule and the style cannot change it.
+- A name is hidden on any frame where it does not fit on the part of
+  its street that is in view. A name that is turned around is laid
+  out from the other end, so it can fit one way and not the other.
+- Not found: a label that shows in one start and not the next, at the
+  same spot and heading. Thirteen starts at one crossing, heading
+  270, gave the same picture: eight with a full cache and five with an
+  empty one. A label near the street being driven is the likeliest
+  to differ, for the reasons above.
 
 ## Android 10 traps
 
