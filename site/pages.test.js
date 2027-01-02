@@ -1,0 +1,416 @@
+// Checks the pages themselves: the Markdown as GitHub shows it, and
+// the site that Eleventy builds from it.
+//
+// - Every relative link and picture in the Markdown points at a file
+//   that exists, and every #fragment at a heading that exists.
+// - Every table of countries matches the files in signs/.
+// - The built site holds only pages that came from README.md and
+//   docs/. No AGENTS.md and no notes for builders.
+// - No built page loads anything from another site, and every link
+//   inside the site lands on a page or a file that is there.
+//
+// The build runs in memory. Nothing is written to site/_site/.
+
+import assert from "node:assert/strict";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { dirname, join, posix } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+import Eleventy from "@11ty/eleventy";
+import MarkdownIt from "markdown-it";
+import commentBlocks, { parseBlocks } from "markdown-it-comment-blocks";
+
+import { slugOf } from "./plugins/md-marks.js";
+import { countrySigns } from "./themes.js";
+
+// ---- Constants --------------------------------------------------------
+
+const REPO_DIR = fileURLToPath(new URL("../", import.meta.url));
+
+const HOME_PAGE = "README.md";
+
+const DOCS_DIR = "docs";
+
+const STATIC_DIR = "site/static";
+
+const COMPONENTS_DIR = "site/components";
+
+// Folders that are copied to the site as they are.
+const COPIED = ["docs/brand/", "docs/screens/"];
+
+const NOT_A_PAGE = "AGENTS.md";
+
+const NAMESPACE = "repaved";
+
+const SIGNS_BLOCK = "signs";
+
+const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
+
+const HEADING = /^#{1,6}\s+(.+)$/gm;
+
+const FENCE = /^```[\s\S]*?^```/gm;
+
+const ICON = /!\[([^\]]*)\]\([^)]*?([a-z]+)\.svg\)/;
+
+// What a table of countries says, for each value in a sign file.
+const SPEED_LIMIT_WORDS = { box: "White box", ring: "Red ring" };
+
+const DISTANCE_WORDS = { mi: "Miles", km: "Kilometers" };
+
+// Every way a page can load a file: what it is loaded by, then the
+// attribute that holds its address.
+const LOADS = [
+  /<(?:img|script|source|iframe|video|audio|embed)\b[^>]*?\ssrc="([^"]*)"/g,
+  /<link\b(?![^>]*rel="canonical")[^>]*?\shref="([^"]*)"/g,
+  /\surl\(["']?(?!data:)([^"')]+)["']?\)/g,
+];
+
+const LINK = /<a\b[^>]*?\shref="([^"]*)"/g;
+
+// ---- Reading ----------------------------------------------------------
+
+process.chdir(REPO_DIR);
+
+// The Markdown files that are pages, as paths from the repo's root.
+function pagePaths() {
+  const docs = readdirSync(DOCS_DIR)
+    .filter((file) => file.endsWith(".md") && file !== NOT_A_PAGE)
+    .map((file) => posix.join(DOCS_DIR, file));
+
+  return [HOME_PAGE, ...docs];
+}
+
+function headingsOf(path) {
+  const text = readFileSync(path, "utf8").replace(FENCE, "");
+
+  return [...text.matchAll(HEADING)].map((match) => {
+    return slugOf(match[1].replace(/[`*_]/g, ""));
+  });
+}
+
+// Every link and picture in a Markdown file, as written.
+function addressesOf(path) {
+  const md = new MarkdownIt({ html: true });
+  const found = [];
+
+  const walk = (tokens) => {
+    for (const token of tokens) {
+      if (token.children) {
+        walk(token.children);
+      }
+
+      if (token.type === "link_open") {
+        found.push(token.attrGet("href"));
+      }
+
+      if (token.type === "image") {
+        found.push(token.attrGet("src"));
+      }
+    }
+  };
+
+  walk(md.parse(readFileSync(path, "utf8"), {}));
+
+  return found;
+}
+
+// Every component by name, each drawing nothing. Reading a page's
+// blocks needs the names and never calls one.
+function componentNames() {
+  const names = {};
+
+  for (const file of readdirSync(COMPONENTS_DIR)) {
+    if (file.endsWith(".ejs")) {
+      names[file.replace(/\.ejs$/, "")] = () => "";
+    }
+  }
+
+  return names;
+}
+
+// The comment blocks in a Markdown file, with none of them drawn.
+function blocksOf(path) {
+  const md = new MarkdownIt({ html: true });
+
+  md.use(commentBlocks, {
+    namespace: NAMESPACE,
+    components: componentNames(),
+  });
+
+  return parseBlocks(md, readFileSync(path, "utf8"), {
+    page: { inputPath: `./${path}` },
+  });
+}
+
+function isFile(path) {
+  return existsSync(path) && statSync(path).isFile();
+}
+
+// ---- Markdown ---------------------------------------------------------
+
+const pages = pagePaths();
+
+function problemWith(address, path) {
+  if (SCHEME.test(address)) {
+    return null;
+  }
+
+  const [file, fragment] = address.split("#");
+  const target = file === ""
+    ? path
+    : posix.normalize(posix.join(dirname(path), file));
+
+  if (!existsSync(target)) {
+    return `${path}: "${address}" points at nothing`;
+  }
+
+  if (fragment === undefined || !target.endsWith(".md")) {
+    return null;
+  }
+
+  if (!headingsOf(target).includes(fragment)) {
+    return `${path}: "${address}" names no heading in ${target}`;
+  }
+
+  return null;
+}
+
+test("every relative link and picture points at something", () => {
+  const problems = pages.flatMap((path) => {
+    return addressesOf(path)
+      .map((address) => problemWith(address, path))
+      .filter((problem) => problem !== null);
+  });
+
+  assert.deepEqual(problems, []);
+});
+
+test("the README is a page, and so is the list of docs", () => {
+  assert.ok(pages.includes(HOME_PAGE));
+  assert.ok(pages.includes("docs/README.md"));
+});
+
+test("every page the list of docs names is there, and the reverse", () => {
+  const listed = addressesOf("docs/README.md")
+    .filter((address) => address.endsWith(".md"))
+    .map((address) => posix.join(DOCS_DIR, address))
+    .sort();
+  const present = pages
+    .filter((path) => path.startsWith(`${DOCS_DIR}/`))
+    .filter((path) => path !== "docs/README.md")
+    .sort();
+
+  assert.deepEqual(listed, present);
+});
+
+// ---- Countries --------------------------------------------------------
+
+// A table of countries, as the rows it should hold for signs/.
+function rowsFor(signs) {
+  return signs.map((sign) => {
+    return {
+      id: sign.id,
+      shape: sign.shape,
+      country: sign.name,
+      speedLimit: SPEED_LIMIT_WORDS[sign.speedLimit],
+      distance: DISTANCE_WORDS[sign.distance],
+    };
+  });
+}
+
+// The rows a table of countries does hold. The icon's words end with
+// the shape's name, such as "Green rounded square".
+function rowsIn(table, signs) {
+  return table.rows.map((row) => {
+    const icon = row.Sign.match(ICON) ?? [];
+    const sign = signs.find((one) => one.id === icon[2]);
+    const shape = sign?.shape ?? "";
+    const words = (icon[1] ?? "").toLowerCase();
+
+    return {
+      id: icon[2],
+      shape: words.endsWith(shape) ? shape : words,
+      country: row.Country,
+      speedLimit: row["Speed limit"],
+      distance: row.Distance,
+    };
+  });
+}
+
+function byId(one, other) {
+  return one.id.localeCompare(other.id);
+}
+
+test("every table of countries matches the files in signs/", () => {
+  const signs = countrySigns();
+  const expected = rowsFor(signs).sort(byId);
+  let tables = 0;
+
+  for (const path of pages) {
+    for (const block of blocksOf(path)) {
+      if (block.name !== SIGNS_BLOCK) {
+        continue;
+      }
+
+      tables += 1;
+
+      assert.deepEqual(rowsIn(block.table, signs).sort(byId), expected,
+        `${path}, line ${block.line}`);
+    }
+  }
+
+  assert.ok(tables > 0, "no page has a table of countries");
+});
+
+// ---- The built site ---------------------------------------------------
+
+async function buildSite() {
+  const eleventy = new Eleventy(".", "site/_site", {
+    configPath: "site/eleventy.config.js",
+    quietMode: true,
+  });
+
+  return eleventy.toJSON();
+}
+
+// A page's own folder in the site, such as "docs/guide/".
+function folderOf(url) {
+  return url.replace(/^\//, "").replace(/index\.html$/, "");
+}
+
+// Where an address on a page leads, from the site's root. The root
+// itself is "".
+function targetOf(page, address) {
+  const path = posix.normalize(
+    posix.join(folderOf(page.url), address.split(/[?#]/)[0]),
+  );
+
+  if (path === "." || path === "./") {
+    return "";
+  }
+
+  return path;
+}
+
+// Where a file of the built site comes from in the repo.
+function sourceOf(sitePath) {
+  if (COPIED.some((folder) => sitePath.startsWith(folder))) {
+    return sitePath;
+  }
+
+  return join(STATIC_DIR, sitePath);
+}
+
+function addressesIn(html, patterns) {
+  return patterns.flatMap((pattern) => {
+    return [...html.matchAll(pattern)].map((match) => match[1]);
+  });
+}
+
+const built = await buildSite();
+
+const folders = built.map((page) => folderOf(page.url));
+
+test("the site is built", () => {
+  assert.ok(built.length > 0);
+  assert.ok(folders.includes(""), "there is no front page");
+});
+
+test("every built page came from README.md or docs/", () => {
+  const expected = pages.map((path) => `./${path}`).sort();
+  const sources = built.map((page) => page.inputPath).sort();
+
+  assert.deepEqual(sources, expected);
+});
+
+test("every page has a folder address", () => {
+  for (const page of built) {
+    assert.match(page.url, /\/$/, `${page.inputPath} is at ${page.url}`);
+  }
+
+  assert.ok(folders.includes("docs/"));
+  assert.ok(folders.includes("docs/guide/"));
+});
+
+test("no comment block is left in a built page", () => {
+  for (const page of built) {
+    assert.doesNotMatch(page.content, /<!--\s*\/?repaved:/,
+      `${page.inputPath} still shows a block`);
+  }
+});
+
+test("no built page loads anything from another site", () => {
+  const css = readFileSync(join(STATIC_DIR, "repaved.css"), "utf8");
+  const script = readFileSync(join(STATIC_DIR, "repaved.js"), "utf8");
+  const problems = [];
+
+  for (const page of built) {
+    for (const address of addressesIn(page.content, LOADS)) {
+      if (SCHEME.test(address) || address.startsWith("//")) {
+        problems.push(`${page.inputPath} loads ${address}`);
+      }
+    }
+  }
+
+  assert.deepEqual(problems, []);
+  assert.doesNotMatch(css, /url\(["']?(https?:)?\/\//);
+  assert.doesNotMatch(css, /@import/);
+  assert.doesNotMatch(script, /https?:\/\/|fetch\(|XMLHttpRequest|sendBeacon/);
+});
+
+test("every file a built page loads is there", () => {
+  const problems = [];
+
+  for (const page of built) {
+    for (const address of addressesIn(page.content, LOADS)) {
+      const path = targetOf(page, address);
+
+      if (!isFile(sourceOf(path))) {
+        problems.push(`${page.inputPath} loads ${address}`);
+      }
+    }
+  }
+
+  assert.deepEqual(problems, []);
+});
+
+test("every link inside the site lands on something", () => {
+  const problems = [];
+
+  for (const page of built) {
+    for (const address of addressesIn(page.content, [LINK])) {
+      if (SCHEME.test(address) || address.startsWith("#")) {
+        continue;
+      }
+
+      const path = targetOf(page, address);
+
+      if (folders.includes(path) || isFile(sourceOf(path))) {
+        continue;
+      }
+
+      problems.push(`${page.inputPath} links to ${address}`);
+    }
+  }
+
+  assert.deepEqual(problems, []);
+});
+
+test("every #link on a built page has its anchor", () => {
+  const problems = [];
+
+  for (const page of built) {
+    for (const address of addressesIn(page.content, [LINK])) {
+      if (!address.startsWith("#")) {
+        continue;
+      }
+
+      if (!page.content.includes(`id="${address.slice(1)}"`)) {
+        problems.push(`${page.inputPath} links to ${address}`);
+      }
+    }
+  }
+
+  assert.deepEqual(problems, []);
+});
