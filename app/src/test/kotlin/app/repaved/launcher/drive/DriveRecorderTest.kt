@@ -3,9 +3,11 @@ package app.repaved.launcher.drive
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.currentTime
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -71,6 +73,16 @@ class DriveRecorderTest {
         clock = { CLOCK },
         writeOn = UnconfinedTestDispatcher(testScheduler),
     )
+
+    // A recorder whose disk does nothing until the test says so.
+    private fun TestScope.slowDiskRecorder(source: CarPositionSource) =
+        DriveRecorder(
+            source = source,
+            folder = File(disk.root, "drives"),
+            scope = backgroundScope,
+            clock = { CLOCK },
+            writeOn = StandardTestDispatcher(testScheduler),
+        )
 
     @Test
     fun `before anything is recorded there is no file`() =
@@ -160,6 +172,48 @@ class DriveRecorderTest {
             source.positions.value = fix(1_000)
 
             assertEquals(listOf(fix(1_000)), positionsIn(file))
+        }
+
+    @Test
+    fun `writes every position when several arrive in one breath`() =
+        runTest {
+            // The disk is on a thread that has not run yet, as it is
+            // when the unit is busy. A source holds only its newest
+            // position, so a recorder that listened from that thread
+            // would write the last of these and miss the rest.
+            val source = HandFed()
+            val recorder = slowDiskRecorder(source)
+
+            recorder.start()
+            source.positions.value = fix(1_000)
+            source.positions.value = fix(2_000)
+            source.positions.value = fix(3_000)
+            runCurrent()
+
+            val file = recorder.recording.value.file!!
+
+            assertEquals(
+                listOf(fix(1_000), fix(2_000), fix(3_000)),
+                positionsIn(file),
+            )
+        }
+
+    @Test
+    fun `stopping still writes what came before the stop`() =
+        runTest {
+            val source = HandFed()
+            val recorder = slowDiskRecorder(source)
+
+            recorder.start()
+            source.positions.value = fix(1_000)
+            source.positions.value = fix(2_000)
+            recorder.stop()
+            source.positions.value = fix(3_000)
+            runCurrent()
+
+            val file = recorder.recording.value.file!!
+
+            assertEquals(listOf(fix(1_000), fix(2_000)), positionsIn(file))
         }
 
     @Test
