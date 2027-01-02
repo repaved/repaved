@@ -10,6 +10,11 @@
 # Nothing else needs them: the files it writes are checked in, and the
 # site's build only copies them.
 #
+# It also writes app-icons.sha256, the fingerprint of the icon it
+# drew from. `npm test` compares that with the icon as it is today,
+# so a sign that changes without this script being run fails the
+# tests.
+#
 # The icon outside the app is always the United States one.
 
 set -euo pipefail
@@ -19,6 +24,8 @@ cd "$(dirname "$0")"
 SOURCE="../docs/brand/icons/us.svg"
 
 OUT="static"
+
+SUM="app-icons.sha256"
 
 FAVICON_SIZES=(16 32 48)
 
@@ -39,3 +46,5 @@ for size in "${FAVICON_SIZES[@]}"; do
 done
 
 magick "$WORK/16.png" "$WORK/32.png" "$WORK/48.png" "$OUT/favicon.ico"
+
+sha256sum "$SOURCE" | cut -d " " -f 1 > "$SUM"
