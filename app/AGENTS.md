@@ -2,9 +2,78 @@
 
 `app.repaved.launcher`, a home screen for cars.
 
-**There is no code here yet.** The first pull request in this folder
-sets up the Gradle project for 0.1. Until it is merged, only one agent
-works in `app/`. Whoever does it adds the real commands to this file.
+**Built so far:** the project, and our map on the screen at a fixed
+spot in day and night colors. That is steps 1 and 2 of 0.1. It is a
+plain app, not a home screen yet. Nothing has run on a head unit.
+
+## Commands
+
+Run these from the top of the repo. GitHub runs the same ones on every
+pull request, from `.github/workflows/app.yml`.
+
+```bash
+./gradlew spotlessCheck
+./gradlew :app:testDebugUnitTest
+./gradlew :app:assembleDebug :app:assembleCar :app:assembleRelease
+```
+
+- `./gradlew spotlessApply` fixes most of what the format check finds.
+  It does not shorten a long line for you.
+- You need JDK 21 and an Android SDK. Point the build at the SDK with
+  `ANDROID_HOME`, or with `sdk.dir=` in a `local.properties` file at
+  the top of the repo, which Git ignores. The build downloads the
+  Android 37.2 platform and the build tools by itself when the SDK's
+  licenses are accepted.
+- Always use `./gradlew`, never a `gradle` of your own.
+- Gradle leaves a daemon running. Add `--no-daemon`, or stop your own
+  daemon by its process ID. Never run `./gradlew --stop`.
+- With no Android NDK, the build says it is "unable to strip" two
+  libraries. That is fine. They ship as they came.
+
+## The three builds
+
+| Build | Made by | ID | Icon | What it is for |
+| --- | --- | --- | --- | --- |
+| `debug` | `:app:assembleDebug` | `app.repaved.launcher.debug` | Orange diamond | The emulator. It is slow. Never judge speed with it. |
+| `car` | `:app:assembleCar` | `app.repaved.launcher.debug` | Orange diamond | The car. Optimized and not debuggable, like the release. |
+| `release` | `:app:assembleRelease` | `app.repaved.launcher` | Green sign | The real app. It comes out unsigned. Niko signs it. |
+
+- The files land in `app/build/outputs/apk/<build>/`. Never commit one.
+- `debug` and `car` are signed with `app/test-builds.keystore`, so one
+  agent's build installs over another's, and each installs over the
+  other. The key is in the repo on purpose and protects nothing. Its
+  password is in `app/build.gradle.kts`.
+- The orange icon is in `app/src/test-builds/res/`, which both test
+  builds read. The release icon is in `app/src/release/res/`.
+- Code can ask `BuildConfig.TEST_BUILD` which kind it is in.
+
+## Where the code is
+
+Kotlin is in `app/src/main/kotlin/app/repaved/launcher/`, and tests are
+in `app/src/test/kotlin/` under the same package names.
+
+| File | What it does |
+| --- | --- |
+| `MainActivity.kt` | Opens the map screen. Reads the test-build extras below. |
+| `map/MapScreen.kt` | The map with the credit on top. Follows the system's day or night. |
+| `map/MapCanvas.kt` | Wraps MapLibre's view for Compose and sets the camera |
+| `map/MapCamera.kt` | Zoom, tilt, scale, and the padding that places the car |
+| `map/MapStyle.kt` | Loads the style and its icons from the app's files |
+| `map/MapCredit.kt` | The credit line |
+| `drive/CarPosition.kt` | Where the car is and where it points. A fixed spot for now. |
+| `look/Palette.kt`, `Sizes.kt`, `Type.kt` | Colors, named sizes and text styles |
+
+- `log` has no file yet. Make the folder when you write the first one.
+- The map's files are in `app/src/main/assets/map/`: `day.json`,
+  `night.json`, `icons/` and `fonts/`. Font licenses are in
+  `app/src/main/assets/licenses/`.
+- The manifest, `strings.xml`, the Gradle files and the three `look`
+  files are shared. Several agents add to them at once. Add your lines
+  in a commit of their own, keep it small, and do not reorder what is
+  there.
+- The start spot in `drive/CarPosition.kt` is a public city center.
+  Never put a place where someone tests or lives in a tracked file, a
+  test or a commit message. Pass it when you start the app instead.
 
 ## The screen it has to work on
 
@@ -22,7 +91,8 @@ Also check 1920x720, the other common size, and the driver on the right.
 
 ## How it is built
 
-- Kotlin and Jetpack Compose. `minSdk` 29.
+- Kotlin and Jetpack Compose. `minSdk` 29. Material is not a
+  dependency yet. Text is drawn with `BasicText`.
 - MapLibre Native from `org.maplibre.gl:android-sdk-opengl`, not the
   plain `android-sdk`, which is Vulkan since 13.0.0.
 - Every version number lives in `gradle/libs.versions.toml`, exact.
@@ -75,13 +145,23 @@ were written for the same toolkit. Follow them. The short version:
 
 ## Map
 
-- The style, the target pictures and a working browser version are in
+- The style that ships is in `app/src/main/assets/map/`. Change it
+  there. The target pictures and a working browser version are in
   `.scratch/designs/map/`.
-- Set the pixel ratio to about 0.67. The lab draws at 1920x720 and
-  shrinks by a third, and this matches it.
-- MapLibre cannot use the system's fonts. Ship them, and name them in
-  the style's `font-faces`. Android has that since 11.13.0. It worked in
-  the same engine on a computer, not yet on Android.
+- The pixel ratio is 0.67 times the screen's density. The lab draws at
+  1920x720 and shrinks by a third, and this matches it.
+- Camera padding is in screen pixels. MapLibre 13.6.1 does not scale
+  it by the pixel ratio. Measured on the emulator, the car lands 543
+  across and 350 down at 1280x480, and 863 across and 525 down at
+  1920x720.
+- MapLibre cannot use the system's fonts. The app ships DINish, and the
+  style names the two files in `font-faces`. That works on an Android
+  10 emulator with MapLibre 13.6.1, so there are no letter files.
+- DINish covers Latin, Cyrillic and Vietnamese letters. In Tokyo, a
+  label in Japanese was not drawn at all, and nothing was logged. Step
+  6 of 0.1 decides what fills in.
+- Icons are added from `assets/map/icons/` by file name. They are drawn
+  at twice their size, and the style's `icon-size` scales them.
 - The `sky` setting does not exist on Android yet. Draw the far edge
   some other way if it shows.
 - The built-in cache starts at 50 MB and can be raised.
@@ -127,13 +207,84 @@ cache answers, back off when refused, and never retry in a tight loop.
 ## Testing
 
 - Emulator: `system-images;android-29;default;x86_64`, which is plain
-  Android 10 with no Google, set to 1280x480 at 160 dpi.
+  Android 10 with no Google, set to 1280x480 at 160 dpi. The recipe is
+  below.
 - Unit tests read `../scenarios/` and never touch the internet.
 - Record a drive once and replay it. Include tracks in Berlin, London,
   Sydney and Tokyo.
 - The emulator proves that it works. Only the head unit proves that it
   is smooth. Never report a speed from an emulator as if it were the
   car's.
+
+### The emulator
+
+Make one of your own, named after your branch. `$SDK` is your Android
+SDK folder. Pick a free port, and pass its serial to every `adb`
+command.
+
+```bash
+$SDK/cmdline-tools/latest/bin/sdkmanager \
+  "emulator" "platform-tools" "system-images;android-29;default;x86_64"
+
+$SDK/cmdline-tools/latest/bin/avdmanager create avd -n app-map \
+  -k "system-images;android-29;default;x86_64" -d pixel
+```
+
+The newest `sdkmanager` hands the work to Google's Android CLI. It
+downloads that tool into `~/.android/` the first time, and the tool
+says that it collects usage data unless it is run with `--no-metrics`.
+
+Then set these lines in the new `app-map.avd/config.ini`, and start it
+without a window:
+
+```ini
+hw.lcd.width=1280
+hw.lcd.height=480
+hw.lcd.density=160
+hw.keyboard=yes
+hw.dPad=yes
+```
+
+```bash
+$SDK/emulator/emulator -avd app-map -port 5556 \
+  -no-window -no-audio -no-snapshot -gpu host
+```
+
+- **Use `-gpu host`.** With the software renderer,
+  `-gpu swiftshader_indirect`, MapLibre logs `std::bad_alloc` and draws
+  no labels and no icons, with our style or any other. A machine with
+  no graphics card cannot check the map's labels this way.
+- The other size: `adb -s emulator-5556 shell wm size 1920x720`. Go
+  back with `wm size 1280x480`.
+- Night: this image lets only root switch it. Run
+  `adb -s emulator-5556 root` once, then
+  `adb -s emulator-5556 shell cmd uimode night yes`, or `no`.
+- For a picture, hide the system bars once, start the app, wait about
+  10 seconds for the tiles, and take it:
+
+  ```bash
+  adb -s emulator-5556 shell settings put global policy_control \
+    "immersive.full=*"
+  adb -s emulator-5556 exec-out screencap -p > map.png
+  ```
+
+- When you are done, stop it with `adb -s emulator-5556 emu kill` and
+  delete the AVD.
+
+### Another spot, from a computer
+
+A test build can start somewhere else, so you can look at another city
+without a new build. The release build ignores this.
+
+```bash
+adb -s emulator-5556 shell am start \
+  -n app.repaved.launcher.debug/app.repaved.launcher.MainActivity \
+  --es at "52.5170,13.3889" --es turn "90" --es driver "right"
+```
+
+`at` is latitude and longitude. `turn` is the heading in degrees, and
+`driver` puts the controls on the right. Stop the app first with
+`am force-stop app.repaved.launcher.debug`, so that it starts fresh.
 
 ## Done means
 
