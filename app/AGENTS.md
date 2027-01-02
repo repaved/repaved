@@ -215,7 +215,7 @@ the top of the repo, and commit what it writes.
 | To change | Edit | Then run |
 | --- | --- | --- |
 | Colors, layers, street words, which sign a road gets | `make.style.mjs` | `node app/map/make.style.mjs` |
-| The shape of a country | `regions.json` | The same |
+| The shape of a country, or a plain box inside it | `make.regions.mjs` | `node app/map/make.regions.mjs` with Natural Earth's countries file, then the style tool |
 | A road sign's picture | `make.shields.mjs` | `node app/map/make.shields.mjs` |
 | The fonts that ship | `fonts/`, `make.glyphs.sh` | `sh app/map/make.glyphs.sh`, then the style tool |
 
@@ -223,8 +223,20 @@ the top of the repo, and commit what it writes.
   tool also needs `rsvg-convert`, from librsvg. The letter tool needs
   `build_pbf_glyphs` 1.5.1, which `cargo install build_pbf_glyphs
   --version 1.5.1 --locked` builds.
+- `regions.json` is made, not written. `make.regions.mjs` reads
+  Natural Earth's 1:10m countries, which is 13 MB and not in the repo.
+  The tool's first lines say where to get it. Two countries share
+  every point of a land border there, so the tool keeps those runs,
+  thins them, nudges them and closes each shape with points at sea
+  that are written in the tool. After a change, `MapRegionsTest`
+  says whether 159 towns are still on the right side.
 - `node app/map/make.style.mjs --check` fails when a style file is not
   what the tool makes. GitHub runs it on every pull request.
+- **The tests read the map's files straight from their folders.**
+  `app/build.gradle.kts` names those folders as inputs of the test
+  task. Without that, Gradle called the tests up to date after a map
+  file changed, and they passed on broken files. If a test reads a
+  new folder, add it there.
 - The unit tests read the two style files and work out their rules
   for sample roads: `MapWordsTest`, `MapRoadNumbersTest` and
   `MapStyleTest`. Add a case when you add a rule. Their helper,
@@ -257,9 +269,16 @@ Each script is drawn one of three ways.
   file names changed in later versions, so the style lists each name a
   font has gone by, and the app keeps the ones that are there. The
   later names are from memory of Android's source and are not checked.
-- When a device has no font for a script, names in that script lose
-  those letters. The app says so once in Android's log, under the tag
-  `RepavedMap`.
+- When a device has no font for a script, a name with a letter of
+  that script is not drawn at all. MapLibre would drop the letters
+  and draw the rest, and a Thai street name would be left as "8/1",
+  which reads as a road number. `map/MapFonts.kt` adds the rule as
+  the style loads, for the first 64 letters of a name. The app says
+  which scripts once in Android's log, under the tag `RepavedMap`.
+- The label font is a Medium. Where Android 10 has a Medium for a
+  script, the style asks for it first: Armenian, Bengali, Devanagari,
+  Georgian, Malayalam, Sinhala and Tamil. The other scripts have only
+  Regular and Bold there, so they are drawn in Regular.
 - Not drawn at all: scripts that run right to left other than Arabic
   and Hebrew, such as Thaana and Syriac, and traditional Mongolian.
 
@@ -271,14 +290,42 @@ Each script is drawn one of three ways.
   shapes are small, because MapLibre walks a whole shape every time
   it asks. The style checks the number or the words first and the
   place second.
-- Land borders in the shapes are good to about 2 kilometers (1 mile)
-  along France and Luxembourg, and to about 5 kilometers (3 miles)
-  elsewhere. A road that crosses a shape's edge is outside it.
+- The thinned borders stray up to about 4 kilometers (2.5 miles) from
+  the real ones, and about 1 kilometer along France and Luxembourg.
+  Then each is nudged. Most go out by about 4 kilometers, so a town on
+  the line is in. That costs little where the neighbor's roads could
+  not be mistaken for ours. Germany's border with France and
+  Luxembourg goes in by about 2 kilometers, because those two write
+  motorway numbers as Germany does. A German town right on that line,
+  such as Kehl, gets plain plates. A road that crosses a shape's edge
+  is outside it.
 - A country can also list plain boxes that lie wholly inside it, as
   its `core`. The style asks about the boxes first, because a box has
   five points and a border has hundreds. `MapRegionsTest` fails if a
   box pokes out of its shape, or if a border town lands on the wrong
   side.
+- **What the lookup costs, as read in MapLibre's source and not
+  measured.** It runs where a tile is laid out, on the engine's worker
+  threads, not on the thread that draws. Each time it is asked, the
+  engine turns every point of the shape into tile units and then
+  tests the road against it. The boxes are 55 points for the five
+  English-speaking countries together. The shapes are about 220
+  points for the United States, 230 for Germany, 91 for the United
+  Kingdom, 24 for Japan, 12 for Ireland, 11 for Australia and 5 for
+  New Zealand. In a tile, a street
+  asks only if its name ends in an English street word, and a
+  numbered road asks about the United Kingdom and Japan, and about
+  Germany, Australia or the United States only if its number looks
+  like theirs. A road inside a box never reaches a whole shape.
+- **A sign goes only on a motorway, trunk, primary or secondary road.**
+  The tiles also number footpaths, steps, platforms, rail lines, roads
+  still being built and small local streets. Tokyo Station alone has
+  55 numbered footways. None of those get a sign.
+- **Street names come first.** The new signs sit below the two name
+  layers in the style. MapLibre places the top layer first, so a sign
+  only goes where no name needs the room. The lab's three American
+  signs stay above the names, as the lab drew them. `MapStyleTest`
+  checks the order.
 
 | Where | Sign |
 | --- | --- |
@@ -290,12 +337,16 @@ Each script is drawn one of three ways.
 | Everywhere else, and any road above with no sign of its own | The number as written, on a plain white plate |
 
 - A road with several numbers shows the first. A number longer than
-  six letters gets no sign.
+  eight letters gets no sign, and neither does one with a letter
+  outside Latin, Greek and Cyrillic, since the plates are sized for
+  those. A Japanese number would run off its plate.
 - To add a country: add its shape, draw its signs, add a layer to the
   style tool, add it to the plain plate's list of places that have
   their own, and add cases to `MapRoadNumbersTest`.
 - English street words are shortened in the United States, the United
-  Kingdom and Australia. German ones are shortened anywhere, since no
+  Kingdom, Ireland, Australia and New Zealand. Other places where
+  English is on the street signs, such as Canada, have no shape yet
+  and are left long. German ones are shortened anywhere, since no
   other language ends a name in "straße". Every other language is
   left as written. Add a language only with its own list.
 - Never put a length in the style as a number. Some versions of
