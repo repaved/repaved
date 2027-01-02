@@ -81,6 +81,17 @@ class FillMeter {
     }
 
     /**
+     * The map went away or left the screen. A gap that was open is
+     * forgotten, or the time away would count as time to fill.
+     */
+    fun rest() {
+        hasGap = false
+        fromInternet = 0
+        fromSaved = 0
+        failed = 0
+    }
+
+    /**
      * The map finished a frame at `nowMillis`. `complete` is the
      * engine's word that nothing in view was missing. It returns the
      * fill that this frame completed, or null.
