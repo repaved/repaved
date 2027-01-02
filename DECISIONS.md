@@ -193,25 +193,43 @@ name the country, and the look of a number is not enough: France
 writes "A 13" the way Germany writes "A 100". The style holds rough
 shapes of five countries and asks whether a road lies inside one.
 Each land border is nudged out by about 4 kilometers (2.5 miles), so
-a town that sits on the line is in. Where a neighbor writes numbers
-the same way, which is France and Luxembourg, Germany's border is
-nudged in by about 2 kilometers (1 mile) instead, and a German town
-right on that line gets plain plates. *Agent, Jan. 1.* Until Jan. 2
-the borders were not nudged, and eight American downtowns fell
-outside.
+a town that sits on the line is in. Two borders are nudged in by
+about 2 kilometers (1 mile) instead: Germany's with France and
+Luxembourg, which write numbers the same way, and the United
+Kingdom's with Ireland, so that no Irish road gets the United
+Kingdom's signs. A town right on such a line gets plain plates.
+*Agent, Jan. 1.* Until Jan. 2 the borders were not nudged, and eight
+American downtowns fell outside.
 
 **Five countries have road signs of their own:** the United States,
 Germany, the United Kingdom, Australia and Japan. Any other road
 number sits on a plain white plate, as written. The signs are simple
 takes on the real ones, with no words in the picture. *Agent, Jan. 1.*
 
-**A street name comes before a road sign.** A sign goes only on a
-motorway, trunk, primary or secondary road, and only where no street
-name needs the room. The first take put a plate on anything with a
-number, and the plates pushed most names off London's main streets
-and sat on the platforms of Tokyo Station. The lab's three American
-signs keep their place above the names, as Niko drew them. *Agent,
-Jan. 2.*
+**Outside the United States a road's name is placed before its
+number, and the biggest roads show the two in turn.** A sign goes
+only on a road that is signed on the ground: motorway, trunk,
+primary, secondary or tertiary. The first take put a plate on
+anything with a number, and the plates pushed most names off London's
+main streets and sat on the platforms of Tokyo Station. The second
+put every name first, and then a main road's name filled the road
+and its number never showed. Three ways were weighed. Signs first
+but far apart would cost a short street its only name. Name and sign
+as one label cannot be drawn: the number is text on a picture, and
+the engine cannot lay a picture under part of a label. So it is
+fewer repeats of the name: on a motorway, trunk or primary road with
+a number, the name is placed half as often, a sign takes the place
+between, and the name fills any place a sign left. Trying signs more
+often was tried and dropped, because a wide gap then takes two or
+three. A stretch of road with one place still shows a name or a
+sign, not both. A main road's name still comes before a small
+street's, so the signs that take turns do too. Every other sign is
+placed after every name. *Agent, Jan. 2.*
+
+**The lab's three American signs are left as the lab drew them,** on
+every kind of road and above the street names. U.S. roads look as
+they did before step 6, apart from a plain plate on state roads.
+*Agent, Jan. 2.*
 
 **English street words are shortened only in the United States, the
 United Kingdom, Ireland, Australia and New Zealand. German ones are
