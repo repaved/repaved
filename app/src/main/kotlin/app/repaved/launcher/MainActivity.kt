@@ -6,7 +6,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import app.repaved.launcher.drive.FixedSpot
 import app.repaved.launcher.drive.START_POSITION
-import app.repaved.launcher.map.MapScreen
 
 /**
  * The one screen of 0.1. It is a plain app for now. It becomes the home
@@ -25,7 +24,7 @@ class MainActivity : ComponentActivity() {
         val source = FixedSpot(start.position ?: START_POSITION)
 
         setContent {
-            MapScreen(
+            Screens(
                 source = source,
                 driverOnRight = start.driverOnRight,
             )
