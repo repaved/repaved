@@ -297,7 +297,11 @@ is Niko's and never comes near the repo. *Agent, Jan. 1.*
 and network state, which the library reads before it tries a download.
 Android grants both at install and never asks. The two location
 permissions and Wi-Fi state are taken out of the manifest. Location
-comes back when the map follows the car. *Agent, Jan. 1.*
+comes back when the map follows the car. AndroidX adds a third
+permission of its own, the app's ID followed by
+`.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. It is signature-level, so
+only the app itself can hold it, and the driver never sees it. *Niko,
+Jan. 1.* It was an agent's pick until he confirmed it.
 
 **Spotless with ktlint checks the format,** at 80 columns from
 `.editorconfig`. It is told which files to check, so it does not depend
