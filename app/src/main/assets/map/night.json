@@ -3398,5 +3398,509 @@
     }
   ],
   "name": "Repaved night",
-  "glyphs": "asset://map/glyphs/{fontstack}/{range}.pbf"
+  "glyphs": "asset://map/glyphs/{fontstack}/{range}.pbf",
+  "font-faces": {
+    "dinish-500": [
+      {
+        "url": "file:///system/fonts/Roboto-Medium.ttf",
+        "unicode-range": [
+          "U+00AD-00AD",
+          "U+0138-0138",
+          "U+013F-0140",
+          "U+0149-0149",
+          "U+017F-0191",
+          "U+0193-0199",
+          "U+019B-019E",
+          "U+01A0-01CC",
+          "U+01D5-01E5",
+          "U+01EE-01EF",
+          "U+01F1-01F3",
+          "U+01F6-0217",
+          "U+021C-0236",
+          "U+0238-023C",
+          "U+023E-0274",
+          "U+0276-02BB",
+          "U+02BD-02C5",
+          "U+02C8-02D7",
+          "U+02DE-02FF",
+          "U+0305-0305",
+          "U+0309-0309",
+          "U+030D-0311",
+          "U+0313-0322",
+          "U+0324-0325",
+          "U+0329-034E",
+          "U+0350-0390",
+          "U+0392-03B0",
+          "U+03B2-03E1",
+          "U+03F0-03FF",
+          "U+0460-048F",
+          "U+0492-04AD",
+          "U+04B0-04E7",
+          "U+04EA-052F",
+          "U+1E00-1E0B",
+          "U+1E0E-1E23",
+          "U+1E26-1E2F",
+          "U+1E32-1E35",
+          "U+1E38-1E3D",
+          "U+1E40-1E53",
+          "U+1E56-1E59",
+          "U+1E5C-1E61",
+          "U+1E64-1E6B",
+          "U+1E6E-1E7F",
+          "U+1E86-1E91",
+          "U+1E94-1E9D",
+          "U+1E9F-1E9F",
+          "U+1EA2-1EB7",
+          "U+1EBA-1EC9",
+          "U+1ECE-1EE3",
+          "U+1EE6-1EF1",
+          "U+1EF6-1FFF",
+          "U+2011-2012",
+          "U+2015-2017",
+          "U+201B-201B",
+          "U+201F-201F",
+          "U+2023-2025",
+          "U+2027-2027",
+          "U+2031-2031",
+          "U+2034-2038",
+          "U+203B-2043",
+          "U+2045-204E",
+          "U+2050-205E"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/Roboto-Regular.ttf",
+        "unicode-range": [
+          "U+00AD-00AD",
+          "U+0138-0138",
+          "U+013F-0140",
+          "U+0149-0149",
+          "U+017F-0191",
+          "U+0193-0199",
+          "U+019B-019E",
+          "U+01A0-01CC",
+          "U+01D5-01E5",
+          "U+01EE-01EF",
+          "U+01F1-01F3",
+          "U+01F6-0217",
+          "U+021C-0236",
+          "U+0238-023C",
+          "U+023E-0274",
+          "U+0276-02BB",
+          "U+02BD-02C5",
+          "U+02C8-02D7",
+          "U+02DE-02FF",
+          "U+0305-0305",
+          "U+0309-0309",
+          "U+030D-0311",
+          "U+0313-0322",
+          "U+0324-0325",
+          "U+0329-034E",
+          "U+0350-0390",
+          "U+0392-03B0",
+          "U+03B2-03E1",
+          "U+03F0-03FF",
+          "U+0460-048F",
+          "U+0492-04AD",
+          "U+04B0-04E7",
+          "U+04EA-052F",
+          "U+1E00-1E0B",
+          "U+1E0E-1E23",
+          "U+1E26-1E2F",
+          "U+1E32-1E35",
+          "U+1E38-1E3D",
+          "U+1E40-1E53",
+          "U+1E56-1E59",
+          "U+1E5C-1E61",
+          "U+1E64-1E6B",
+          "U+1E6E-1E7F",
+          "U+1E86-1E91",
+          "U+1E94-1E9D",
+          "U+1E9F-1E9F",
+          "U+1EA2-1EB7",
+          "U+1EBA-1EC9",
+          "U+1ECE-1EE3",
+          "U+1EE6-1EF1",
+          "U+1EF6-1FFF",
+          "U+2011-2012",
+          "U+2015-2017",
+          "U+201B-201B",
+          "U+201F-201F",
+          "U+2023-2025",
+          "U+2027-2027",
+          "U+2031-2031",
+          "U+2034-2038",
+          "U+203B-2043",
+          "U+2045-204E",
+          "U+2050-205E"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansArmenian-Regular.otf",
+        "unicode-range": [
+          "U+0530-058F"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansArmenian-VF.ttf",
+        "unicode-range": [
+          "U+0530-058F"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansDevanagari-Regular.otf",
+        "unicode-range": [
+          "U+0900-097F",
+          "U+A8E0-A8FF"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansDevanagari-VF.ttf",
+        "unicode-range": [
+          "U+0900-097F",
+          "U+A8E0-A8FF"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansBengali-Regular.otf",
+        "unicode-range": [
+          "U+0980-09FF"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansBengali-VF.ttf",
+        "unicode-range": [
+          "U+0980-09FF"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansGurmukhi-Regular.ttf",
+        "unicode-range": [
+          "U+0A00-0A7F"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansGurmukhi-VF.ttf",
+        "unicode-range": [
+          "U+0A00-0A7F"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansGujarati-Regular.ttf",
+        "unicode-range": [
+          "U+0A80-0AFF"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansOriya-Regular.ttf",
+        "unicode-range": [
+          "U+0B00-0B7F"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansTamil-Regular.otf",
+        "unicode-range": [
+          "U+0B80-0BFF"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansTamil-VF.ttf",
+        "unicode-range": [
+          "U+0B80-0BFF"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansTelugu-Regular.ttf",
+        "unicode-range": [
+          "U+0C00-0C7F"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansTelugu-VF.ttf",
+        "unicode-range": [
+          "U+0C00-0C7F"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansKannada-Regular.ttf",
+        "unicode-range": [
+          "U+0C80-0CFF"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansKannada-VF.ttf",
+        "unicode-range": [
+          "U+0C80-0CFF"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansMalayalam-Regular.otf",
+        "unicode-range": [
+          "U+0D00-0D7F"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansMalayalam-VF.ttf",
+        "unicode-range": [
+          "U+0D00-0D7F"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansSinhala-Regular.otf",
+        "unicode-range": [
+          "U+0D80-0DFF"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansSinhala-VF.ttf",
+        "unicode-range": [
+          "U+0D80-0DFF"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansThai-Regular.ttf",
+        "unicode-range": [
+          "U+0E00-0E7F"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansLao-Regular.ttf",
+        "unicode-range": [
+          "U+0E80-0EFF"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansTibetan-Regular.ttf",
+        "unicode-range": [
+          "U+0F00-0FFF"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSerifTibetan-VF.ttf",
+        "unicode-range": [
+          "U+0F00-0FFF"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansMyanmar-Regular-ZawDecode.ttf",
+        "unicode-range": [
+          "U+1000-109F",
+          "U+A9E0-A9FF",
+          "U+AA60-AA7F"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansMyanmar-Regular.otf",
+        "unicode-range": [
+          "U+1000-109F",
+          "U+A9E0-A9FF",
+          "U+AA60-AA7F"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansGeorgian-Regular.otf",
+        "unicode-range": [
+          "U+10A0-10FF",
+          "U+1C90-1CBF",
+          "U+2D00-2D2F"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansGeorgian-VF.ttf",
+        "unicode-range": [
+          "U+10A0-10FF",
+          "U+1C90-1CBF",
+          "U+2D00-2D2F"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansEthiopic-Regular.ttf",
+        "unicode-range": [
+          "U+1200-139F",
+          "U+2D80-2DDF",
+          "U+AB00-AB2F"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansEthiopic-VF.ttf",
+        "unicode-range": [
+          "U+1200-139F",
+          "U+2D80-2DDF",
+          "U+AB00-AB2F"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansCherokee-Regular.ttf",
+        "unicode-range": [
+          "U+13A0-13FF",
+          "U+AB70-ABBF"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansCanadianAboriginal-Regular.ttf",
+        "unicode-range": [
+          "U+1400-167F",
+          "U+18B0-18FF"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansKhmer-VF.ttf",
+        "unicode-range": [
+          "U+1780-17FF",
+          "U+19E0-19FF"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansKhmer-Regular.ttf",
+        "unicode-range": [
+          "U+1780-17FF",
+          "U+19E0-19FF"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansTifinagh-Regular.ttf",
+        "unicode-range": [
+          "U+2D30-2D7F"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansTifinagh-Regular.otf",
+        "unicode-range": [
+          "U+2D30-2D7F"
+        ]
+      }
+    ],
+    "dinish-700": [
+      {
+        "url": "file:///system/fonts/Roboto-Bold.ttf",
+        "unicode-range": [
+          "U+00AD-00AD",
+          "U+0138-0138",
+          "U+013F-0140",
+          "U+0149-0149",
+          "U+017F-0191",
+          "U+0193-0199",
+          "U+019B-019E",
+          "U+01A0-01CC",
+          "U+01D5-01E5",
+          "U+01EE-01EF",
+          "U+01F1-01F3",
+          "U+01F6-0217",
+          "U+021C-0236",
+          "U+0238-023C",
+          "U+023E-0274",
+          "U+0276-02BB",
+          "U+02BD-02C5",
+          "U+02C8-02D7",
+          "U+02DE-02FF",
+          "U+0305-0305",
+          "U+0309-0309",
+          "U+030D-0311",
+          "U+0313-0322",
+          "U+0324-0325",
+          "U+0329-0390",
+          "U+0392-03B0",
+          "U+03B2-03E1",
+          "U+03F0-03FF",
+          "U+0460-048F",
+          "U+0492-04AD",
+          "U+04B0-04E7",
+          "U+04EA-052F",
+          "U+1E00-1E0B",
+          "U+1E0E-1E23",
+          "U+1E26-1E2F",
+          "U+1E32-1E35",
+          "U+1E38-1E3D",
+          "U+1E40-1E53",
+          "U+1E56-1E59",
+          "U+1E5C-1E61",
+          "U+1E64-1E6B",
+          "U+1E6E-1E7F",
+          "U+1E86-1E91",
+          "U+1E94-1E9D",
+          "U+1E9F-1E9F",
+          "U+1EA2-1EB7",
+          "U+1EBA-1EC9",
+          "U+1ECE-1EE3",
+          "U+1EE6-1EF1",
+          "U+1EF6-1FFF",
+          "U+2011-2012",
+          "U+2015-2017",
+          "U+201B-201B",
+          "U+201F-201F",
+          "U+2023-2025",
+          "U+2027-2027",
+          "U+2031-2031",
+          "U+2034-2038",
+          "U+203B-2043",
+          "U+2045-205E"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/Roboto-Regular.ttf",
+        "unicode-range": [
+          "U+00AD-00AD",
+          "U+0138-0138",
+          "U+013F-0140",
+          "U+0149-0149",
+          "U+017F-0191",
+          "U+0193-0199",
+          "U+019B-019E",
+          "U+01A0-01CC",
+          "U+01D5-01E5",
+          "U+01EE-01EF",
+          "U+01F1-01F3",
+          "U+01F6-0217",
+          "U+021C-0236",
+          "U+0238-023C",
+          "U+023E-0274",
+          "U+0276-02BB",
+          "U+02BD-02C5",
+          "U+02C8-02D7",
+          "U+02DE-02FF",
+          "U+0305-0305",
+          "U+0309-0309",
+          "U+030D-0311",
+          "U+0313-0322",
+          "U+0324-0325",
+          "U+0329-0390",
+          "U+0392-03B0",
+          "U+03B2-03E1",
+          "U+03F0-03FF",
+          "U+0460-048F",
+          "U+0492-04AD",
+          "U+04B0-04E7",
+          "U+04EA-052F",
+          "U+1E00-1E0B",
+          "U+1E0E-1E23",
+          "U+1E26-1E2F",
+          "U+1E32-1E35",
+          "U+1E38-1E3D",
+          "U+1E40-1E53",
+          "U+1E56-1E59",
+          "U+1E5C-1E61",
+          "U+1E64-1E6B",
+          "U+1E6E-1E7F",
+          "U+1E86-1E91",
+          "U+1E94-1E9D",
+          "U+1E9F-1E9F",
+          "U+1EA2-1EB7",
+          "U+1EBA-1EC9",
+          "U+1ECE-1EE3",
+          "U+1EE6-1EF1",
+          "U+1EF6-1FFF",
+          "U+2011-2012",
+          "U+2015-2017",
+          "U+201B-201B",
+          "U+201F-201F",
+          "U+2023-2025",
+          "U+2027-2027",
+          "U+2031-2031",
+          "U+2034-2038",
+          "U+203B-2043",
+          "U+2045-205E"
+        ]
+      }
+    ]
+  }
 }

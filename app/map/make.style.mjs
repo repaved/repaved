@@ -6,9 +6,11 @@
 //     node app/map/make.style.mjs --check   fails if a file is stale
 //
 // It needs Node 22 or later and nothing else. Change the look here,
-// run it, and commit this file with both style files.
+// run it, and commit this file with both style files. Run it again
+// after app/map/make.glyphs.sh, because the style gives the device's
+// fonts every letter that our letter files lack.
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 
 // ---- Constants --------------------------------------------------------
 
@@ -24,6 +26,8 @@ const SOURCE = "openmaptiles";
 // puts a name from "text-font" and a range of 256 letters in here.
 const GLYPHS = "asset://map/glyphs/{fontstack}/{range}.pbf";
 
+const GLYPH_FOLDER = new URL("glyphs/", OUT);
+
 // The label font, and its two weights. Each pair is the name of a
 // folder of letter files.
 const FONT = "dinish";
@@ -31,6 +35,175 @@ const FONT = "dinish";
 const NAME_WEIGHT = "500";
 
 const NUMBER_WEIGHT = "700";
+
+// Where Android keeps its own fonts.
+const DEVICE_FONTS = "file:///system/fonts/";
+
+// Scripts that are drawn with the device's fonts, which costs the app
+// no room. Each has the letters it covers, as first and last numbers,
+// and every file name its font has gone by, oldest first. The app
+// takes out the files a device lacks, and the engine uses the first
+// one left. The names are for names on the map. The numbers are for
+// road numbers, which need only the first row.
+//
+// Chinese, Japanese and Korean are not here. The engine draws those
+// from the device by itself. Arabic and Hebrew are not here either.
+// They run right to left, which the engine only gets right from our
+// own letter files. Scripts that run right to left and have no letter
+// files, such as Thaana, are left out and do not draw.
+const DEVICE_SCRIPTS = [
+  {
+    // Latin, Greek and Cyrillic letters that the label font lacks,
+    // such as most of Vietnamese and nearly all of Greek. Roboto on
+    // Android 10 has every letter in these ranges. The gaps keep out
+    // Coptic, which it lacks, and the marks that order right-to-left
+    // text, which must stay with the letters around them.
+    letters: [
+      [0x00a0, 0x03e1],
+      [0x03f0, 0x052f],
+      [0x1e00, 0x1fff],
+      [0x2010, 0x2027],
+      [0x2030, 0x205e],
+    ],
+    names: ["Roboto-Medium.ttf", "Roboto-Regular.ttf"],
+    numbers: ["Roboto-Bold.ttf", "Roboto-Regular.ttf"],
+  },
+  {
+    // Armenian
+    letters: [[0x0530, 0x058f]],
+    names: ["NotoSansArmenian-Regular.otf", "NotoSansArmenian-VF.ttf"],
+  },
+  {
+    // Devanagari, for Hindi, Marathi and Nepali
+    letters: [
+      [0x0900, 0x097f],
+      [0xa8e0, 0xa8ff],
+    ],
+    names: [
+      "NotoSansDevanagari-Regular.otf",
+      "NotoSansDevanagari-VF.ttf",
+    ],
+  },
+  {
+    // Bengali
+    letters: [[0x0980, 0x09ff]],
+    names: ["NotoSansBengali-Regular.otf", "NotoSansBengali-VF.ttf"],
+  },
+  {
+    // Gurmukhi, for Punjabi
+    letters: [[0x0a00, 0x0a7f]],
+    names: ["NotoSansGurmukhi-Regular.ttf", "NotoSansGurmukhi-VF.ttf"],
+  },
+  {
+    // Gujarati
+    letters: [[0x0a80, 0x0aff]],
+    names: ["NotoSansGujarati-Regular.ttf"],
+  },
+  {
+    // Odia
+    letters: [[0x0b00, 0x0b7f]],
+    names: ["NotoSansOriya-Regular.ttf"],
+  },
+  {
+    // Tamil
+    letters: [[0x0b80, 0x0bff]],
+    names: ["NotoSansTamil-Regular.otf", "NotoSansTamil-VF.ttf"],
+  },
+  {
+    // Telugu
+    letters: [[0x0c00, 0x0c7f]],
+    names: ["NotoSansTelugu-Regular.ttf", "NotoSansTelugu-VF.ttf"],
+  },
+  {
+    // Kannada
+    letters: [[0x0c80, 0x0cff]],
+    names: ["NotoSansKannada-Regular.ttf", "NotoSansKannada-VF.ttf"],
+  },
+  {
+    // Malayalam
+    letters: [[0x0d00, 0x0d7f]],
+    names: ["NotoSansMalayalam-Regular.otf", "NotoSansMalayalam-VF.ttf"],
+  },
+  {
+    // Sinhala
+    letters: [[0x0d80, 0x0dff]],
+    names: ["NotoSansSinhala-Regular.otf", "NotoSansSinhala-VF.ttf"],
+  },
+  {
+    // Thai
+    letters: [[0x0e00, 0x0e7f]],
+    names: ["NotoSansThai-Regular.ttf"],
+  },
+  {
+    // Lao
+    letters: [[0x0e80, 0x0eff]],
+    names: ["NotoSansLao-Regular.ttf"],
+  },
+  {
+    // Tibetan
+    letters: [[0x0f00, 0x0fff]],
+    names: ["NotoSansTibetan-Regular.ttf", "NotoSerifTibetan-VF.ttf"],
+  },
+  {
+    // Burmese
+    letters: [
+      [0x1000, 0x109f],
+      [0xa9e0, 0xa9ff],
+      [0xaa60, 0xaa7f],
+    ],
+    names: [
+      "NotoSansMyanmar-Regular-ZawDecode.ttf",
+      "NotoSansMyanmar-Regular.otf",
+    ],
+  },
+  {
+    // Georgian
+    letters: [
+      [0x10a0, 0x10ff],
+      [0x1c90, 0x1cbf],
+      [0x2d00, 0x2d2f],
+    ],
+    names: ["NotoSansGeorgian-Regular.otf", "NotoSansGeorgian-VF.ttf"],
+  },
+  {
+    // Ethiopic, for Amharic and Tigrinya
+    letters: [
+      [0x1200, 0x139f],
+      [0x2d80, 0x2ddf],
+      [0xab00, 0xab2f],
+    ],
+    names: ["NotoSansEthiopic-Regular.ttf", "NotoSansEthiopic-VF.ttf"],
+  },
+  {
+    // Cherokee
+    letters: [
+      [0x13a0, 0x13ff],
+      [0xab70, 0xabbf],
+    ],
+    names: ["NotoSansCherokee-Regular.ttf"],
+  },
+  {
+    // The syllabics of Inuktitut and Cree
+    letters: [
+      [0x1400, 0x167f],
+      [0x18b0, 0x18ff],
+    ],
+    names: ["NotoSansCanadianAboriginal-Regular.ttf"],
+  },
+  {
+    // Khmer
+    letters: [
+      [0x1780, 0x17ff],
+      [0x19e0, 0x19ff],
+    ],
+    names: ["NotoSansKhmer-VF.ttf", "NotoSansKhmer-Regular.ttf"],
+  },
+  {
+    // Tifinagh, for the Amazigh languages
+    letters: [[0x2d30, 0x2d7f]],
+    names: ["NotoSansTifinagh-Regular.ttf", "NotoSansTifinagh-Regular.otf"],
+  },
+];
 
 // Labels are 15% larger than the first draft. Icons grow with them.
 const SIZE = 1.15;
@@ -171,6 +344,137 @@ const SHORT_WORDS = [
 ];
 
 const EMPTY = { type: "FeatureCollection", features: [] };
+
+// ---- Fonts ----------------------------------------------------------------
+
+// Reads one number from a letter file. These files are protocol
+// buffers, where a number runs on for as long as the top bit is set.
+function readNumber(bytes, at) {
+  let value = 0;
+  let scale = 1;
+  let byte;
+
+  do {
+    byte = bytes[at.index];
+    at.index += 1;
+    value += (byte & 0x7f) * scale;
+    scale *= 128;
+  } while (byte & 0x80);
+
+  return value;
+}
+
+// Walks the fields of one message in a letter file. A field is a
+// number, or a run of bytes that holds a message of its own.
+function eachField(bytes, visit) {
+  const at = { index: 0 };
+
+  while (at.index < bytes.length) {
+    const key = readNumber(bytes, at);
+    const field = Math.floor(key / 8);
+    const isNumber = key % 8 === 0;
+
+    if (isNumber) {
+      visit(field, readNumber(bytes, at));
+      continue;
+    }
+
+    const length = readNumber(bytes, at);
+
+    visit(field, bytes.subarray(at.index, at.index + length));
+    at.index += length;
+  }
+}
+
+// The letters that one folder of letter files holds. A file holds a
+// font in field 1. A font holds letters in field 3. A letter holds
+// its number in field 1.
+function lettersInFolder(weight) {
+  const folder = new URL(`${FONT}-${weight}/`, GLYPH_FOLDER);
+  const letters = new Set();
+
+  for (const file of readdirSync(folder)) {
+    const bytes = readFileSync(new URL(file, folder));
+
+    eachField(bytes, (fileField, font) => {
+      if (fileField !== 1) {
+        return;
+      }
+
+      eachField(font, (fontField, letter) => {
+        if (fontField !== 3) {
+          return;
+        }
+
+        eachField(letter, (letterField, number) => {
+          if (letterField === 1) {
+            letters.add(number);
+          }
+        });
+      });
+    });
+  }
+
+  return letters;
+}
+
+function asRange(first, last) {
+  const hex = (number) => number.toString(16).toUpperCase().padStart(4, "0");
+
+  return `U+${hex(first)}-${hex(last)}`;
+}
+
+// A script's letters, less the ones that our letter files hold, in
+// the form that "font-faces" reads. The engine asks the font file for
+// every letter in a range, so a letter we ship must not be in one.
+function rangesFor(script, shipped) {
+  const ranges = [];
+
+  for (const [first, last] of script.letters) {
+    let start = null;
+
+    for (let letter = first; letter <= last + 1; letter += 1) {
+      const isFree = letter <= last && !shipped.has(letter);
+
+      if (isFree && start === null) {
+        start = letter;
+      }
+
+      if (!isFree && start !== null) {
+        ranges.push(asRange(start, letter - 1));
+        start = null;
+      }
+    }
+  }
+
+  return ranges;
+}
+
+// The list of device fonts for one weight.
+function deviceFaces(weight, pick) {
+  const shipped = lettersInFolder(weight);
+  const faces = [];
+
+  for (const script of DEVICE_SCRIPTS) {
+    const ranges = rangesFor(script, shipped);
+
+    for (const file of pick(script) ?? []) {
+      faces.push({ url: `${DEVICE_FONTS}${file}`, "unicode-range": ranges });
+    }
+  }
+
+  return faces;
+}
+
+function fontFaces() {
+  const names = deviceFaces(NAME_WEIGHT, (script) => script.names);
+  const numbers = deviceFaces(NUMBER_WEIGHT, (script) => script.numbers);
+
+  return {
+    [`${FONT}-${NAME_WEIGHT}`]: names,
+    [`${FONT}-${NUMBER_WEIGHT}`]: numbers,
+  };
+}
 
 // ---- Small parts of a style ---------------------------------------------
 
@@ -579,6 +883,9 @@ function shieldLayers() {
 
 // ---- The whole style ------------------------------------------------------
 
+// The same for day and night, so it is worked out once.
+const FONT_FACES = fontFaces();
+
 function makeStyle(time) {
   const colors = PALETTES[time];
 
@@ -618,6 +925,7 @@ function makeStyle(time) {
     ],
     name: `Repaved ${time}`,
     glyphs: GLYPHS,
+    "font-faces": FONT_FACES,
   };
 }
 
