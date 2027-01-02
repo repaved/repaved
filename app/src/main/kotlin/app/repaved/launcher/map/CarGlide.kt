@@ -14,12 +14,15 @@ private const val SHORTEST_GAP = 500L
 
 private const val LONGEST_GAP = 2000L
 
-// How much one new gap changes what the glide takes as usual.
-private const val GAP_WEIGHT = 0.3
+// A real receiver's positions are not evenly spaced. The glide goes
+// by the longest of this many gaps, not by their average, so that a
+// receiver that runs late now and then does not leave the car
+// standing each time.
+private const val GAPS_KEPT = 5
 
-// A glide lasts a little longer than the usual gap. A position that
-// comes a moment late then finds the car still moving, not standing
-// and waiting for it.
+// A glide lasts a little longer than that gap. A position that
+// comes a moment later still finds the car moving, not standing and
+// waiting for it.
 private const val GLIDE_STRETCH = 1.15
 
 // A move longer than this, in meters, is not a glide. The car comes
@@ -137,7 +140,7 @@ class CarGlide {
     private var startedAt = 0L
     private var lasts = 0L
     private var aimedAt: Long? = null
-    private var usualGap = USUAL_GAP
+    private val gaps = ArrayDeque<Long>()
 
     /** The newest aim, or null before the first one. */
     val aim: CarPlace?
@@ -173,9 +176,7 @@ class CarGlide {
     }
 
     /**
-     * Learns how far apart positions come. Each glide lasts that
-     * long, so the car reaches one position as the next arrives and
-     * never stands waiting in between.
+     * Learns how far apart positions come, from the last few gaps.
      */
     private fun learnGap(now: Long) {
         val last = aimedAt
@@ -192,7 +193,22 @@ class CarGlide {
             return
         }
 
-        usualGap += (gap - usualGap) * GAP_WEIGHT
+        gaps.addLast(gap)
+
+        if (gaps.size > GAPS_KEPT) {
+            gaps.removeFirst()
+        }
+    }
+
+    /**
+     * How long a glide lasts: a little longer than the longest gap
+     * of late. The car is then still on its way when the next
+     * position arrives, and never stands waiting for it.
+     */
+    private fun glideTime(): Long {
+        val longest = gaps.maxOrNull()?.toDouble() ?: USUAL_GAP
+
+        return (longest * GLIDE_STRETCH).toLong()
     }
 
     /**
@@ -239,7 +255,7 @@ class CarGlide {
         from = current
         to = next
         startedAt = now
-        lasts = (usualGap * GLIDE_STRETCH).toLong()
+        lasts = glideTime()
 
         return lasts
     }
@@ -250,6 +266,6 @@ class CarGlide {
         to = null
         lasts = 0L
         aimedAt = null
-        usualGap = USUAL_GAP
+        gaps.clear()
     }
 }
