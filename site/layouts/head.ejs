@@ -51,6 +51,7 @@
     var zones = <%- JSON.stringify(zones) %>;
     var ids = <%- JSON.stringify(countries.map((one) => one.id)) %>;
     var picked = null;
+    var chosen = "<%= defaultSign %>";
 
     page.classList.add("js");
 
@@ -68,7 +69,11 @@
       }
     }
 
-    page.dataset.theme = picked || "<%= defaultSign %>";
+    if (ids.indexOf(picked) !== -1) {
+      chosen = picked;
+    }
+
+    page.dataset.theme = chosen;
   })();
 </script>
 <script src="<%= root %>repaved.js" defer></script>
