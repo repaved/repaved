@@ -4,6 +4,7 @@ import android.os.SystemClock
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.yield
 
 /** A replay at this speed takes as long as the drive did. */
 const val NORMAL_SPEED = 1.0
@@ -30,6 +31,29 @@ fun replaySpeedFrom(text: String?): Double {
     val speed = text?.trim()?.toDoubleOrNull() ?: return NORMAL_SPEED
 
     return atLeastNormal(speed)
+}
+
+// Waits until a position is due.
+private suspend fun pause(
+    wait: Long,
+    isFirst: Boolean,
+) {
+    if (wait > 0) {
+        delay(wait)
+        return
+    }
+
+    // The first position is handed out at once, so that the map has
+    // a place to show from its first picture.
+    if (isFirst) {
+        return
+    }
+
+    // A replay that is behind does not wait. It hands out what is
+    // overdue and catches up. It still lets others run in between.
+    // `positions` holds only the newest position, so without this a
+    // listener would miss all but the last of them.
+    yield()
 }
 
 /**
@@ -84,11 +108,7 @@ class Replay(
             val due = began + (intoDrive / speed).toLong()
             val wait = due - now()
 
-            // A replay that is behind does not wait. It hands out
-            // what is overdue and catches up.
-            if (wait > 0) {
-                delay(wait)
-            }
+            pause(wait, isFirst = position === first)
 
             newest.value = position.copy(elapsed = began + intoDrive)
         }
