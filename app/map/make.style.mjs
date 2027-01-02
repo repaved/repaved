@@ -1028,7 +1028,7 @@ function plate(color, text) {
   return ["concat", `sh-${color}-`, ["to-string", length]];
 }
 
-// County roads in the United States are written "CR 851".
+// County roads in the United States are written "CR 510".
 function isCountyRoad() {
   const number = ["to-string", ["get", "ref"]];
 
