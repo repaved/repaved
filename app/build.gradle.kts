@@ -20,6 +20,11 @@ val testBuildsResources = "src/test-builds/res"
 val mapFilesForTests = "src/main/assets/map"
 val mapShapesForTests = "map/regions.json"
 
+// Both test builds carry the made-up drives, so that one can be
+// replayed on the map. They stay in scenarios/, where the tests read
+// them. The release build carries none.
+val testBuildsDrives = "../scenarios/drives"
+
 // The numbers come from gradle/libs.versions.toml, like every other
 // version in the build.
 val sdk = libs.versions.sdk
@@ -87,10 +92,12 @@ android {
     sourceSets {
         getByName("debug") {
             res.directories += testBuildsResources
+            assets.directories += testBuildsDrives
         }
 
         getByName("car") {
             res.directories += testBuildsResources
+            assets.directories += testBuildsDrives
         }
     }
 

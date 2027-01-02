@@ -139,6 +139,9 @@ These are known and accepted for now.
   head unit's kind alone would be near a third of that.
 - No speed-up profile ships yet. `app/AGENTS.md` asks for one.
 - The GitHub check does not run Android lint.
+- Recorded drives are never deleted, and nothing copies one off the
+  unit yet. By the length of a line, an hour of driving is roughly
+  300 KB.
 
 ## Ideas, not scheduled
 

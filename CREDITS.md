@@ -24,6 +24,7 @@ commit that brings it in.
 | [OpenMapTiles](https://openmaptiles.org/schema/) | CC BY 4.0 | The layout of the map tiles |
 | [OpenFreeMap](https://openfreemap.org) | Free with no key. [Terms](https://openfreemap.org/tos/) | Serves the map tiles |
 | [Natural Earth](https://www.naturalearthdata.com), 1:10m countries | Public domain | The land borders of Germany, the United Kingdom and the United States, thinned out, so the map can tell which country's road signs and street words a road gets |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, through [Valhalla](https://github.com/valhalla/valhalla) on the [FOSSGIS server](https://valhalla1.openstreetmap.de) and through [Overpass](https://overpass-api.de) | Open Database License 1.0 | The street shapes and the traffic lights that the made-up test drives in `scenarios/drives/` follow. Test builds carry the drives. |
 
 ## Fonts
 
