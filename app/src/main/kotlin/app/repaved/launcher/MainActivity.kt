@@ -5,7 +5,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import app.repaved.launcher.drive.FixedSpot
-import app.repaved.launcher.drive.START_POSITION
 import app.repaved.launcher.drive.gpsSource
 
 /**
@@ -28,9 +27,10 @@ class MainActivity : ComponentActivity() {
             listOfNotNull(
                 // A replayed drive goes under this line.
                 start.position?.let { spot -> FixedSpot(spot) },
-                // GPS goes under this line.
+                // GPS goes under this line. It is always there, and it
+                // is last. A unit with no GPS receiver gets a source
+                // with no position, so the map shows no car.
                 gpsSource(this),
-                FixedSpot(START_POSITION),
             ).first()
 
         setContent {
