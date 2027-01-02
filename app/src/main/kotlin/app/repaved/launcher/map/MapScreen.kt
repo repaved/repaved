@@ -15,6 +15,7 @@ import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
 import app.repaved.launcher.drive.CarPositionAge
 import app.repaved.launcher.drive.CarPositionSource
+import app.repaved.launcher.drive.GpsSource
 import app.repaved.launcher.look.Sizes
 import app.repaved.launcher.look.paletteFor
 
@@ -75,7 +76,7 @@ fun MapScreen(
 
     val follow = remember { MapFollow() }
     val focus = remember { MapFocus() }
-    val ask = rememberLocationAsk()
+    val ask = rememberLocationAsk(needed = source is GpsSource)
 
     val creditCorner =
         if (driverOnRight) {

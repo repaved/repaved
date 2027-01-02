@@ -207,11 +207,21 @@ class LocationAsk internal constructor(
         internal set
 }
 
+/**
+ * `needed` is false when the map does not read GPS at all, as with a
+ * spot typed for a test build. Then there is nothing to ask for.
+ */
 @Composable
-internal fun rememberLocationAsk(): LocationAsk {
+internal fun rememberLocationAsk(needed: Boolean): LocationAsk {
     val context = LocalContext.current
 
-    return remember { LocationAsk(mustAsk(context)) }
+    return remember(needed) {
+        val start =
+            needed &&
+                mustAsk(context)
+
+        LocationAsk(start)
+    }
 }
 
 /**
