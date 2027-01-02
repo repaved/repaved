@@ -207,19 +207,35 @@ Vela's. *Agent, Jan. 1.* The second fix was added on Jan. 2. To undo:
 if the map fails to turn in a parking lot, derive the heading from the
 last few meters driven before lowering the number.
 
-**The car stands unless its fixes agree that it drives.** A parked
-receiver's place scatters, its heading swings, and it may report a
-speed that is not there. So no single fix can start the map moving.
-It takes three fixes in a row with a speed and headings that point the
-same way, or two when the car already does 2 meters a second. The
-place counts too: fixes that lie well away from the ones before them
-move the car, whatever the receiver says about its speed. A car that
-stands is drawn where it stopped, with the heading it had. *Agent,
-Jan. 2.* It replaces a rule that looked at one fix at a time, which a
-second check showed moving and spinning the map for a parked car. To
-undo: a car that pulls away is held for two to three seconds first.
-If that shows in the car, read the unit's motion sensor before
-loosening the count.
+**The car drives unless there is proof that it stands.** The two
+mistakes do not cost the same. A parked car that is drawn a few meters
+off is a blemish. A map that stops while the car drives is useless,
+and the driver cannot fix it. So when in doubt, the map follows the
+GPS. There are two tests:
+
+- The speed. Two fixes in a row that report less than half a meter a
+  second, and the car stands. Two in a row that report more, and it
+  drives.
+- The place, which has the last word. Three fixes in a row farther
+  from the spot where the car is held than 15 meters, and than three
+  times their accuracy, end any stand, whatever the speed says. So a
+  parked car gives way to a leap: three fixes in a row 60 meters away
+  move it there.
+
+A heading is never asked. A heading that swings is what a corner looks
+like. A receiver that reports no speed is held only after twelve fixes
+in a row within 10 meters of their middle, which a car at 10 km/h
+never gives. A car that stands is drawn where it stopped, with the
+heading it had. *Agent, Jan. 2.* It replaces a rule from earlier that
+day, under which the car stood unless its fixes agreed that it drove.
+That rule took a sharp turn for a parked receiver. It then took the
+car's own speed for noise and believed nothing under twice that, so
+one corner stopped the map for the rest of a drive. To undo: what this
+gives up is in `ROADMAP.md` under known gaps. A parked car whose
+receiver reports a speed that is not there, or no speed, is followed,
+and drifts. Read the unit's motion sensor to fix that. Do not bring
+back a rule that lets a heading, or a noise level that the code
+learned, stop the map.
 
 **A fix that arrives late is dropped whole.** A fix that is no newer
 than the last one says nothing about where the car is now. *Agent,
@@ -240,7 +256,11 @@ code runs once for each position, not once for each frame. MapLibre
 still works out every frame of the move on the main thread, so a busy
 main thread makes the map stutter. *Agent, Jan. 1.* The last sentence
 was added on Jan. 2. This entry never said otherwise, but a comment in
-the code did, and a second check proved it wrong.
+the code did, and a second check proved it wrong. The same day, a
+check found the third sentence untrue after Recenter on a drive: each
+new position pushed on the end of the camera's way back, so the app
+drew every frame until the car stopped. The way back now lasts its
+400 milliseconds and no longer, and the sentence holds from then on.
 
 **A drag stops the following, and two fingers cannot tilt or turn the
 map.** The map is always tilted and turned the way the car heads, and
