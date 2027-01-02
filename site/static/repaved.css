@@ -104,7 +104,12 @@ html {
   text-size-adjust: 100%;
 }
 
+/* The body is a column as tall as the window at least, so the footer
+   sits at the bottom of a short page and not in the middle. */
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
   margin: 0;
   overflow-x: clip;
   background: var(--paper);
@@ -1908,6 +1913,10 @@ h3 {
 }
 
 /* ---- Footer --------------------------------------------------------- */
+
+.foot {
+  margin-top: auto;
+}
 
 .foot__inner {
   display: flex;
