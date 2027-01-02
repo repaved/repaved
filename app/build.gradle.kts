@@ -87,6 +87,8 @@ android {
             isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
+                // Ours keep real names, for the crash record.
+                "proguard-rules.pro",
             )
             buildConfigField("boolean", "TEST_BUILD", "false")
         }
