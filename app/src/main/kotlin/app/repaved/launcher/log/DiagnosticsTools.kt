@@ -74,6 +74,7 @@ private fun ColorChoice(
         modifier =
             modifier
                 .fillMaxHeight()
+                .ringStaysInView()
                 .focusRing(palette.focusRing, Sizes.buttonCorner)
                 .clip(RoundedCornerShape(Sizes.buttonCorner))
                 .background(color)
@@ -185,6 +186,7 @@ private fun NumbersCard(
         modifier =
             Modifier
                 .fillMaxWidth()
+                .ringStaysInView()
                 .focusRing(palette.focusRing, Sizes.cardCorner)
                 .background(
                     color = palette.surfaceRaised,
