@@ -186,7 +186,11 @@ function summaryOf(inputPath) {
   const text = readFileSync(inputPath, "utf8").replace(COMMENT, "");
 
   const paragraph = text.split(/\n\s*\n/).find((part) => {
-    return part.trim() !== "" && !NOT_PROSE.test(part.trim());
+    if (part.trim() === "") {
+      return false;
+    }
+
+    return !NOT_PROSE.test(part.trim());
   });
 
   if (!paragraph) {
