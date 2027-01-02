@@ -24,3 +24,4 @@ The license texts sit beside the font files in `site/static/fonts/`.
 | --- | --- | --- |
 | [Overpass](https://github.com/RedHatOfficial/Overpass), by The Overpass Project Authors | SIL Open Font License 1.1 | Headings on the site |
 | [Overpass Mono](https://github.com/RedHatOfficial/Overpass), by The Overpass Project Authors | SIL Open Font License 1.1 | Code on the site |
+| [Figtree](https://github.com/erikdkennedy/figtree), by The Figtree Project Authors | SIL Open Font License 1.1 | Reading text on the site, and the drawings of the app's screens |
