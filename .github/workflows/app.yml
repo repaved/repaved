@@ -54,6 +54,17 @@ jobs:
       - name: Run the unit tests
         run: ./gradlew --no-build-cache :app:testDebugUnitTest
 
+      # actions/setup-node v7.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          # The version the site's check uses, so the repo has one.
+          node-version: 26.15.1
+
+      # A tool makes the map's two style files. This fails when one
+      # was edited by hand, or the tool was changed and not run.
+      - name: Check the map's style files
+        run: node app/map/make.style.mjs --check
+
       - name: Build all three builds
         run: >
           ./gradlew --no-build-cache
