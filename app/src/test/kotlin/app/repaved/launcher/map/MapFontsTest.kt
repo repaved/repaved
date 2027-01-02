@@ -51,7 +51,7 @@ class MapFontsTest {
     fun `a device with every font keeps the whole list`() {
         val fitted = fitStyleToDevice(STYLE) { true }
 
-        assertEquals(emptyList<String>(), fitted.missingFiles)
+        assertEquals(emptyList<String>(), fitted.scriptsWithoutFont)
         assertEquals(3, addresses(fitted.style, "dinish-500").size)
         assertEquals(1, addresses(fitted.style, "dinish-700").size)
     }
@@ -60,7 +60,7 @@ class MapFontsTest {
     fun `a font that is not on the device is taken out`() {
         val fitted = fitStyleToDevice(STYLE) { file -> file != THAI }
 
-        assertEquals(listOf(THAI), fitted.missingFiles)
+        assertEquals(listOf(THAI), fitted.scriptsWithoutFont)
         assertEquals(
             listOf("file://$OLD_ROBOTO", "file://$NEW_ROBOTO"),
             addresses(fitted.style, "dinish-500"),
@@ -78,6 +78,15 @@ class MapFontsTest {
     }
 
     @Test
+    fun `a script is without a font only when every name for it fails`() {
+        val newer = fitStyleToDevice(STYLE) { file -> file == NEW_ROBOTO }
+
+        // The 500 weight still has Roboto under its newer name. Thai
+        // has nothing, and the 700 weight knew only the older name.
+        assertEquals(listOf(THAI, OLD_ROBOTO), newer.scriptsWithoutFont)
+    }
+
+    @Test
     fun `a name with no font left is dropped, not left empty`() {
         val fitted = fitStyleToDevice(STYLE) { file -> file != OLD_ROBOTO }
 
@@ -92,13 +101,10 @@ class MapFontsTest {
     }
 
     @Test
-    fun `a missing font is named once, however often it is listed`() {
+    fun `a script with no font is named once, by its first file`() {
         val fitted = fitStyleToDevice(STYLE) { false }
 
-        assertEquals(
-            listOf(OLD_ROBOTO, NEW_ROBOTO, THAI),
-            fitted.missingFiles,
-        )
+        assertEquals(listOf(OLD_ROBOTO, THAI), fitted.scriptsWithoutFont)
     }
 
     @Test
