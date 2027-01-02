@@ -5,6 +5,9 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.ReceiveChannel
+import kotlinx.coroutines.channels.SendChannel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -109,6 +112,9 @@ private fun writeLine(
  * This is the whole way in: `start`, `stop` and `recording`. Call
  * `start` and `stop` from the main thread. `start` makes the empty
  * file there, which is quick. The writing happens on another thread.
+ *
+ * It writes every position, also when several arrive at once after
+ * the unit was busy. Those moments are the ones worth a recording.
  */
 class DriveRecorder(
     private val source: CarPositionSource,
@@ -119,33 +125,48 @@ class DriveRecorder(
 ) {
     private val state = MutableStateFlow(NOTHING_RECORDED)
 
-    private var job: Job? = null
+    // The two halves of the recording that is running, if one is.
+    private var listening: Job? = null
+
+    private var lines: Channel<String>? = null
 
     /** Whether a drive is being recorded, and where the file is. */
     val recording: StateFlow<DriveRecording> = state
 
-    // Runs until it is cancelled, or until the file cannot be written.
-    private suspend fun write(file: File) {
+    // Turns each position into a line and queues it for the writer.
+    // It runs until it is cancelled.
+    private suspend fun listen(queue: SendChannel<String>) {
+        var newest = Long.MIN_VALUE
+
+        source.positions.collect { position ->
+            if (position == null) {
+                return@collect
+            }
+
+            // A position older than the last one queued is left out.
+            // With it, the file could not be read back.
+            if (position.elapsed < newest) {
+                return@collect
+            }
+
+            val line = driveLine(position) ?: return@collect
+
+            queue.trySend(line)
+            newest = position.elapsed
+        }
+    }
+
+    // Writes the queued lines until the queue is closed and empty, or
+    // until the file cannot be written.
+    private suspend fun write(
+        file: File,
+        queue: ReceiveChannel<String>,
+    ) {
         file.bufferedWriter().use { writer ->
             writeLine(writer, DRIVE_HEADER)
 
-            var newest = Long.MIN_VALUE
-
-            source.positions.collect { position ->
-                if (position == null) {
-                    return@collect
-                }
-
-                // A position older than the last one written is left
-                // out. With it, the file could not be read back.
-                if (position.elapsed < newest) {
-                    return@collect
-                }
-
-                val line = driveLine(position) ?: return@collect
-
+            for (line in queue) {
                 writeLine(writer, line)
-                newest = position.elapsed
             }
         }
     }
@@ -186,35 +207,57 @@ class DriveRecorder(
         state.value =
             DriveRecording(running = true, file = file, failed = false)
 
-        job =
-            scope.launch(writeOn) {
-                var failed = false
+        val queue = Channel<String>(Channel.UNLIMITED)
 
-                try {
-                    write(file)
-                } catch (failure: IOException) {
-                    // A full disk ends the recording. It must never
-                    // end the app.
-                    failed = true
-                } finally {
-                    // This also runs when the scope ends, so the
-                    // recorder never claims to run when it cannot.
-                    ended(file, failed)
-                }
+        // A source holds only its newest position. When two arrive
+        // in one breath, a listener on another thread wakes up too
+        // late for the first. So the listener runs right where the
+        // position is handed out, and only queues a line. The slow
+        // part, the disk, is on another thread.
+        val listener =
+            scope.launch(Dispatchers.Unconfined) {
+                listen(queue)
             }
+
+        scope.launch(writeOn) {
+            var failed = false
+
+            try {
+                write(file, queue)
+            } catch (failure: IOException) {
+                // A full disk ends the recording. It must never end
+                // the app.
+                failed = true
+            } finally {
+                // This also runs when the scope ends, so the
+                // recorder never claims to run when it cannot.
+                listener.cancel()
+                ended(file, failed)
+            }
+        }
+
+        listening = listener
+        lines = queue
     }
 
     /**
-     * Stops the recording and closes its file. `recording` still says
-     * where the file is. It does nothing when no recording is running.
+     * Stops the recording. What was handed out before this call is
+     * still written, and then the file is closed. `recording` still
+     * says where the file is. It does nothing when no recording is
+     * running.
      */
     fun stop() {
         if (!state.value.running) {
             return
         }
 
-        job?.cancel()
-        job = null
+        // No new lines, and the writer ends when it has written the
+        // ones that are queued.
+        listening?.cancel()
+        lines?.close()
+
+        listening = null
+        lines = null
 
         state.update { current -> current.copy(running = false) }
     }
