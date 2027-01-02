@@ -44,7 +44,9 @@ const DEVICE_FONTS = "file:///system/fonts/";
 // and every file name its font has gone by, oldest first. The app
 // takes out the files a device lacks, and the engine uses the first
 // one left. The names are for names on the map. The numbers are for
-// road numbers, which need only the first row.
+// road numbers, which need only the first row. The label font is a
+// Medium, so a script's Medium comes first where Android 10 has one.
+// Most scripts there have only Regular and Bold.
 //
 // Chinese, Japanese and Korean are not here. The engine draws those
 // from the device by itself. Arabic and Hebrew are not here either.
@@ -71,7 +73,8 @@ const DEVICE_SCRIPTS = [
   {
     // Armenian
     letters: [[0x0530, 0x058f]],
-    names: ["NotoSansArmenian-Regular.otf", "NotoSansArmenian-VF.ttf"],
+    names: ["NotoSansArmenian-Medium.otf",
+      "NotoSansArmenian-Regular.otf", "NotoSansArmenian-VF.ttf"],
   },
   {
     // Devanagari, for Hindi, Marathi and Nepali
@@ -80,6 +83,7 @@ const DEVICE_SCRIPTS = [
       [0xa8e0, 0xa8ff],
     ],
     names: [
+      "NotoSansDevanagari-Medium.otf",
       "NotoSansDevanagari-Regular.otf",
       "NotoSansDevanagari-VF.ttf",
     ],
@@ -87,7 +91,8 @@ const DEVICE_SCRIPTS = [
   {
     // Bengali
     letters: [[0x0980, 0x09ff]],
-    names: ["NotoSansBengali-Regular.otf", "NotoSansBengali-VF.ttf"],
+    names: ["NotoSansBengali-Medium.otf",
+      "NotoSansBengali-Regular.otf", "NotoSansBengali-VF.ttf"],
   },
   {
     // Gurmukhi, for Punjabi
@@ -107,7 +112,8 @@ const DEVICE_SCRIPTS = [
   {
     // Tamil
     letters: [[0x0b80, 0x0bff]],
-    names: ["NotoSansTamil-Regular.otf", "NotoSansTamil-VF.ttf"],
+    names: ["NotoSansTamil-Medium.otf",
+      "NotoSansTamil-Regular.otf", "NotoSansTamil-VF.ttf"],
   },
   {
     // Telugu
@@ -122,12 +128,14 @@ const DEVICE_SCRIPTS = [
   {
     // Malayalam
     letters: [[0x0d00, 0x0d7f]],
-    names: ["NotoSansMalayalam-Regular.otf", "NotoSansMalayalam-VF.ttf"],
+    names: ["NotoSansMalayalam-Medium.otf",
+      "NotoSansMalayalam-Regular.otf", "NotoSansMalayalam-VF.ttf"],
   },
   {
     // Sinhala
     letters: [[0x0d80, 0x0dff]],
-    names: ["NotoSansSinhala-Regular.otf", "NotoSansSinhala-VF.ttf"],
+    names: ["NotoSansSinhala-Medium.otf",
+      "NotoSansSinhala-Regular.otf", "NotoSansSinhala-VF.ttf"],
   },
   {
     // Thai
@@ -163,7 +171,8 @@ const DEVICE_SCRIPTS = [
       [0x1c90, 0x1cbf],
       [0x2d00, 0x2d2f],
     ],
-    names: ["NotoSansGeorgian-Regular.otf", "NotoSansGeorgian-VF.ttf"],
+    names: ["NotoSansGeorgian-Medium.otf",
+      "NotoSansGeorgian-Regular.otf", "NotoSansGeorgian-VF.ttf"],
   },
   {
     // Ethiopic, for Amharic and Tigrinya

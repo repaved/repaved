@@ -8660,6 +8660,12 @@
         ]
       },
       {
+        "url": "file:///system/fonts/NotoSansArmenian-Medium.otf",
+        "unicode-range": [
+          "U+0530-058F"
+        ]
+      },
+      {
         "url": "file:///system/fonts/NotoSansArmenian-Regular.otf",
         "unicode-range": [
           "U+0530-058F"
@@ -8669,6 +8675,13 @@
         "url": "file:///system/fonts/NotoSansArmenian-VF.ttf",
         "unicode-range": [
           "U+0530-058F"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansDevanagari-Medium.otf",
+        "unicode-range": [
+          "U+0900-097F",
+          "U+A8E0-A8FF"
         ]
       },
       {
@@ -8683,6 +8696,12 @@
         "unicode-range": [
           "U+0900-097F",
           "U+A8E0-A8FF"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansBengali-Medium.otf",
+        "unicode-range": [
+          "U+0980-09FF"
         ]
       },
       {
@@ -8722,6 +8741,12 @@
         ]
       },
       {
+        "url": "file:///system/fonts/NotoSansTamil-Medium.otf",
+        "unicode-range": [
+          "U+0B80-0BFF"
+        ]
+      },
+      {
         "url": "file:///system/fonts/NotoSansTamil-Regular.otf",
         "unicode-range": [
           "U+0B80-0BFF"
@@ -8758,6 +8783,12 @@
         ]
       },
       {
+        "url": "file:///system/fonts/NotoSansMalayalam-Medium.otf",
+        "unicode-range": [
+          "U+0D00-0D7F"
+        ]
+      },
+      {
         "url": "file:///system/fonts/NotoSansMalayalam-Regular.otf",
         "unicode-range": [
           "U+0D00-0D7F"
@@ -8767,6 +8798,12 @@
         "url": "file:///system/fonts/NotoSansMalayalam-VF.ttf",
         "unicode-range": [
           "U+0D00-0D7F"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansSinhala-Medium.otf",
+        "unicode-range": [
+          "U+0D80-0DFF"
         ]
       },
       {
@@ -8819,6 +8856,14 @@
           "U+1000-109F",
           "U+A9E0-A9FF",
           "U+AA60-AA7F"
+        ]
+      },
+      {
+        "url": "file:///system/fonts/NotoSansGeorgian-Medium.otf",
+        "unicode-range": [
+          "U+10A0-10FF",
+          "U+1C90-1CBF",
+          "U+2D00-2D2F"
         ]
       },
       {
